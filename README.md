@@ -1,25 +1,51 @@
-# island-linux — Wayland / Niri 统一顶栏双岛与系统托盘原型规范
+# linux-dock-demo — Wayland / Niri 统一顶栏四岛与系统托盘原型规范
 
-> **项目定位**：面向 Linux Wayland 桌面环境（Niri / Hyprland / Sway）的顶栏效率中枢与系统托盘一体化组件。  
-> **当前阶段**：基于 **纯净深邃黑曜石（Obsidian）质感** 与 `UnifiedHost` 单一 `rAF` 物理调度器的完整交互原型定稿，后续将基于此规范开展 Linux 原生工程落地。  
-> **主原型预览**：直接用现代浏览器打开 [dock.html](./dock.html)（首次加载 Tailwind CSS 与 Inter 字体需联网）。
-
----
-
-## 0. 仓库文件索引
-
-| 文件 | 角色定位 | 说明 |
-| :--- | :--- | :--- |
-| [dock.html](./dock.html) | **一体化主原型（推荐预览）** | 整合中置双岛、右侧系统托盘与控制中心、`UnifiedHost` 单帧物理调度器、跨岛事件通信及全套键盘流交互 |
-| [v2rayn_island.html](./v2rayn_island.html) | 早期分体原型（中岛） | 中置双岛与合岛拖拽物理早期独立原型 |
-| [right_dock.html](./right_dock.html) | 早期分体原型（右岛） | 右侧系统托盘与控制中心早期独立原型 |
-| [demo_1_subisland.html](./demo_1_subisland.html) ~ [demo_4_three_zone.html](./demo_4_three_zone.html) | 顶栏多区域探索归档 | 分离式子岛、双岛动态撑开、Spotlight、三段式顶栏等早期布局对比探索稿 |
+> **项目定位**：面向 Linux Wayland 桌面环境（Niri / Hyprland / Sway）的顶栏效率中枢、终端指令岛与系统托盘一体化组件。  
+> **当前阶段**：已完成**全量模块化重构**与**零依赖单文件构建管线**——基于 **纯净深邃黑曜石（Obsidian）质感**、`UnifiedHost` 单一 `rAF` 物理调度器与单向 DAG 架构，后续可直接对接 Linux 原生服务层落地。  
+> **主原型预览**：直接用现代浏览器打开 [dock.html](./dock.html)（自包含构建产物，无需启服务器；首次加载 Tailwind CSS 与 Inter 字体需联网）。
 
 ---
 
-## 1. 统一顶栏空间架构与模块能力
+## 0. 仓库架构与构建命令
 
-[dock.html](./dock.html) 将顶栏划分为**中置双岛效率区**与**右侧系统托盘控制区**，支持居中对称与靠右挤压两种自适应拓扑。
+### 0.1 目录结构
+
+```text
+linux-dock-demo/
+├── dock.html                    # 自动构建生成的自包含单文件（可直接双击打开）
+├── package.json                 # Node.js 构建与静态架构审计脚本
+├── scripts/
+│   ├── build.mjs                # 零依赖 ESM + CSS + HTML 构建器（含循环依赖硬拦截 & vm.Script 校验）
+│   └── audit-static.mjs         # 静态质量红线审计（ID 唯一性、零上层引用、零空 catch、零 rAF 布局读）
+├── src/
+│   ├── index.template.html      # 页面装配骨架
+│   ├── main.js                  # 唯一组合根（Core -> Services -> Modules 单向装配）
+│   ├── styles/                  # 按精确级联顺序拆分的样式层（tokens / base / right-dock / center-island / terminal-island）
+│   ├── templates/               # 四大视口区域 HTML 模板（center-island / terminal-island / right-dock / desktop-stage）
+│   ├── core/                    # 零业务依赖基础设施层（constants / event-bus / lifecycle / topology-store / physics / drag-controller / fused-shell / ui-primitives）
+│   ├── services/                # 领域数据与状态服务（proxy-service / media-service / system-service / terminal-service，预留 D-Bus / PTY 适配器边界）
+│   └── modules/                 # 视图交互模块（center-island / right-dock / terminal-island / desktop-stage）
+└── archive/                     # 早期独立分体与探索原型归档（v2rayn_island.html、right_dock.html、demo_1~4）
+```
+
+### 0.2 本地构建与静态红线校验
+
+```bash
+# 构建自包含 dock.html（约 20ms，零 npm 依赖）
+node scripts/build.mjs
+
+# 运行全量静态架构红线审计
+node scripts/audit-static.mjs
+
+# 或使用 package.json 脚本一键构建+校验
+npm run verify
+```
+
+---
+
+## 1. 统一顶栏四岛空间架构与模块能力
+
+[dock.html](./dock.html) 将顶栏划分为 **1 岛（左/媒体与效率）**、**2 岛（v2rayN 代理圆点）**、**3 岛（终端指令岛）** 与 **4 岛（右侧系统托盘与控制中心）**，支持**居中对称**与**右上角聚集（4 岛贴边竖排）**两种自适应拓扑及并发邻接融合。
 
 ### 1.1 中置双岛（效率、媒体与代理状态中枢）
 
