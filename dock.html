@@ -8174,8 +8174,8 @@
             <div class="dk-row"><span class="dk-grp">搜索</span><kbd class="dk-kbd">Alt+S</kbd><span>Everything</span></div>
             <div class="dk-row"><span class="dk-grp">终端</span><kbd class="dk-kbd">Alt+`</kbd><span>新终端窗口</span></div>
             <div class="dk-row"><span class="dk-grp">通用</span><kbd class="dk-kbd">Esc</kbd><span>收起</span></div>
-            <div class="dk-row"><span class="dk-grp">演示</span><kbd class="dk-kbd">1</kbd><span>短提示</span></div>
-            <div class="dk-row"><span class="dk-grp">演示</span><kbd class="dk-kbd">2</kbd><span>消息卡片</span></div>
+            <div class="dk-row"><span class="dk-grp">演示</span><kbd class="dk-kbd">Alt+1</kbd><span>短提示</span></div>
+            <div class="dk-row"><span class="dk-grp">演示</span><kbd class="dk-kbd">Alt+2</kbd><span>消息卡片</span></div>
           </div>
         </div>
       </div>
@@ -21176,8 +21176,7 @@ function initRightDock({ H, services, apis }) {
       actions: [{ label: '查看', primary: true, fn: () => showToast('已打开系统更新 · 23 个软件包') }, { label: '稍后' }]
     }));
 
-    // Round 29: demo shortcuts — 1 fires the next short system pill, 2 the next actionable card.
-    // Each press = one event (auto-repeat ignored); never while typing or with a modifier held.
+    // Round 29: demo shortcuts — fire the next short system pill / actionable card (keys: see Round 31 below).
     // They go through the same paths as the console buttons, so 勿扰 behaves exactly as for real events.
     const batDemoCard = (pct) => sysWarn({
       kind: 'battery', source: '电源管理', type: '低电量', title: `电量仅剩 ${pct}%`,
@@ -21193,18 +21192,18 @@ function initRightDock({ H, services, apis }) {
     const DEMO_CARDS = ['btnSimMail', 'btnSimNotif', 'btnSimTimeout', () => batDemoCard(20), 'btnSysHot', 'btnSimMail', 'btnSimSniff',
       'btnSysNoNet', 'btnSysBtLow', () => batDemoCard(10), 'btnSimNotif', 'btnSysUpdate'];
     const demoIdx = { 1: 0, 2: 0 };
-    const isTyping = (t) => t instanceof Element && (t.isContentEditable
-      || !!t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"], .xterm, .term-desktop-window, #terminalIsland'));
+    // Round 31: Alt+1 / Alt+2 (physical keys, so keyboard layout and IME don't matter). They work everywhere,
+    // including while the search box or any other field has focus; plain 1 / 2 just type.
     window.addEventListener('keydown', (e) => {
-      if (e.key !== '1' && e.key !== '2') return;
-      if (e.repeat || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      if (isTyping(e.target) || isTyping(document.activeElement)) return;
-      const list = e.key === '1' ? DEMO_PILLS : DEMO_CARDS;
-      const k = e.key === '1' ? 1 : 2;
+      if (e.code !== 'Digit1' && e.code !== 'Digit2') return;
+      if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (e.repeat) return; // holding the keys fires once
+      const k = e.code === 'Digit1' ? 1 : 2;
+      const list = k === 1 ? DEMO_PILLS : DEMO_CARDS;
       const step = list[demoIdx[k] % list.length];
       demoIdx[k] += 1;
-      e.preventDefault();
-      e.stopImmediatePropagation(); // Round 30: not grabbed by the search's type-to-search when the box isn't focused
       if (typeof step === 'function') step(); else $(step)?.click();
     }, true);
 
