@@ -24838,7 +24838,13 @@ window.TerminalIslandAPI = apiRegistry.terminal;
           clearTimeout(it.hT);
           if (g > 8 && !reduce()) it.hT = setTimeout(() => { if (!it.leaving && it.wantH) it.card.style.height = it.wantH; }, Math.ceil(springTimeFor(Math.min(1, (g - 7) / g))) + 16);
           else it.card.style.height = wantH;
-        } else if (!wantH) { clearTimeout(it.hT); it.card.style.height = ''; }
+        } else if (!wantH && it.card.style.height) {
+          // A back card coming to the front returns to its own (taller) height once the space below has opened.
+          const g = (it.h || 0) - it.card.offsetHeight;
+          clearTimeout(it.hT);
+          if (g > 1 && !reduce()) it.hT = setTimeout(() => { if (!it.wantH) it.card.style.height = ''; }, Math.ceil(springTimeFor(0.75)) + 16);
+          else it.card.style.height = '';
+        }
         const more = it.card.querySelector('.nt-more');
         if (more) {
           const on = i === 0 && !fan && items.length > 1;
