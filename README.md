@@ -136,3 +136,7 @@ npm run verify
     * **剪贴板与拖放**：`wl-clipboard` + Wayland `wl_data_device`；
     * **媒体控制**：`MPRIS D-Bus`；
     * **系统状态与输入法**：`PipeWire / PulseAudio`、`NetworkManager`、`BlueZ`、`UPower`、`Fcitx5 D-Bus`。
+
+---
+
+后续功能想法见 [IDEAS.md](IDEAS.md)
