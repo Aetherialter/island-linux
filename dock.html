@@ -24699,12 +24699,13 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       const L0 = pv.offsetLeft; const T0 = pv.offsetTop; const W = pv.offsetWidth;
       const col = cardColumn();
       const pill = lane ? { l: lane.R - lane.w, t: lane.T, r: lane.R, b: lane.T + lane.h } : null;
-      const pillOverHome = pill && !(pill.r <= L0 || pill.l >= L0 + W || pill.b <= T0 || pill.t >= T0 + H0);
-      if (col || pillOverHome) {
+      // Round 32: while the search is open the preview always lives in the card column (same edges as the cards);
+      // with nothing above it, it takes the first card's slot. Notifications only push it down.
+      {
         const dR = vw - 16 + shift;
         let bottom = col ? col.b : 0;
         if (pill) bottom = Math.max(bottom, pill.b);
-        const T = Math.max(T0, bottom + PV_GAP);
+        const T = bottom ? bottom + PV_GAP : deck.offsetTop;
         H = Math.max(Math.min(PV_MIN, H0), Math.min(H0, pvFloor() - T));
         dx = dR - W - L0; dy = Math.min(T, pvFloor() - H) - T0;
       }
