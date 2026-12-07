@@ -8122,7 +8122,7 @@
               <div class="dsg"><span class="dsg-lbl">网络</span><button id="btnSimOffline" type="button" aria-pressed="false" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">Wi-Fi 断网</button><button id="btnSysNoNet" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">无网络</button><button id="btnSysEth" type="button" aria-pressed="false" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">网线：<span id="simEthLabel">拔出</span></button><button id="btnSysNetType" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">网络：<span id="simNetTypeLabel">仅 Wi-Fi</span></button><button id="btnSysBt" type="button" aria-pressed="true" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">蓝牙耳机</button><button id="btnSysBtLow" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">耳机低电量</button></div>
               <div class="dsg"><span class="dsg-lbl">调节</span><button id="btnSysVol" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">音量</button><button id="btnSysBright" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">亮度</button><button id="btnSysMic" type="button" aria-pressed="false" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">麦克风</button><button id="btnSysKbd" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">键盘背光</button><button id="btnSysIme" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">输入法</button><button id="btnSysDnd" type="button" aria-pressed="false" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">勿扰</button></div>
               <div class="dsg"><span class="dsg-lbl">其他</span><button id="btnSysUsb" type="button" aria-pressed="false" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">U 盘</button><button id="btnSysShot" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">截图</button><button id="btnSysRec" type="button" aria-pressed="false" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">录屏</button><button id="btnSysUpdate" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">系统更新</button></div>
-              <div class="dsg"><span class="dsg-lbl">实时活动</span><button id="laDl" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">开始下载</button><button id="laBuild" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">开始编译</button><button id="laRec" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">开始录屏</button><button id="laDone" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">完成当前</button><button id="laFail" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">失败当前</button><button id="laMore" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">再来一个任务</button></div>
+              <div class="dsg"><span class="dsg-lbl">实时活动</span><button id="laDl" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">开始下载</button><button id="laBuild" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">开始编译</button><button id="laRec" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">开始录屏</button><button id="laDone" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">完成当前</button><button id="laFail" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">失败当前</button><button id="laMore" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">再来一个任务</button><button id="laFuse" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer" title="也可以直接把水珠拖进旁边的岛 / 从岛里拖出来">融合 / 分离</button></div>
             </div>
           </div>
         </div>
@@ -10239,8 +10239,19 @@ function createHostRuntime({ bus, lifecycle, topology }) {
   function sfxContentIn(delay) {
     const sb = $('sysFxBody');
     if (!sb) return;
-    sb.getAnimations().forEach((a) => a.cancel());
+    sb.getAnimations({ subtree: true }).forEach((a) => a.cancel());
     sb.animate([{ opacity: 0, transform: 'translate3d(0, 6px, 0)' }, { opacity: 1, transform: 'none' }], { duration: 280, delay, easing: SFX_EASE, fill: 'backwards' });
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    // Round 37: details — the icon pops in just after the pill lands, the text follows in a short stagger, the pill settles.
+    sb.querySelector('.sfx-ico')?.animate([
+      { opacity: 0, transform: 'scale(0.35) rotate(-18deg)' },
+      { opacity: 1, transform: 'scale(1.12) rotate(4deg)', offset: 0.55 },
+      { opacity: 1, transform: 'none' }], { duration: 460, delay: delay + 110, easing: SFX_EASE, fill: 'backwards' });
+    [['.sfx-title', 150], ['.sfx-val', 175], ['.sfx-track', 195], ['.sfx-sub', 205]].forEach(([q, d]) => sb.querySelector(q)?.animate(
+      [{ opacity: 0, transform: 'translate3d(8px, 0, 0)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: delay + d, easing: SFX_EASE, fill: 'backwards' }));
+    hudEl.getAnimations().forEach((a) => { if (a.id === 'sfx-settle') a.cancel(); });
+    const st = hudEl.animate([{ scale: '1' }, { scale: '1.016' }, { scale: '1' }], { duration: 420, delay: delay + 240, easing: 'ease-in-out' });
+    st.id = 'sfx-settle';
   }
   function sfxMorph(snap) {
     const sb = $('sysFxBody');
@@ -13290,7 +13301,7 @@ function initCenterIsland({ H, services, apis }) {
 
     function getLeftExpandedHeightTarget() {
       // The left island always opens into the player (idle when nothing is loaded).
-      return 146;
+      return 146 + (window.LiveActivity?.islandExtra?.('left') || 0); // Round 37: + the welded droplet's task list
     }
 
     const matrixTrail = {
@@ -13686,7 +13697,12 @@ function initCenterIsland({ H, services, apis }) {
       leftEl.style.pointerEvents = (effLeftOpacity > 0.25 && fpClamped < 0.6 && !(tlActive && extLeftMerge.hidden)) ? 'auto' : 'none';
       leftEl.style.transform = `translate3d(${drawLeftX.toFixed(2)}px, ${leftRubber.y.toFixed(2)}px, 0)`;
       leftEl.style.zIndex = (lp >= pp) ? '20' : '15';
-      window.LiveActivity?.follow(drawLeftX, leftRubber.y, effLeftOpacity * Math.max(0, 1 - Math.max(lp, fpClamped) * 2)); // Round 35
+      // Round 35/37: the droplet hangs off the left island — or off the fused 1+2 island while they are fused (follows the hand-off)
+      window.LiveActivity?.follow(
+        drawLeftX + (clampedFusedDraw - drawLeftX) * fpClamped,
+        leftRubber.y + (splitWaistPinch * 0.5 + fusionRubber.y * (1 - feClamped) + 1 - leftRubber.y) * fpClamped,
+        Math.max(effLeftOpacity, fusedShellAlpha) * Math.max(0, 1 - Math.max(lp, feClamped) * 2),
+        { fused: fpClamped > 0.5, open: Math.max(lp, feClamped) });
 
       const midActive = !state.dockRight && extMidMerge.active && fpClamped < 0.01 && pp < 0.01;
       const drawPw = midActive ? Math.max(36, pw + extMidMerge.wDelta) : pw;
@@ -13950,7 +13966,7 @@ function initCenterIsland({ H, services, apis }) {
           ? (Math.min(LAYOUT_TOKENS.PROXY_EXPANDED_W, winW - 24) + 86)
           : state.openMode === 'left'
             ? (Math.min(LAYOUT_TOKENS.LEFT_EXPANDED_W, winW - 24) + 48)
-            : (state.fusedMode ? fusedHalf * 2 : 274 + (window.LiveActivity?.reserve?.() || 0)); // Round 35: droplet room
+            : (state.fusedMode ? fusedHalf * 2 : 274) + (window.LiveActivity?.reserve?.() || 0); // Round 35/37: droplet room (also beside the fused island)
       const anchorRightEdge = state.dockRight && (state.openMode !== 'none' || state.fusionExpanded)
         ? LAYOUT_TOKENS.DOCK_RIGHT_YIELD_EDGE
         : LAYOUT_TOKENS.DOCK_RIGHT_EDGE;
@@ -13978,6 +13994,11 @@ function initCenterIsland({ H, services, apis }) {
       H.topology.updateCenterMetrics(computeLayoutMetrics());
     }
     window.__centerLiveSync = () => { syncCenterTopology(); H.emit(EVENTS.DOCK_LAYOUT, { source: 'live-activity' }); }; // Round 35
+    window.__centerLiveHost = { // Round 37: the droplet welded to an island opens that island (music on top, tasks below)
+      openLeft: () => { if (state.fusedMode) return; syncLeftHeight(state.openMode !== 'left'); setOpenMode('left'); },
+      openFusion: () => { if (state.fusedMode) setFusionExpanded(true, 'left'); },
+      syncHeights: (immediate) => { syncLeftHeight(immediate || state.openMode !== 'left'); if (state.fusionExpanded) syncFusionExpandedHeight(false); },
+    };
 
     function syncFusionExpandedHeight(immediate = false) {
       const bodyEl = $('fusionExpandedBody');
@@ -26540,21 +26561,37 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     document.addEventListener('focusout', (e) => { if (e.target?.dataset?.pfocus) delete e.target.dataset.pfocus; }, true);
   })();
   </script>
+  <style id="pillDetailCss">
+    /* ===== Round 37: short-pill details — a quiet countdown hairline, and the exit tucks into the pill's own edge ===== */
+    #desktopRoot #unifiedHudIsland.is-sfx.show .sfx-life { opacity: 0.26; transition: opacity 0.3s ease 0.36s; }
+    @media (hover: hover) { #desktopRoot #unifiedHudIsland.is-sfx.show:hover .sfx-life { opacity: 0.6; transition-delay: 0s; } }
+    #desktopRoot #unifiedHudIsland.is-sfx.hud-lane-top { transform-origin: 100% 50%; }
+    #desktopRoot #unifiedHudIsland.is-sfx.hud-lane-top:not(.show) { transform: translate3d(var(--hud-tx, -50%), 0, 0) scale(0.8, 0.74); }
+    #desktopRoot #unifiedHudIsland.is-sfx.hud-follow:not(.show) {
+      transition:
+        opacity 0.22s ease 0.06s,
+        transform 0.3s cubic-bezier(0.4, 0, 0.9, 0.6),
+        translate calc(0.52s * var(--spring-dur-scale, 1)) var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1)),
+        border-color 0.2s ease;
+    }
+  </style>
   <style id="liveActivityCss">
     /* ===== Round 35: live-activity droplet (splits off the time/music island to the left) =====
        Pre-rendered; every motion is transform / opacity (neck = its own waisted shape, no gooey blur filter). */
-    #liveAct {
+    #liveAct, .la-isl {
       --la-fill: var(--glass-bg, rgba(22, 24, 30, 0.9));
       --la-line: var(--glass-border, rgba(255, 255, 255, 0.12));
       --la-text: #f2efe9; --la-text-2: rgba(242, 239, 233, 0.66); --la-track: rgba(255, 255, 255, 0.14);
       --la-ok: #4f9a6a; --la-err: #d0533f;
       --la-shadow: 0 8px 22px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    #liveAct {
       position: absolute; top: 0; left: 0; width: 0; height: 40px;
       z-index: 14; /* under the islands: the droplet is born from under the island's left edge */
       opacity: 0; pointer-events: none;
       will-change: transform, opacity;
     }
-    #desktopRoot.glass-cream #liveAct {
+    #desktopRoot.glass-cream #liveAct, #desktopRoot.glass-cream .la-isl {
       --la-fill: var(--cr-fill-solid); --la-line: var(--cr-line);
       --la-text: var(--cr-text); --la-text-2: var(--cr-text-3); --la-track: rgba(92, 70, 40, 0.13);
       --la-ok: #4f8a5f; --la-err: #c4493a;
@@ -26644,19 +26681,45 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     /* hover: a tiny highlight only, like the islands */
     #liveAct .la-drop::after { content: ''; position: absolute; inset: 0; border-radius: 20px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 70%); opacity: 0; transition: opacity 0.2s ease; pointer-events: none; }
     #liveAct:not(.is-expanded) .la-drop:hover::after { opacity: 1; }
-    #liveAct .la-row { display: grid; grid-template-columns: 30px 1fr; gap: 3px 10px; align-items: center; padding: 8px 8px 9px; border-radius: 12px; }
-    #liveAct .la-row + .la-row { border-top: 1px solid var(--la-track); border-radius: 0 0 12px 12px; }
-    #liveAct .la-row.is-primary { background: color-mix(in srgb, var(--la-track) 45%, transparent); }
-    #liveAct .la-row-ico { grid-row: span 3; width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--la-tone); background: color-mix(in srgb, var(--la-tone) 13%, transparent); }
-    #liveAct .la-row-ico svg { width: 16px; height: 16px; }
-    #liveAct .la-row-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    #liveAct .la-row-sub { font-size: 10.5px; color: var(--la-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-    #liveAct .la-row[data-tone="err"] .la-row-sub { color: var(--la-err); white-space: normal; }
-    #liveAct .la-bar { height: 3px; border-radius: 2px; background: var(--la-track); overflow: hidden; }
-    #liveAct .la-bar i { display: block; height: 100%; background: var(--la-tone); transform-origin: 0 50%; transform: scaleX(0); transition: transform 0.32s linear; }
-    #liveAct .la-acts { display: flex; gap: 6px; margin-top: 3px; }
-    #liveAct .la-acts button { font-size: 10.5px; font-weight: 600; padding: 3px 10px; border-radius: 8px; border: 1px solid var(--la-line); background: transparent; color: var(--la-text); cursor: pointer; }
-    #liveAct .la-acts button.pri { background: var(--la-err); border-color: transparent; color: #fff; }
+    :is(#liveAct, .la-isl) .la-row { display: grid; grid-template-columns: 30px 1fr; gap: 3px 10px; align-items: center; padding: 8px 8px 9px; border-radius: 12px; }
+    :is(#liveAct, .la-isl) .la-row + .la-row { border-top: 1px solid var(--la-track); border-radius: 0 0 12px 12px; }
+    :is(#liveAct, .la-isl) .la-row.is-primary { background: color-mix(in srgb, var(--la-track) 45%, transparent); }
+    :is(#liveAct, .la-isl) .la-row-ico { grid-row: span 3; width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--la-tone); background: color-mix(in srgb, var(--la-tone) 13%, transparent); }
+    :is(#liveAct, .la-isl) .la-row-ico svg { width: 16px; height: 16px; }
+    :is(#liveAct, .la-isl) .la-row-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    :is(#liveAct, .la-isl) .la-row-sub { font-size: 10.5px; color: var(--la-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+    :is(#liveAct, .la-isl) .la-row[data-tone="err"] .la-row-sub { color: var(--la-err); white-space: normal; }
+    :is(#liveAct, .la-isl) .la-bar { height: 3px; border-radius: 2px; background: var(--la-track); overflow: hidden; }
+    :is(#liveAct, .la-isl) .la-bar i { display: block; height: 100%; background: var(--la-tone); transform-origin: 0 50%; transform: scaleX(0); transition: transform 0.32s linear; }
+    :is(#liveAct, .la-isl) .la-acts { display: flex; gap: 6px; margin-top: 3px; }
+    :is(#liveAct, .la-isl) .la-acts button { font-size: 10.5px; font-weight: 600; padding: 3px 10px; border-radius: 8px; border: 1px solid var(--la-line); background: transparent; color: var(--la-text); cursor: pointer; }
+    :is(#liveAct, .la-isl) .la-acts button.pri { background: var(--la-err); border-color: transparent; color: #fff; }
+    /* Round 37: the list keeps at most ~4.5 rows; more scroll inside the panel, with a soft fade at the bottom edge */
+    :is(#liveAct, .la-isl) .la-list { max-height: 292px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+    :is(#liveAct, .la-isl) .la-list::-webkit-scrollbar { display: none; }
+    :is(#liveAct, .la-isl) .la-list.can-more { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent); }
+    /* Round 37: no click while the last task closes (✓ hold / merge) */
+    #liveAct.is-closing .la-drop { pointer-events: none; cursor: default; }
+    /* Round 37: welded to its neighbour — one capsule. Once the droplet's end is tucked past the island's edge (cut by the
+       static clip box), its right corners square off, it takes the island's fill and sits just above the island's edge
+       (so the island's shadow falls under it), and the island's left corners square off: one outline, no seam. */
+    #liveAct.is-tucked { z-index: 21; }
+    #desktopRoot.glass-cream #liveAct.is-tucked { --la-fill: var(--cr-fill); }
+    #liveAct.is-tucked :is(.la-edge, .la-shadow, .la-shape) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+    #leftIsland.la-welded, #fusedIsland.la-welded { border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important; border-left-color: transparent !important; }
+    #liveAct .la-drop { touch-action: none; }
+    #liveAct.is-dragging .la-drop { cursor: grabbing; }
+    /* the task list inside the island it is welded to (music player on top, tasks below) — pre-rendered, staggered */
+    .la-isl { display: none; color: var(--la-text); }
+    .la-isl.on { display: block; }
+    #leftIsland > .la-isl { position: absolute; left: 0; top: 146px; width: min(416px, calc(100vw - 24px)); padding: 0 10px 10px; z-index: 11; }
+    #fusionExpandedBody > .la-isl { padding: 0; }
+    .la-isl-head { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-top: 1px solid var(--la-track); }
+    .la-isl-head .la-x-title { font-size: 12px; font-weight: 700; }
+    .la-isl-head .la-x-n { font-size: 10.5px; color: var(--la-text-2); font-variant-numeric: tabular-nums; }
+    .la-isl .la-st { opacity: 0; transform: translate3d(0, 8px, 0); transition: opacity 0.11s ease, transform 0.14s ease; }
+    :is(#leftIsland.expanded, #fusedIsland.expanded) .la-isl .la-st { opacity: 1; transform: none;
+      transition: opacity calc(0.22s * var(--spring-dur-scale, 1)) ease calc(var(--d, 0s) + 0.08s), transform calc(0.30s * var(--spring-dur-scale, 1)) var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1)) calc(var(--d, 0s) + 0.08s); }
     @media (prefers-reduced-motion: reduce) { #liveAct .la-rec-dot { animation: none; } }
   </style>
   <script>
@@ -26676,6 +26739,11 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       const valEl = $q('.la-val'); const countEl = $q('.la-count'); const listEl = $q('.la-list');
       const shapeEl = $q('.la-shape'); const xEl = $q('.la-x'); const xShEl = $q('.la-xshadow'); const xEdgeEl = $q('.la-xedge');
       const edgeEl = $q('.la-edge'); const headN = $q('.la-x-n'); const headEl = $q('.la-x-head');
+      const fusedEl = document.getElementById('fusedIsland');
+      let hostFused = false; let hostOpen = 0;              // Round 37: which island the droplet hangs off (left or the 1+2 fused one)
+      const hostEl = () => (hostFused && fusedEl ? fusedEl : leftEl);
+      let welded = false;                                   // Round 37: fused with its neighbour into one capsule
+      const MAX_TASKS = 6;
       const reduce = () => (H.isReducedMotion ? H.isReducedMotion() : false);
 
       const DW = 84; const GAP = 8; const OUT = DW + GAP; // droplet width, rest gap, rest offset of its left edge
@@ -26689,15 +26757,38 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         rec: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3"/></svg>',
         err: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6.5v7"/><path d="M12 17.5h.01"/></svg>',
       };
+      // Round 37: each kind has a few believable variants; a new task takes the next one not already running.
+      const V = {
+        download: [
+          { name: 'Blender-4.2.1-linux-x64.tar.xz', total: 352, r: [15, 7] },
+          { name: 'ubuntu-24.04.1-desktop-amd64.iso', total: 1840, r: [38, 14] },
+          { name: 'JetBrainsMono-2.304.zip', total: 96, r: [6, 4] },
+          { name: 'obs-studio_30.2.3_amd64.deb', total: 148, r: [11, 6] },
+        ],
+        build: [
+          { name: 'cargo build --release · linux-dock', total: 318, r: [16, 9] },
+          { name: 'npm run build · island-web', total: 142, r: [11, 6] },
+          { name: 'cargo test · spring-physics', total: 86, r: [7, 4] },
+        ],
+        copy: [
+          { name: '相册备份 → KINGSTON', total: 1640, r: [95, 30] },
+          { name: '项目归档 → NAS/backup', total: 820, r: [62, 20] },
+          { name: '素材整理 → ~/Videos/2026', total: 2300, r: [120, 35] },
+        ],
+        rec: [{ name: '屏幕录制 · 整个屏幕', total: 0, r: [0, 0] }],
+      };
+      const pick = (kind) => {
+        const used = new Set(tasks.filter((t) => t.kind === kind).map((t) => t.name));
+        const list = V[kind]; const k = pickAt[kind] = ((pickAt[kind] ?? -1) + 1) % list.length;
+        const v = [...list.slice(k), ...list.slice(0, k)].find((x) => !used.has(x.name)) || list[k];
+        return { name: v.name, total: v.total, rate: () => v.r[0] + Math.random() * v.r[1] };
+      };
+      const pickAt = {};
       const KINDS = {
-        download: { tone: '#c9714d', label: '下载完成', fail: '网络连接中断（ECONNRESET），已下载部分已保留',
-          make: () => ({ name: 'Blender-4.2.1-linux-x64.tar.xz', total: 352, unit: 'MB', rate: () => 15 + Math.random() * 7 }) },
-        build: { tone: '#5d8a63', label: '编译完成', fail: 'error[E0308]: mismatched types · src/dock/spring.rs:42',
-          make: () => ({ name: 'cargo build --release · linux-dock', total: 318, unit: '步', rate: () => 16 + Math.random() * 9 }) },
-        copy: { tone: '#7b6aa8', label: '复制完成', fail: '目标磁盘空间不足（KINGSTON 剩余 212 MB）',
-          make: () => ({ name: '相册备份 → KINGSTON', total: 1640, unit: 'MB', rate: () => 95 + Math.random() * 30 }) },
-        rec: { tone: '#e0483e', label: '录屏已保存', fail: '屏幕捕获被系统中断（PipeWire 会话已结束）',
-          make: () => ({ name: '屏幕录制 · 整个屏幕', total: 0, unit: '', rate: () => 0 }) },
+        download: { tone: '#c9714d', label: '下载完成', fail: '网络连接中断（ECONNRESET），已下载部分已保留', make: () => pick('download') },
+        build: { tone: '#5d8a63', label: '编译完成', fail: 'error[E0308]: mismatched types · src/dock/spring.rs:42', make: () => pick('build') },
+        copy: { tone: '#7b6aa8', label: '复制完成', fail: '目标磁盘空间不足（KINGSTON 剩余 212 MB）', make: () => pick('copy') },
+        rec: { tone: '#e0483e', label: '录屏已保存', fail: '屏幕捕获被系统中断（PipeWire 会话已结束）', make: () => pick('rec') },
       };
 
       const tasks = []; // newest first
@@ -26718,21 +26809,44 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         const on = mode !== 'hidden';
         layer.style.opacity = on ? follow.vis.toFixed(3) : '0';
         layer.classList.toggle('is-live', on && follow.vis > 0.5 && (mode === 'shown'));
+        syncSeam();
       }
+      // Round 37: the host island's left corners square off only while the droplet's body covers them (collapsed host).
+      let seamWant = false;
+      let seamShown = false;
+      function syncSeam() {
+        const want = mode !== 'hidden' && seamWant && hostOpen < 0.02;
+        leftEl.classList.toggle('la-welded', want && !hostFused);
+        fusedEl?.classList.toggle('la-welded', want && hostFused);
+        if (want !== seamShown) {
+          seamShown = want;
+          layer.classList.toggle('is-tucked', want);
+          if (!expanded && ex.p <= 0.001) shapeEl.style.clipPath = `inset(0px 0px ${XSH - 40}px ${XW - DW}px round ${want ? '20px 0px 0px 20px' : '20px'})`;
+        }
+      }
+      const setSeam = (on) => { if (seamWant !== on) { seamWant = on; syncSeam(); } };
 
       /* ---------- the droplet's pose (all transform / opacity) ---------- */
       // dl: droplet left edge (px, relative to the island's left edge); sx/sy: scale; op: opacity
       // neck: { op, sy } spans from the droplet's right end (minus 14) to 12px inside the island.
-      function pose(dl, sx, sy, op, neckOp, neckSy, nudge) {
-        posEl.style.transform = `translate3d(${dl.toFixed(2)}px, 0, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+      let lastNudgeEl = null;
+      function pose(dl, sx, sy, op, neckOp, neckSy, nudge, tallK = 0) {
+        // tallK: 0..1 → the droplet grows to the fused island's 42px height (welded); the face keeps its proportions
+        const ty = 1 + (hostFused ? 0.05 : 0) * tallK;
+        posEl.style.transform = `translate3d(${dl.toFixed(2)}px, 0, 0) scale(${sx.toFixed(4)}, ${(sy * ty).toFixed(4)})`;
+        faceEl.style.scale = ty !== 1 ? `1 ${(1 / ty).toFixed(4)}` : '';
+        pose.dl = dl; pose.sx = sx;
         posEl.style.opacity = op.toFixed(3);
         const dropRight = dl + DW * sx;
         const nl = dropRight - 14; const nr = 4; // ends at the island's edge: near contact it fills the rounded corner (meniscus)
-        shEl.style.opacity = clamp01((-dropRight + 2) / 12).toFixed(3);
+        shEl.style.opacity = (seamWant ? 1 : clamp01((-dropRight + 2) / 12)).toFixed(3);
+        pose.right = dropRight;
         const w = Math.max(0, nr - nl);
         neckEl.style.transform = `translate3d(${(nr - 36).toFixed(2)}px, 0, 0) scale(${(w / 36).toFixed(4)}, ${Math.max(0.02, neckSy).toFixed(4)})`;
         neckEl.style.opacity = (w > 1 ? neckOp : 0).toFixed(3);
-        leftEl.style.translate = nudge ? `${nudge.toFixed(2)}px 0` : '';
+        const nEl = hostEl();
+        if (lastNudgeEl && lastNudgeEl !== nEl) lastNudgeEl.style.translate = '';
+        nEl.style.translate = nudge ? `${nudge.toFixed(2)}px 0` : ''; lastNudgeEl = nEl;
       }
       const clamp01 = (v) => Math.max(0, Math.min(1, v));
       const easeOut = (u) => 1 - Math.pow(1 - clamp01(u), 3);
@@ -26844,24 +26958,83 @@ window.TerminalIslandAPI = apiRegistry.terminal;
           anim = null; finishHide();
           return false;
         }
+        /* ---------- Round 37: fusing with the neighbour (mirrors the 1+2 islands: pull close → collide → one capsule) ---------- */
+        if (anim.kind === 'back') { // released short of fusing / tearing: springs back to where it rests
+          const a = stepSpr(anim.sp, dt); const b = stepSpr(anim.sx, dt); const c = stepSpr(anim.nu, dt);
+          const dl = anim.sp.p; const gap = -(dl + DW * anim.sx.p);
+          const k = anim.toWeld ? 1 : 0;
+          pose(dl, anim.sx.p, 1, 1, anim.toWeld ? 0 : clamp01((12 - gap) / 12), lerp(0.9, 0.3, clamp01(gap / 12)), anim.nu.p, k);
+          if (anim.toWeld) setSeam(dl + DW * anim.sx.p >= TUCK);
+          if (a || b || c) return true;
+          anim = null; restPose(); return false;
+        }
+        if (anim.kind === 'weld') { // collide: a quick squeeze into the island, a bump, then it settles flush as one capsule
+          if (!anim.sp) {
+            anim.sp = spr(anim.from, -WD, Math.max(60, anim.v || 0), 330, 24);
+            anim.sx = spr(anim.sx0 ?? 1, 1, -1.6, 420, 16);
+            anim.nu = spr(anim.nu0 ?? 0, 0, -70, 520, 17);
+            anim.tk = 0;
+          }
+          const a = stepSpr(anim.sp, dt); const b = stepSpr(anim.sx, dt); const c = stepSpr(anim.nu, dt);
+          anim.tk = Math.min(1, anim.tk + dt / 0.22);
+          const dl = anim.sp.p;
+          setSeam(dl + DW * anim.sx.p >= TUCK);
+          pose(dl, anim.sx.p, 1, 1, clamp01((6 - Math.max(0, -(dl + DW))) / 6) * (1 - anim.tk), 0.9, anim.nu.p, easeOut(anim.tk));
+          if (a || b || c || anim.tk < 1) return true;
+          anim = null; restPose(); syncReserve(); return false;
+        }
+        if (anim.kind === 'tear') { // pulled past the tear point: snaps back out to its own droplet with a thinning neck
+          if (!anim.sp) {
+            anim.sp = spr(anim.gap0, GAP, Math.max(40, anim.v || 0), 340, 20);
+            anim.sx = spr(anim.sx0 ?? 1.05, 1, 0, 520, 15);
+            anim.nu = spr(anim.nu0 ?? 3, 0, 60, 540, 19);
+            anim.at = ms;
+          }
+          const a = stepSpr(anim.sp, dt); const b = stepSpr(anim.sx, dt); const c = stepSpr(anim.nu, dt);
+          const k = clamp01((ms - anim.at) / 120);
+          const gap = anim.sp.p; const sx = anim.sx.p;
+          pose(-(gap + DW * sx), sx, 1, 1, 1 - k, lerp(0.35, 0.04, k), anim.nu.p, 1 - k);
+          if (a || b || c || k < 1) return true;
+          anim = null; restPose(); syncReserve(); return false;
+        }
+        if (anim.kind === 'absorb') { // welded and the last task is done: the ✓ part retracts into the capsule
+          // slides right into the island's edge: the clip box eats it from the right, so the capsule just gets shorter;
+          // at dl = 0 its round end lies exactly on the island's, so the island's corners can round off without a pop.
+          const e = easeInOut(ms / 380);
+          const dl = lerp(-WD, 0, e);
+          if (!anim.nu) anim.nu = spr(0, 0, -40, 520, 17);
+          const moving = stepSpr(anim.nu, dt);
+          if (ms >= 380) setSeam(false);
+          pose(dl, 1, 1, ms >= 380 ? 1 - clamp01((ms - 380) / 80) : 1, 0, 0.5, anim.nu.p, 1);
+          if (ms < 460 || moving) return true;
+          anim = null; welded = false; layer.classList.remove('is-welded'); finishHide();
+          return false;
+        }
         anim = null; return false;
+      }
+      const WD = DW - 6; // welded: the droplet's end tucks 6px past the island's edge (cut there by the clip box)
+      const TUCK = 4;    // its end is past the clip edge (3px inside the island) → it may square off
+      function restPose() { // write the resting pose for the current state (no motion)
+        if (welded) { setSeam(true); pose(-WD, 1, 1, 1, 0, 0.04, 0, 1); }
+        else { setSeam(false); pose(-OUT, 1, 1, 1, 0, 0.04, 0, 0); }
       }
       H.registerPhysicsStepper('live-activity', step); // named, so check-smooth scans its body
       const kick = () => { if (reduce()) { while (anim) step(0.05); return; } H.kickPhysics(); };
 
       /* ---------- layout reserve (右上角: the terminal island slides left to make room) ---------- */
       const reserveOn = () => mode !== 'hidden';
-      const reserveW = () => (!reserveOn() ? 0 : (expanded || ex.p > 0.02) ? XW + GAP + 16 : OUT + 16);
+      const reserveW = () => (!reserveOn() ? 0 : (expanded || ex.p > 0.02) ? XW + GAP + 16 : (welded && !(anim && anim.kind === 'tear') ? WD : OUT) + 16);
       // Outside the spring frame: kicking the terminal's spring from inside a step could land after the loop decided to stop.
       const syncReserve = () => setTimeout(() => window.__centerLiveSync?.(), 0);
 
       function finishHide() {
-        mode = 'hidden'; shownId = null;
-        layer.classList.remove('panel-open', 'is-done', 'pinned');
+        mode = 'hidden'; shownId = null; welded = false; seamWant = false; closing = false;
+        layer.classList.remove('panel-open', 'is-done', 'pinned', 'is-welded', 'is-closing');
+        islSync();
         layer.removeAttribute('data-tone');
         faceEl.style.opacity = '0';
         countEl.classList.remove('on');
-        leftEl.style.translate = '';
+        leftEl.style.translate = ''; if (fusedEl) fusedEl.style.translate = '';
         applyLayer();
         syncReserve();
         if (tasks.length) setTimeout(split, 120); // a task arrived during the merge: split again
@@ -26912,10 +27085,35 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         const done = t.done >= 1000 ? `${(t.done / 1000).toFixed(2)} GB` : `${Math.floor(t.done)} MB`;
         return `${done} · ${t.cur.toFixed(1)} MB/s · 剩余 ${fmt(left)}`;
       }
+      const liveCount = () => tasks.filter((t) => !t.finishing).length;
+      // Round 37: the same rows can also live inside the island the droplet is welded to (below the music player).
+      const isl = document.createElement('div');
+      isl.className = 'la-isl'; isl.setAttribute('aria-label', '实时活动');
+      isl.innerHTML = '<div class="la-isl-head la-st" style="--d:0.02s"><span class="la-x-title">实时活动</span><span class="la-x-n mono"></span></div><div class="la-list" role="list"></div>';
+      const islN = isl.querySelector('.la-x-n'); const islList = isl.querySelector('.la-list');
+      let islH = 0;
+      const islHost = () => (hostFused ? document.getElementById('fusionExpandedBody') : leftEl);
+      function islSync() { // event-time: section in the right island, shown only while welded; the island re-measures
+        const want = welded && mode !== 'hidden' && tasks.length > 0;
+        const host = islHost();
+        if (want && host && isl.parentElement !== host) host.appendChild(isl);
+        isl.classList.toggle('on', want);
+        islH = want && !hostFused ? Math.ceil(isl.offsetHeight) : 0;
+        window.__centerLiveHost?.syncHeights?.(hostOpen < 0.02);
+      }
+      const syncMore = (L) => L.classList.toggle('can-more', L.scrollHeight - L.scrollTop - L.clientHeight > 4);
+      [listEl, islList].forEach((L) => L.addEventListener('scroll', () => syncMore(L), { passive: true }));
       function paintList() {
+        const n = liveCount();
+        if (n) { headN.textContent = `${n} 项进行中`; islN.textContent = `${n} 项进行中`; } // never "0 项"
+        if (!tasks.length) return; // closing: keep the last rows until the panel has folded away
+        const html = rowsHtml();
+        listEl.innerHTML = html; syncMore(listEl);
+        if (welded) { islList.innerHTML = html; islSync(); syncMore(islList); }
+      }
+      function rowsHtml() {
         const p = primary();
-        headN.textContent = `${tasks.length} 项进行中`;
-        listEl.innerHTML = tasks.map((t, i) => `
+        return tasks.map((t, i) => `
           <div class="la-row la-st${t === p ? ' is-primary' : ''}" data-id="${t.id}" ${t.failed ? 'data-tone="err"' : ''} style="--la-tone:${t.failed ? 'var(--la-err)' : KINDS[t.kind].tone};--d:${(0.04 + i * 0.03).toFixed(2)}s">
             <span class="la-row-ico">${t.failed ? I.err : I[t.kind]}</span>
             <span class="la-row-name">${t.name}</span>
@@ -26925,13 +27123,13 @@ window.TerminalIslandAPI = apiRegistry.terminal;
           </div>`).join('');
       }
       function tickList() {
-        listEl.querySelectorAll('.la-row').forEach((row) => {
+        (welded ? [listEl, islList] : [listEl]).forEach((L) => L.querySelectorAll('.la-row').forEach((row) => {
           const t = tasks.find((x) => String(x.id) === row.dataset.id);
           if (!t || t.failed) return;
           row.querySelector('.la-row-sub').textContent = subLine(t);
           const bar = row.querySelector('.la-bar i');
           if (bar && t.kind !== 'rec') bar.style.transform = `scaleX(${(t.done / t.total).toFixed(4)})`;
-        });
+        }));
       }
       function refresh(structure = true) {
         const p = primary();
@@ -26968,8 +27166,16 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         kick();
       }
 
+      function absorb(pill) {
+        mode = 'merging'; countEl.classList.remove('on');
+        faceEl.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(0.86)' }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).onfinish = function () { faceEl.style.opacity = '0'; this.cancel(); };
+        applyLayer();
+        if (pill) window.SysFX?.show({ owner: 'right', kind: 'live', icon: pill.icon, title: pill.label, sub: pill.sub, tone: pill.tone });
+        anim = { kind: 'absorb', t: 0 }; kick();
+      }
+
       /* ---------- tasks ---------- */
-      let ticker = 0; let last = 0;
+      let ticker = 0; let last = 0; let closing = false;
       function ensureTicker() {
         if (ticker) return;
         last = performance.now();
@@ -26990,6 +27196,8 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       }
       function add(kind) {
         const k = KINDS[kind]; if (!k) return null;
+        if (tasks.length >= MAX_TASKS) { window.SysFX?.show({ owner: 'right', kind: 'live-cap', icon: I.err, title: '任务已满', sub: `最多同时显示 ${MAX_TASKS} 个实时活动`, tone: 'warn' }); return null; }
+        closing = false; layer.classList.remove('is-closing');
         const t = { id: ++seq, kind, ...k.make(), done: 0, cur: 0, elapsed: 0, failed: false };
         t.cur = t.rate();
         tasks.unshift(t);
@@ -27009,6 +27217,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         if (t.failed) { remove(t); return; }
         t.finishing = true;
         if (t.kind !== 'rec') t.done = t.total;
+        if (!liveCount()) { closing = true; layer.classList.add('is-closing'); } // the last one: no clicks from here on
         const pill = pillFor(t);
         const isShown = t.id === shownId && mode === 'shown';
         if (!isShown) { // a task in the list finished: count ticks down, pill as usual
@@ -27018,6 +27227,12 @@ window.TerminalIslandAPI = apiRegistry.terminal;
           return;
         }
         if (expanded && tasks.length === 1) { t.finishing = false; whenCollapsed(() => complete(t)); setExpanded(false); return; }
+        if (welded && tasks.length === 1 && hostOpen > 0.02) { // welded, island open: the row just leaves the island's list
+          tasks.splice(tasks.indexOf(t), 1);
+          window.SysFX?.show({ owner: 'right', kind: 'live', icon: pill.icon, title: pill.label, sub: pill.sub, tone: pill.tone });
+          finishHide();
+          return;
+        }
         // ring closes into ✓, holds ~0.5s, then merges home (or hands over to the next task)
         ringRun.style.strokeDashoffset = '0';
         valEl.textContent = t.kind === 'rec' ? fmt(t.elapsed) : '100%';
@@ -27025,10 +27240,12 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         setTimeout(() => {
           tasks.splice(tasks.indexOf(t), 1);
           if (tasks.length) {
+            closing = false; layer.classList.remove('is-closing');
             window.SysFX?.show({ owner: 'right', kind: 'live', icon: pill.icon, title: pill.label, sub: pill.sub, tone: pill.tone });
             faceSwap(() => { layer.classList.remove('is-done'); shownId = null; refresh(true); });
             return;
           }
+          if (welded) { absorb(pill); return; } // Round 37: fused — the ✓ part retracts into the capsule
           merge(pill.label, pill.sub, pill.icon, pill.tone);
         }, reduce() ? 200 : 650);
       }
@@ -27038,7 +27255,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         refresh(true);
         if (mode === 'shown' || mode === 'splitting') {
           if (primary() === t) { paintFace(t); }
-          if (!reduce() && !expanded) { const at = (dx) => ({ transform: `translate3d(${-OUT + dx}px, 0, 0) scale(1, 1)` }); posEl.animate([at(0), at(-4), at(4), at(-3), at(2), at(0)], { duration: 380, easing: 'ease-out' }); }
+          if (!reduce() && !expanded && !anim) { const b = welded ? -WD : -OUT; const ty = welded && hostFused ? 1.05 : 1; const at = (dx) => ({ transform: `translate3d(${b + dx}px, 0, 0) scale(1, ${ty})` }); posEl.animate([at(0), at(-4), at(4), at(-3), at(2), at(0)], { duration: 380, easing: 'ease-out' }); }
         }
       }
       function retry(t) {
@@ -27049,6 +27266,10 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         const i = tasks.indexOf(t); if (i < 0) return;
         tasks.splice(i, 1);
         if (!tasks.length && (expanded || ex.p > 0.01)) { tasks.push(t); whenCollapsed(() => remove(t)); setExpanded(false); return; }
+        if (!tasks.length && welded) { // fused: it just retracts into the capsule
+          if (hostOpen > 0.02) { finishHide(); return; }
+          closing = true; layer.classList.add('is-closing'); absorb(null); return;
+        }
         if (!tasks.length) {
           mode = 'leaving';
           layer.classList.remove('panel-open', 'pinned');
@@ -27086,7 +27307,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       }
       function setExpanded(on) {
         if (on === expanded) return;
-        if (on && (mode !== 'shown' || anim)) return;
+        if (on && (mode !== 'shown' || anim || closing || !liveCount() || welded)) return; // Round 37: never opens onto "0 项"
         expanded = on;
         if (on) {
           paintList(); measure();
@@ -27104,13 +27325,95 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         }
         if (reduce()) { ex.p = ex.target; ex.v = 0; ex.active = false; morph(); if (!on) collapsedSettled(); }
       }
-      dropEl.addEventListener('click', () => setExpanded(!expanded));
+      /* ---------- Round 37: drag the droplet into its neighbour to fuse (pull close → it snaps in), drag it out to tear ---------- */
+      const drag = { on: false, moved: false, x0: 0, dx: 0, lastX: 0, lastT: 0, v: 0, blockClick: false, id: 0 };
+      const soft = (x, c, k) => (x <= c ? x : c + (x - c) * k);
+      const FUSE_AT = 28; const FUSE_REL = 12; const TEAR_AT = 44; const TEAR_REL = 26; // px (mirrors the 1+2 islands: auto past the far point, decide on release)
+      function dragPose(dx) {
+        if (!welded) {
+          const dl = dx >= 0 ? -OUT + soft(dx, OUT - DW + 30, 0.25) : -OUT - soft(-dx, 0, 0.3);
+          const overlap = Math.max(0, dl + DW);
+          const sx = 1 - Math.min(0.06, overlap / 500);
+          const gap = -(dl + DW * sx);
+          const nudge = gap > 0 ? -1.5 * clamp01((12 - gap) / 12) : Math.min(3, overlap * 0.12);
+          pose(dl, sx, 1 - Math.min(0.03, overlap / 900), 1, clamp01((12 - gap) / 12), lerp(0.95, 0.3, clamp01(gap / 12)), nudge, 0);
+          pose.nu = nudge;
+          return overlap;
+        }
+        const pulled = dx < 0 ? -dx * 0.6 : 0;
+        const dl = -WD - pulled + (dx > 0 ? Math.min(4, dx * 0.1) : 0);
+        const sx = 1 + Math.min(0.06, pulled / 700);
+        const right = dl + DW * sx;
+        setSeam(right >= TUCK);
+        const nudge = -Math.min(3, pulled * 0.07);
+        pose(dl, sx, 1, 1, right < 18 ? 1 : 0, lerp(0.95, 0.35, clamp01(-right / 30)), nudge, 1 - clamp01(pulled / TEAR_AT));
+        pose.nu = nudge;
+        return pulled;
+      }
+      function doWeld(v) {
+        welded = true; layer.classList.add('is-welded');
+        anim = { kind: 'weld', t: 0, from: pose.dl ?? -OUT, v: Math.max(60, (v || 0) * 0.3), sx0: pose.sx ?? 1, nu0: pose.nu ?? 0 };
+        paintList(); kick();
+      }
+      function doTear(v) {
+        welded = false; layer.classList.remove('is-welded');
+        setSeam(false); islSync(); syncReserve();
+        anim = { kind: 'tear', t: 0, gap0: -((pose.dl ?? -WD) + DW * (pose.sx ?? 1)), v: Math.max(40, -(v || 0) * 0.3), sx0: pose.sx ?? 1, nu0: pose.nu ?? 0 };
+        kick();
+      }
+      function springBack(v) {
+        const to = welded ? -WD : -OUT;
+        anim = { kind: 'back', t: 0, toWeld: welded, sp: spr(pose.dl ?? to, to, (v || 0) * 0.2, 380, 24), sx: spr(pose.sx ?? 1, 1, 0, 520, 16), nu: spr(pose.nu ?? 0, 0, 0, 520, 17) };
+        kick();
+      }
+      dropEl.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || mode !== 'shown' || anim || expanded || ex.p > 0.01 || closing) return;
+        e.stopPropagation();
+        Object.assign(drag, { on: true, moved: false, x0: e.clientX, dx: 0, lastX: e.clientX, lastT: e.timeStamp, v: 0, id: e.pointerId });
+        try { dropEl.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      dropEl.addEventListener('pointermove', (e) => {
+        if (!drag.on || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.x0;
+        if (!drag.moved && Math.abs(dx) < 5) return;
+        if (!drag.moved) { drag.moved = true; layer.classList.add('is-dragging'); }
+        const dtm = Math.max(1, e.timeStamp - drag.lastT);
+        drag.v = drag.v * 0.4 + ((e.clientX - drag.lastX) / dtm) * 1000 * 0.6; drag.lastX = e.clientX; drag.lastT = e.timeStamp;
+        drag.dx = dx;
+        const amt = dragPose(dx);
+        if (!welded && amt >= FUSE_AT) { endDrag(null); doWeld(drag.v); }       // pulled far enough in: fuses on its own
+        else if (welded && amt >= TEAR_AT) { endDrag(null); doTear(drag.v); }   // pulled far enough out: tears on its own
+      });
+      function endDrag(e) {
+        if (!drag.on) return false;
+        drag.on = false; layer.classList.remove('is-dragging');
+        try { dropEl.releasePointerCapture(drag.id); } catch (_) {}
+        if (!drag.moved) return false;
+        drag.blockClick = true; setTimeout(() => { drag.blockClick = false; }, 0);
+        return true;
+      }
+      const release = (e) => {
+        if (!drag.on || (e && e.pointerId !== drag.id)) return;
+        const moved = drag.moved; const dx = drag.dx; const v = drag.v;
+        if (!endDrag(e) || !moved) return;
+        if (!welded) { const overlap = (pose.dl ?? -OUT) + DW; if (overlap >= FUSE_REL) doWeld(v); else springBack(v); }
+        else { const pulled = dx < 0 ? -dx * 0.6 : 0; if (pulled >= TEAR_REL) doTear(v); else springBack(v); }
+      };
+      dropEl.addEventListener('pointerup', release);
+      dropEl.addEventListener('pointercancel', release);
+      function openHost() { const h = window.__centerLiveHost; if (!h) return; paintList(); if (hostFused) h.openFusion(); else h.openLeft(); }
+      dropEl.addEventListener('click', (e) => {
+        if (drag.blockClick) return;
+        if (welded) { if (mode === 'shown' && !anim && !closing) { e.stopPropagation(); openHost(); } return; } // fused: opens like the islands do
+        setExpanded(!expanded);
+      });
       headEl.addEventListener('click', () => setExpanded(false));
-      listEl.addEventListener('click', (e) => {
+      [listEl, islList].forEach((L) => L.addEventListener('click', (e) => {
         const b = e.target.closest('[data-act]'); if (!b) return;
+        e.stopPropagation();
         const t = tasks.find((x) => String(x.id) === b.closest('.la-row').dataset.id); if (!t) return;
         if (b.dataset.act === 'retry') retry(t); else remove(t);
-      });
+      }));
       window.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape' || !expanded) return;
         if (window.ZStack && !window.ZStack.isTop('center')) return;
@@ -27118,12 +27421,25 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       }, true);
       H.registerDock?.('live', { zone: 'top-center', anchorEl: layer, shellEls: [layer], isExpanded: () => expanded, collapse: () => setExpanded(false) });
 
+      let moreAt = 0;
       window.LiveActivity = {
-        follow(x, y, vis) { follow.x = x; follow.y = y; follow.vis = vis; if (mode !== 'hidden') applyLayer(); },
+        // Round 37: info = { fused: host is the 1+2 fused island, open: how far the host is expanded (0..1) }. Write-only.
+        follow(x, y, vis, info) {
+          follow.x = x; follow.y = y; follow.vis = vis;
+          const f = !!info?.fused; hostOpen = info?.open || 0;
+          if (f !== hostFused) {
+            if (lastNudgeEl) { lastNudgeEl.style.translate = ''; lastNudgeEl = null; }
+            hostFused = f;
+            if (welded) { if (!anim) restPose(); setTimeout(islSync, 0); } // the task section moves to the new host (outside the frame)
+          }
+          if (mode !== 'hidden') applyLayer(); else syncSeam();
+        },
+        islandExtra: (host) => (host === 'left' && welded && !hostFused && mode !== 'hidden' ? islH : 0),
+        toggleFuse() { if (mode !== 'shown' || anim || closing || expanded) return false; pose.dl = welded ? -WD : -OUT; pose.sx = 1; pose.nu = 0; if (welded) doTear(0); else doWeld(0); return true; },
         reserve: reserveW,
         start: add, complete: () => complete(), fail: () => fail(),
-        more() { const have = new Set(tasks.map((t) => t.kind)); const k = ['copy', 'download', 'build'].find((x) => !have.has(x)) || 'copy'; return add(k); },
-        state: () => ({ mode, tasks: tasks.map((t) => ({ id: t.id, kind: t.kind, failed: t.failed, p: t.total ? +(t.done / t.total).toFixed(3) : t.elapsed })) }),
+        more() { const order = ['download', 'build', 'copy']; const k = order[(moreAt++) % order.length]; return add(k); }, // Round 37: a believable mix, capped at 6
+        state: () => ({ mode, welded, hostFused, tasks: tasks.map((t) => ({ id: t.id, kind: t.kind, failed: t.failed, p: t.total ? +(t.done / t.total).toFixed(3) : t.elapsed })) }),
       };
       applyLayer();
     };
@@ -27132,7 +27448,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
 
   // demo console · 实时活动
   [['laDl', () => window.LiveActivity?.start('download')], ['laBuild', () => window.LiveActivity?.start('build')], ['laRec', () => window.LiveActivity?.start('rec')],
-   ['laDone', () => window.LiveActivity?.complete()], ['laFail', () => window.LiveActivity?.fail()], ['laMore', () => window.LiveActivity?.more()]]
+   ['laDone', () => window.LiveActivity?.complete()], ['laFail', () => window.LiveActivity?.fail()], ['laMore', () => window.LiveActivity?.more()], ['laFuse', () => window.LiveActivity?.toggleFuse()]]
     .forEach(([id, fn]) => document.getElementById(id)?.addEventListener('click', fn));
   </script>
 </body>
