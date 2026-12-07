@@ -6894,6 +6894,8 @@
           <span class="task-n-badge mono"><span>+1</span></span>
         </button>
       </div>
+      <!-- Round 41: the split-off's neck — same fill and edge as the islands, no shadow; drawn over the seam so host + neck + droplet read as one body -->
+      <div id="taskNeck" class="task-neck is-shell-hidden" aria-hidden="true"><svg width="1" height="1"><defs><linearGradient id="tnHi" gradientUnits="userSpaceOnUse" x1="0" y1="-20" x2="0" y2="20"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.38" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path class="tn-body" d=""/><path class="tn-hi" d="" fill="url(#tnHi)"/><path class="tn-edge" d=""/></svg></div>
       <div id="taskFusedIsland" class="morph-island fused-super-island is-shell-hidden" role="region" aria-label="实时活动与时间音乐联合条" title="点击展开 · 向外拽开分离">
         <div class="grain-overlay"></div>
         <div class="fusion-pill-content">
@@ -9341,7 +9343,7 @@ function createHostRuntime({ bus, lifecycle, topology }) {
     peeking: false,
     idleDim: false,
     reducedMotion: reducedMotionMql.matches,
-    winW: window.innerWidth,
+    winW: (document.documentElement.clientWidth || window.innerWidth),
     winH: window.innerHeight,
     activeMerges: topology.state.activeMerges
   };
@@ -10681,14 +10683,20 @@ function createHostRuntime({ bus, lifecycle, topology }) {
     }
   }, { passive: true });
 
-  lifecycle.listen(window, 'resize', () => {
-    hostState.winW = window.innerWidth;
+  const onHostResize = () => {
+    hostState.winW = (document.documentElement.clientWidth || window.innerWidth);
     hostState.winH = window.innerHeight;
     docks.forEach((d) => {
       if (typeof d.onResize === 'function') d.onResize(hostState.winW, hostState.winH);
     });
     syncHudPosition();
-  });
+  };
+  lifecycle.listen(window, 'resize', onHostResize);
+  // the layout width changes without a resize event when a page scrollbar appears or goes
+  if (typeof ResizeObserver === 'function') {
+    let lastVw = document.documentElement.clientWidth;
+    new ResizeObserver(() => { const vw = document.documentElement.clientWidth; if (vw !== lastVw) { lastVw = vw; onHostResize(); } }).observe(document.documentElement);
+  }
 
   lifecycle.listen(reducedMotionMql, 'change', (e) => {
     hostState.reducedMotion = e.matches;
@@ -12697,7 +12705,7 @@ function initDesktopStage(H) {
 
     lifecycle.listen(clearGlassLens, 'pointermove', (e) => {
       if (!dragging || e.pointerId !== pointerId) return;
-      const maxX = Math.max(80, window.innerWidth * 0.5 - 150);
+      const maxX = Math.max(80, (document.documentElement.clientWidth || window.innerWidth) * 0.5 - 150);
       const maxY = Math.max(80, window.innerHeight - 160);
       curTx = Math.max(-maxX, Math.min(maxX, baseTx + (e.clientX - startX)));
       curTy = Math.max(-18, Math.min(maxY, baseTy + (e.clientY - startY)));
@@ -12916,6 +12924,9 @@ const { smoothstep } = __req("core/physics.js");
  * Used uniformly across #fusedIsland, #midFusedIsland, #termLeftFusedIsland, and #rightFusedIsland.
  */
 const HANDOFF_SPLIT_AT = 0.78;
+const APPROACH_MIN_GAP = 2;
+// how far the leading edge (aRight) has gone past the other island's facing edge (bLeft) + the gap; 0 when clear
+function approachContact(aRight, bLeft, minGap = APPROACH_MIN_GAP) { return Math.max(0, aRight + minGap - bLeft); }
 function computeMergeHandoffAlpha(fpClamped, isMerging, gap = null, mergeAt = 0.2) {
   const on = isMerging
     ? (fpClamped >= mergeAt || (gap !== null && gap <= 3 && fpClamped >= 0.02))
@@ -12970,13 +12981,14 @@ function computeEnvelopeGrowth({
 
 __exp["computeMergeHandoffAlpha"] = computeMergeHandoffAlpha;
 __exp["HANDOFF_SPLIT_AT"] = HANDOFF_SPLIT_AT;
+__exp["approachContact"] = approachContact;
 __exp["computeEnvelopeGrowth"] = computeEnvelopeGrowth;
   };
 
   __mods["modules/center-island.js"] = function(__req, __exp) {
 const { EVENTS, FUSION_SPRING_TUNING, LAYOUT_TOKENS } = __req("core/constants.js");
 const { createDragController, safeReleasePointerCapture, safeSetPointerCapture } = __req("core/drag-controller.js");
-const { computeMergeHandoffAlpha, computeEnvelopeGrowth, HANDOFF_SPLIT_AT } = __req("core/fused-shell.js");
+const { computeMergeHandoffAlpha, computeEnvelopeGrowth, HANDOFF_SPLIT_AT, approachContact } = __req("core/fused-shell.js");
 const { computeFusionBoostV } = __req("core/physics.js");
 const { formatMediaFallbackLine } = __req("services/media-service.js");
 
@@ -13154,7 +13166,7 @@ function initCenterIsland({ H, services, apis }) {
         bumpSpring.active ||
         leftRubber.active ||
         fusionRubber.active ||
-        taskShowSpring.active || taskSpring.active || taskFusionSpring.active || taskHeightSpring.active ||
+        taskShowSpring.active || taskSpring.active || taskFusionSpring.active || taskHeightSpring.active || taskEnter.on ||
         dragPhys.active ||
         Boolean(activeDrag && activeDrag.active && activeDrag.moved);
       if (!hadActive) return false;
@@ -13180,6 +13192,7 @@ function initCenterIsland({ H, services, apis }) {
       })) anyActive = true;
       if (H.stepNormalizedSpring(fusionExpandSpring, dt)) anyActive = true;
       if (H.stepNormalizedSpring(taskShowSpring, dt, { onDone: onTaskShowSettled })) anyActive = true;
+      if (stepTaskEnter(dt)) anyActive = true;
       if (H.stepNormalizedSpring(taskSpring, dt)) anyActive = true;
       if (H.stepNormalizedSpring(taskFusionSpring, dt, {
         stiffnessMul: taskFusionSpring.target === 1 ? FUSION_SPRING_TUNING.mergeStiffnessMul : 1,
@@ -13669,10 +13682,9 @@ function initCenterIsland({ H, services, apis }) {
       const proxyLeft = pxCenter - pw / 2 + splitPull * 0.55;
 
       // Prevent crossing past seam while dragging in normal separated mode
-      const rawGap = proxyLeft - (leftPos + lw);
-      const clampTouch = fpClamped < 0.05 && lp < 0.05 && pp < 0.05 && rawGap < -2;
-      const safeLeftPos = clampTouch && dragGesture.source === 'left' ? proxyLeft - lw + 2 : leftPos;
-      const safeProxyLeft = clampTouch && dragGesture.source === 'proxy' ? leftPos + lw - 2 : proxyLeft;
+      const contactOver = (fpClamped < 0.05 && lp < 0.05 && pp < 0.05) ? approachContact(leftPos + lw, proxyLeft) : 0;
+      const safeLeftPos = contactOver > 0 && dlx >= -drx ? leftPos - contactOver : leftPos;   // the one being pulled in stops at contact
+      const safeProxyLeft = contactOver > 0 && dlx < -drx ? proxyLeft + contactOver : proxyLeft;
 
       // Unified Fused Super-Island Shell in centered local coordinates
       const pairOuterLeft = Math.min(safeLeftPos, safeProxyLeft);
@@ -13794,7 +13806,12 @@ function initCenterIsland({ H, services, apis }) {
           : (anchorViewportX + drawLeftX + drawLw);
         H.topology.updateLiveBounds({ leftRightX: liveLeftRightX });
       } else {
-        H.topology.updateLiveBounds({ leftRightX: null });
+        const cl = [];
+        if (leftOpacity > 0.05 && fusedShown < 0.995) cl.push(drawLeftX);
+        if (fusedShown > 0.05) cl.push(clampedFusedDraw + (tkFused ? tk.px : 0));
+        if (tk.alpha > 0.004) cl.push(tk.x);
+        if (tk.cap && tk.cap.alpha > 0.004) cl.push(tk.cap.x);
+        H.topology.updateLiveBounds({ leftRightX: null, centerLeftX: cl.length ? anchorViewportX + Math.min(...cl) : null });
       }
 
       liveCenterBoxes.left.x = anchorViewportX + drawLeftX;
@@ -14005,7 +14022,7 @@ function initCenterIsland({ H, services, apis }) {
       syncCenterHudOffset();
     }
     function computeLayoutMetrics() {
-      const winW = cachedWinW || window.innerWidth;
+      const winW = cachedWinW || (document.documentElement.clientWidth || window.innerWidth);
       const fusedHalf = Math.min(LAYOUT_TOKENS.FUSED_COLLAPSED_W, winW - 24) / 2;
       const fusedExpHalf = Math.min(LAYOUT_TOKENS.FUSED_EXPANDED_W, winW - 24) / 2;
       let centerRightX = (winW / 2) + (state.fusedMode ? (state.fusionExpanded ? fusedExpHalf : fusedHalf) : 137);
@@ -14069,7 +14086,9 @@ function initCenterIsland({ H, services, apis }) {
       // Drag offsets + magnetic lean + volume-preserving stretch / squash (same constants as left ↔ proxy)
       const dTask = dragPhys.task.x;
       const pullIn = dTask > 0 ? dTask : 0;
-      const tStretch = Math.min(14, Math.abs(dTask) * 0.24);
+      const dHost = g.fpClamped > 0.5 ? dragPhys.split.x : dragPhys.left.x;
+      const hostPull = (dHost < 0 && taskState.shown && !taskState.fused) ? -dHost : 0; // the host pulled toward the task
+      const tStretch = Math.min(14, Math.abs(dTask) * 0.24 + hostPull * 0.14);
       const tSquashY = Math.min(2.6, tStretch * 0.16);
       const hostAttract = -pullIn * 0.34;
       const hostStretch = Math.min(14, pullIn * 0.14);
@@ -14097,27 +14116,45 @@ function initCenterIsland({ H, services, apis }) {
       const w0 = TASK_W + (xw - TASK_W) * tp + tStretch * (1 - tpC);
       const h0 = 40 - tSquashY * (1 - tpC) + (taskHeightSpring.p - 40 + tSquashY) * tp;
       const r0 = 20 + (24 - 20) * tpC;
-      // Enter / exit: comes out from behind the host's edge (drawn under it) while it fades in; leaves the same way
-      const sw = w0 * (0.82 + 0.18 * tsC);
-      const sh = h0 - 6 * (1 - tsC);
-      const right0 = hX - TASK_GAP + 22 * (1 - tsC) + dTask;
-      const x0 = Math.max(g.minLocalX, right0 - sw);
-      const y0 = g.leftY + 3 * (1 - tsC);
+      // Exit: slides back behind the host's edge while it fades (the normal hide)
+      let sw = w0 * (0.82 + 0.18 * tsC);
+      let sh = h0 - 6 * (1 - tsC);
+      const right0 = hX - TASK_GAP + 22 * (1 - tsC) + dTask + hostPull * 0.34; // + magnetic lean toward a pulled host
+      let x0 = Math.max(g.minLocalX, right0 - sw);
+      let y0 = g.leftY + 3 * (1 - tsC);
+      // Approach (shared with left ↔ proxy): whichever island is dragged stops at contact, a small gap short of the other
+      let hostPush = 0;
+      if (tfpC < 0.05 && tpC < 0.05 && hostOpenK < 0.02 && !taskEnter.on) {
+        const hostLeftNow = hX + hostAttract;
+        const over = approachContact(x0 + sw, hostLeftNow);
+        if (over > 0) { if (hostPull > pullIn) hostPush = over; else x0 -= over; }
+      }
+      // Appear: the liquid split-off (bulge out of the host's left edge → stretch, neck thins → snap, overshoot, settle)
+      let enterAlpha = null; let nudge = 0; let neck = null; let face = 1;
+      if (taskEnter.on) {
+        const P = taskEnterPose();
+        if (!P) { enterAlpha = 0; face = 0; } else {
+          sw = TASK_W * P.sx; sh = 40 * P.sy;
+          x0 = hX + P.dl; y0 = g.leftY + (40 - sh) / 2;
+          enterAlpha = 1; nudge = P.nudge; face = P.face;
+          if (P.waist > 0.02) neck = taskNeckPath(P.dl, sw, sh, Math.min(hR, hH / 2), P.waist, hX, hY + hH / 2);
+        }
+      }
 
       // Fusing: each half travels into its share of the capsule
-      const w = sw * (1 - tfpC) + capW * (aT + 0.04) * tfpC - 10 * q;
+      const w = sw * (1 - tfpC) + (capW * aT - 1) * tfpC - 10 * q; // the shares tile the capsule exactly (as the 1+2 halves do)
       const x = x0 * (1 - tfpC) + (capL + 10 * q) * tfpC;
       const h = sh * (1 - tfpC) + (42 + 3.4 * q) * tfpC;
       const y = y0 * (1 - tfpC) + hY * tfpC;
       const r = r0 * (1 - tfpC) + 21 * tfpC;
       const { shellAlpha, pairUnderAlpha } = computeMergeHandoffAlpha(tfpC, isMerging, taskState.gap ?? null);
       const fuseIdle = tfpC <= 0.0005 && !taskFusionSpring.active;
-      const alpha = smoothstep(0.08, 0.62, tsC) * (fuseIdle ? 1 : pairUnderAlpha);
+      const alpha = (enterAlpha ?? smoothstep(0.08, 0.62, tsC)) * (fuseIdle ? 1 : pairUnderAlpha);
 
       // The host's share (applied by renderIslands to the left island or the 1+2 bar)
-      const patchOn = (tfpC > 0.001 || pullIn > 0.1) && hostOpenK < 0.02;
-      const px = hostAttract * (1 - tfpC) + ((capL + capW * (aT - 0.04) - 10 * q) - hX) * tfpC;
-      const pw = (capW * (1 - aT + 0.04) - 6 * q - hW) * tfpC + hostStretch * (1 - tfpC);
+      const patchOn = (tfpC > 0.001 || pullIn > 0.1 || hostPull > 0.1 || hostPush > 0 || nudge !== 0) && hostOpenK < 0.02;
+      const px = (hostAttract + hostPush + nudge) * (1 - tfpC) + ((capL + capW * aT + 1 - 10 * q) - hX) * tfpC;
+      const pw = (capW * (1 - aT) - 1 - 6 * q - hW) * tfpC + hostStretch * (1 - tfpC);
       const ph = (42 + 3.4 * q - hH) * tfpC - hostSquashY * (1 - tfpC);
       const hostUnder = fuseIdle ? 1 : Math.max(pairUnderAlpha, hostOpenK);
 
@@ -14125,6 +14162,13 @@ function initCenterIsland({ H, services, apis }) {
       const hostDL = hX + (patchOn ? px : 0);
       const hostDW = hW + (patchOn ? pw : 0);
       taskState.gap = hostDL - (x + w); // contact gap for the next frame's hand-off
+      // One surface per region: the islands are translucent, so wherever the task island reaches into the host
+      // (the split-off's first moments, the exit) it is cut along the host's rounded edge instead of being drawn under it
+      let cut = null;
+      if (pairUnderAlpha > 0 && x + w > hostDL + 0.5) {
+        const hh = hH + (patchOn ? ph : 0); const hr = Math.min(hR, hh / 2);
+        cut = { hx: hostDL - x, ht: hY - y, hh, r: hr };
+      }
       const outerL = Math.min(x, hostDL);
       const outerR = Math.max(x + w, hostDL + hostDW);
       const env = computeEnvelopeGrowth({
@@ -14144,7 +14188,7 @@ function initCenterIsland({ H, services, apis }) {
       // Content hand-off, the same curves as the 1+2 pair: each island's own text leaves early, the capsule's arrives late
       const textFade = isMerging ? 1 - smoothstep(0.06, 0.38, tfpC) : 1 - smoothstep(0.45, 0.80, tfpC);
       const capContent = isMerging ? smoothstep(0.42, 0.92, tfpC) : smoothstep(0.72, 0.96, tfpC);
-      return { x, y, w, h, r, alpha, tpC, tfpC, zoneK, patchOn, px, pw, ph, pr: tfpC, hostUnder, cap, textFade, capContent, hostText: Math.max(textFade, hostOpenK) };
+      return { x, y, w, h, r, alpha, tpC, tfpC, zoneK, patchOn, px, pw, ph, pr: tfpC, hostUnder, cap, textFade, capContent, hostText: Math.max(textFade, hostOpenK), neck, face, cut };
     }
 
     const taskBodyEl = $('taskBody');
@@ -14158,14 +14202,24 @@ function initCenterIsland({ H, services, apis }) {
         taskEl.style.opacity = tk.alpha.toFixed(3);
         taskEl.classList.toggle('is-shell-hidden', !on);
         taskEl.style.pointerEvents = (tk.alpha > 0.5 && tk.tfpC < 0.5 && taskState.shown) ? 'auto' : 'none';
+        if (tk.cut) { // keep everything left of the host's left semicircle (margins keep the shadow)
+          const { hx, ht, hh, r } = tk.cut; const R = hx + r; const B = 400;
+          taskEl.style.clipPath = `path('M ${-B} ${-B} L ${R.toFixed(2)} ${-B} L ${R.toFixed(2)} ${ht.toFixed(2)} A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 0 ${R.toFixed(2)} ${(ht + hh).toFixed(2)} L ${R.toFixed(2)} ${B} L ${-B} ${B} Z')`;
+        } else if (taskEl.style.clipPath) taskEl.style.clipPath = '';
         taskEl.style.zIndex = tk.tpC > 0.01 ? '21' : '14'; // closed: under the host, so it slides out from behind it
         // the time island's own content curve: the card fades with the open spring, never ahead of the shape
         taskBodyEl.style.opacity = (Math.max(0, Math.min(1, (tk.tpC - 0.18) / 0.82)) * (1 - tk.tfpC)).toFixed(3);
         taskEl.style.setProperty('--tpk', smoothstep(0, 0.25, tk.tpC).toFixed(3));
-        taskPillEl.style.opacity = tk.textFade < 1 ? tk.textFade.toFixed(3) : '';
-        taskPillEl.style.transform = tk.textFade < 1 ? `scale(${(0.92 + 0.08 * tk.textFade).toFixed(3)})` : '';
-        taskEl.classList.toggle('is-animating', taskShowSpring.active || taskSpring.active || taskHeightSpring.active || taskFusionSpring.active || dragPhys.active);
+        const pf = tk.textFade * tk.face;
+        taskPillEl.style.opacity = pf < 1 ? pf.toFixed(3) : '';
+        taskPillEl.style.transform = pf < 1 ? `scale(${(0.86 + 0.14 * pf).toFixed(3)})` : '';
+        taskEl.classList.toggle('is-animating', taskEnter.on || taskShowSpring.active || taskSpring.active || taskHeightSpring.active || taskFusionSpring.active || dragPhys.active);
       }
+      if (tk.neck) {
+        taskNeckEl.style.transform = `translate3d(${tk.neck.x.toFixed(2)}px, ${tk.neck.y.toFixed(2)}px, 0)`;
+        tnBody.setAttribute('d', tk.neck.body); tnHi.setAttribute('d', tk.neck.body); tnEdge.setAttribute('d', tk.neck.edge);
+        taskNeckEl.classList.remove('is-shell-hidden');
+      } else if (!taskNeckEl.classList.contains('is-shell-hidden')) taskNeckEl.classList.add('is-shell-hidden');
       const c = tk.cap;
       const con = c.alpha > 0.004;
       if (con || !taskFusedEl.classList.contains('is-shell-hidden')) {
@@ -14186,7 +14240,7 @@ function initCenterIsland({ H, services, apis }) {
     function taskReserveW() {
       if (!taskState.shown && !taskState.leaving) return 0; // leaving: neighbours close the gap once it has gone
       if (state.openMode === 'task' || taskState.opening) return Math.min(TASK_EXPANDED_W, cachedWinW - 24) + TASK_GAP + 16;
-      return (taskState.fused ? TASK_ZONE : TASK_W + TASK_GAP) + 16;
+      return (taskState.fused ? TASK_ZONE : TASK_W + TASK_GAP); // the terminal adds its own 14px gap (DOCK_RIGHT_TERM_GAP)
     }
     function syncTaskLayout(source) {
       syncCenterTopology();
@@ -14207,6 +14261,109 @@ function initCenterIsland({ H, services, apis }) {
         ensurePhysicsLoop();
       }
     }
+    const taskNeckEl = $('taskNeck');
+    const tnBody = taskNeckEl.querySelector('.tn-body'); const tnHi = taskNeckEl.querySelector('.tn-hi'); const tnEdge = taskNeckEl.querySelector('.tn-edge');
+    const taskEnter = { on: false, t: 0, delay: 0, snapGap: 22, sp: null, sx: null, nu: null, snapAt: 0 };
+    const tkClamp = (v) => Math.max(0, Math.min(1, v));
+    const tkEaseOut = (u) => 1 - Math.pow(1 - tkClamp(u), 3);
+    const tkEaseInOut = (u) => { u = tkClamp(u); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+    const tkLerp = (a, b, u) => a + (b - a) * u;
+    const tkSpr = (p, target, v, k, c) => ({ p, target, v, k, c });
+    const tkStepSpr = (s, dt) => { const a = -s.k * (s.p - s.target) - s.c * s.v; s.v += a * dt; s.p += s.v * dt; return Math.abs(s.p - s.target) > 0.02 || Math.abs(s.v) > 0.2; };
+    function startTaskEnter() {
+      Object.assign(taskEnter, { on: true, t: 0, delay: state.dockRight ? 260 : 0, snapGap: state.dockRight ? 13 : 22, sp: null, sx: null, nu: null, snapAt: 0 });
+      taskShowSpring.p = 1; taskShowSpring.v = 0; taskShowSpring.target = 1; taskShowSpring.active = false;
+    }
+    function stepTaskEnter(dt) { // advances the clock; springs of the snap phase
+      if (!taskEnter.on) return false;
+      taskEnter.t += dt * 1000;
+      const t = taskEnter.t - taskEnter.delay;
+      if (t >= 480) {
+        if (!taskEnter.sp) {
+          taskEnter.sp = tkSpr(taskEnter.snapGap, TASK_GAP, taskEnter.snapGap > 18 ? 60 : 25, 360, 21);
+          taskEnter.sx = tkSpr(1.05, 1, 0, 520, 15);
+          taskEnter.nu = tkSpr(-2.6, 0, 45, 540, 19);
+          taskEnter.snapAt = taskEnter.t;
+        }
+        const a = tkStepSpr(taskEnter.sp, dt); const b = tkStepSpr(taskEnter.sx, dt); const c = tkStepSpr(taskEnter.nu, dt);
+        const since = taskEnter.t - taskEnter.snapAt;
+        if (!a && !b && !c && since > 420) { taskEnter.on = false; syncTaskLayout('task-island'); }
+      }
+      return true;
+    }
+    // The split-off's neck (one SVG path, anchor-local; origin = the host's left edge, y = 0 its middle). It fills only the
+    // gap between the droplet and the host — nothing is drawn over either (both are translucent) — plus a thin band over
+    // the host's own edge line while the droplet still pokes out of it. Three cases, continuous at each changeover:
+    //  · deep in: the droplet's straight top edge meets the host's round end → a corner fillet above and below
+    //  · its round end still crosses the host's → fillets from that round end
+    //  · apart: a waisted bridge between the two round ends, thinning as the gap opens
+    function taskNeckPath(dl, dw, dh, rh, waist, ox, oy) {
+      const k = 0.8; const f = (v) => v.toFixed(2);
+      const ra = dh / 2 - k; const rb = rh - k; const chx = rh;
+      const right = dl + dw; const Rc = right - dh / 2;          // droplet: right edge, right round-end centre
+      const gapK = tkClamp(-right / taskEnter.snapGap);
+      const wh = Math.max(0.6, 0.9 * Math.min(ra, rb) * (1 - 0.86 * Math.pow(gapK, 0.8)) * waist);
+      const hostX = (y) => chx - Math.sqrt(Math.max(0, rb * rb - y * y));           // host's left boundary at height |y|
+      const tanHost = (x, y) => { const rx = x - chx; return [-y / rb, rx / rb]; };   // tangent at (x, -|y|) going up-right... (unit)
+      const yB = (lo) => Math.min(rb * 0.97, Math.max(lo + 0.8, Math.min(1.6 * wh, rb * 0.97)));
+      let body = ''; let edge = '';
+      const xhs = ra <= rb ? hostX(ra) : -1e9;                   // where a straight top edge at height ra meets the host
+      const D = chx - Rc;
+      const capCross = right > k && D < ra + rb && D > Math.abs(ra - rb);
+      const band = (yi) => { // a thin strip over the host's edge between the two crossings (hides its outline line)
+        const phi = Math.atan2(-yi, hostX(yi) - chx); const bo = rb + 2; const bi = rb - 0.4;
+        const Pt = (r, s) => `${f(chx + r * Math.cos(phi))} ${f(s * r * Math.sin(phi))}`;
+        return ` M${Pt(bo, 1)} A${f(bo)} ${f(bo)} 0 0 0 ${Pt(bo, -1)} L${Pt(bi, -1)} A${f(bi)} ${f(bi)} 0 0 1 ${Pt(bi, 1)} Z`;
+      };
+      if (right > k && Rc >= xhs) { // deep in: straight edge ↔ host round end
+        const xi = xhs; const yi = ra; const s = Math.max(3, Math.min(9, (xi - (dl + dh / 2)) * 0.8));
+        const by = yB(yi); const bx = hostX(by); const t = s * 0.55;
+        const [tx, ty] = [by / rb, (bx - chx) / rb]; // unit tangent at (bx, -by) pointing up-right
+        for (const sg of [-1, 1]) {
+          const curve = `M${f(xi - s)} ${f(sg * yi)} C${f(xi - s + t)} ${f(sg * yi)} ${f(bx - t * tx)} ${f(sg * by - sg * t * ty)} ${f(bx)} ${f(sg * by)}`;
+          body += `${curve} A${f(rb)} ${f(rb)} 0 0 ${sg < 0 ? 0 : 1} ${f(xi)} ${f(sg * yi)} Z `;
+          edge += `${curve} `;
+        }
+        body += band(yi);
+      } else {
+        // round end ↔ round end (crossing or apart)
+        const yCross = capCross ? Math.sqrt(Math.max(0, ra * ra - Math.pow((ra * ra - rb * rb + chx * chx - Rc * Rc) / (2 * D) - Rc, 2))) : 0;
+        const ya = Math.min(ra * 0.97, Math.max(yCross + 0.8, wh, Math.min(1.6 * wh, ra * 0.97)));
+        const yb = yB(Math.max(yCross, wh - 0.8));
+        const sa = ya / ra; const ca = Math.sqrt(1 - sa * sa); const sb = yb / rb; const cb = Math.sqrt(1 - sb * sb);
+        const Ax = Rc + ra * ca; const Bx = chx - rb * cb;
+        const xm = Math.max(Math.min(Ax, Bx) + 0.5, Math.min(Math.max(Ax, Bx) - 0.5, right / 2));
+        const ta = Math.max(1.5, Math.abs(xm - Ax) * 0.55); const tb = Math.max(1.5, Math.abs(Bx - xm) * 0.55);
+        const half = (sg) => `M${f(Ax)} ${f(sg * ya)} C${f(Ax + ta * sa)} ${f(sg * (ya - ta * ca))} ${f(xm - ta * 0.6)} ${f(sg * wh)} ${f(xm)} ${f(sg * wh)} C${f(xm + tb * 0.6)} ${f(sg * wh)} ${f(Bx - tb * sb)} ${f(sg * (yb - tb * cb))} ${f(Bx)} ${f(sg * yb)}`;
+        edge = `${half(-1)} ${half(1)}`;
+        if (capCross) {
+          const xi = (ra * ra - rb * rb + chx * chx - Rc * Rc) / (2 * D);
+          body = `${half(-1)} A${f(rb)} ${f(rb)} 0 0 0 ${f(xi)} ${f(-yCross)} A${f(ra)} ${f(ra)} 0 0 0 ${f(Ax)} ${f(-ya)} Z `
+            + `${half(1)} A${f(rb)} ${f(rb)} 0 0 1 ${f(xi)} ${f(yCross)} A${f(ra)} ${f(ra)} 0 0 1 ${f(Ax)} ${f(ya)} Z` + band(yCross);
+        } else {
+          body = `${half(-1)} A${f(rb)} ${f(rb)} 0 0 0 ${f(Bx)} ${f(yb)} `
+            + `C${f(Bx - tb * sb)} ${f(yb - tb * cb)} ${f(xm + tb * 0.6)} ${f(wh)} ${f(xm)} ${f(wh)} C${f(xm - ta * 0.6)} ${f(wh)} ${f(Ax + ta * sa)} ${f(ya - ta * ca)} ${f(Ax)} ${f(ya)} `
+            + `A${f(ra)} ${f(ra)} 0 0 0 ${f(Ax)} ${f(-ya)} Z`;
+        }
+      }
+      return { x: ox, y: oy, body, edge };
+    }
+    function taskEnterPose() { // { dl (droplet left, from the host's left edge), sx, sy, neckOp, neckSy, nudge, face } or null before it starts
+      const t = taskEnter.t - taskEnter.delay;
+      if (t < 0) return null;
+      const DW = TASK_W; const G = taskEnter.snapGap;
+      if (t < 150) { const e = tkEaseOut(t / 150); const s = tkLerp(0.56, 0.68, e); return { dl: -15 * e, sx: s, sy: s, waist: 1, nudge: -1.2 * e, face: 0 }; }
+      if (t < 480 || !taskEnter.sp) {
+        const e = tkEaseInOut((t - 150) / 330);
+        const sx = tkLerp(0.68, 1.05, e); const sy = tkLerp(0.68, 1, e);
+        const dl = tkLerp(-15, -(DW * 1.05 + G), e);
+        return { dl, sx, sy, waist: 1, nudge: tkLerp(-1.2, -2.6, e), face: 0 };
+      }
+      const since = taskEnter.t - taskEnter.snapAt;
+      const k = tkClamp(since / 70);
+      const sx = taskEnter.sx.p;
+      return { dl: -(taskEnter.sp.p + DW * sx), sx, sy: 1, waist: 1 - k, nudge: taskEnter.nu.p, face: tkEaseOut((since - 110) / 260) };
+    }
     function setTaskShown(on) {
       if (on) {
         if (taskState.shown) return;
@@ -14215,8 +14372,8 @@ function initCenterIsland({ H, services, apis }) {
         taskShowSpring.speed = 1.0;
         taskState.leaving = false;
         // 右上角: the terminal starts giving way first, then the island comes out (no overlap on the way)
-        if (state.dockRight && !prefersReducedMotion) setTimeout(() => { if (taskState.shown) kickSpring(taskShowSpring, 1); }, 260);
-        else kickSpring(taskShowSpring, 1);
+        if (prefersReducedMotion) kickSpring(taskShowSpring, 1);
+        else { startTaskEnter(); ensurePhysicsLoop(); } // the liquid split-off (右上角: starts after the terminal has begun to give way)
       } else {
         if (!taskState.shown) return;
         if (state.openMode === 'task') setOpenMode('none');
@@ -14224,6 +14381,7 @@ function initCenterIsland({ H, services, apis }) {
         taskState.leaving = true; // neighbours hold their places until the island has gone
         const exit = () => {
           if (taskState.shown) return;
+          taskEnter.on = false;
           kickSpring(taskShowSpring, 0);
           setTimeout(() => { if (!taskState.shown && taskState.leaving) { taskState.leaving = false; syncTaskLayout('task-island'); } }, prefersReducedMotion ? 0 : 160);
           syncTaskLayout('task-island');
@@ -14290,7 +14448,7 @@ function initCenterIsland({ H, services, apis }) {
       syncHostHeights: () => { syncLeftHeight(state.openMode !== 'left'); if (state.fusionExpanded) syncFusionExpandedHeight(false); },
       clickBlocked: () => Boolean(centerDrag?.isClickBlocked?.()),
       state: () => ({
-        shown: taskState.shown, fused: taskState.fused,
+        shown: taskState.shown, fused: taskState.fused, enterT: taskEnter.on ? Math.round(taskEnter.t - taskEnter.delay) : null,
         show: +taskShowSpring.p.toFixed(3), open: +taskSpring.p.toFixed(3), fuse: +taskFusionSpring.p.toFixed(3), fuseActive: taskFusionSpring.active
       })
     };
@@ -16186,10 +16344,12 @@ function initCenterIsland({ H, services, apis }) {
         $('dragTearHint').classList.add('show');
       },
       onDragMove: (g, rawDx) => {
+        const dragHintEl = $('dragTearHint'); const MERGE_HINT = '继续拉近即可融合为控制条';
         if (g.source === 'left') {
           dragPhys.left.target = softRubber(rawDx, LAYOUT_TOKENS.DRAG_RUBBER_LIMIT);
           if (rawDx < 0 && taskState.shown && !taskState.fused && !taskState.leaving && state.openMode !== 'task') { // Round 40: host → task
             if (state.dockRight) apis.terminal?.setTermLeftHoverPull?.(0);
+            if (dragHintEl.textContent !== MERGE_HINT) dragHintEl.textContent = MERGE_HINT;
             if (rawDx <= -LAYOUT_TOKENS.MERGE_TRIGGER_DX || (rawDx <= -LAYOUT_TOKENS.MERGE_TRIGGER_FAST_DX && g.v < -LAYOUT_TOKENS.MERGE_TRIGGER_VX)) {
               const vx = g.v;
               centerDrag.abort();
@@ -16308,6 +16468,7 @@ function initCenterIsland({ H, services, apis }) {
           dragPhys.split.target = softRubber(rawDx, LAYOUT_TOKENS.DRAG_SPLIT_LIMIT);
           if (rawDx < 0 && taskState.shown && !taskState.fused && !taskState.leaving && state.openMode !== 'task') { // Round 40: host → task
             if (state.dockRight) apis.terminal?.setTermLeftHoverPull?.(0);
+            if (dragHintEl.textContent !== MERGE_HINT) dragHintEl.textContent = MERGE_HINT;
             if (rawDx <= -LAYOUT_TOKENS.MERGE_TRIGGER_DX || (rawDx <= -LAYOUT_TOKENS.MERGE_TRIGGER_FAST_DX && g.v < -LAYOUT_TOKENS.MERGE_TRIGGER_VX)) {
               const vx = g.v;
               centerDrag.abort();
@@ -18585,7 +18746,7 @@ function initRightDock({ H, services, apis }) {
     const ensurePhysicsLoop = H.kickPhysics;
 
     function computeRightAnchorMetrics() {
-      const winW = cachedWinW || window.innerWidth;
+      const winW = cachedWinW || (document.documentElement.clientWidth || window.innerWidth);
       const collapsedRestW = state.vertical
         ? LAYOUT_TOKENS.RIGHT_VERTICAL_W
         : Math.max(LAYOUT_TOKENS.RIGHT_MIN_COLLAPSED_W, lastHorizontalCollapsedW, collapsedWidth);
@@ -21112,7 +21273,7 @@ function initRightDock({ H, services, apis }) {
         // One read of the row and the menu when it opens; the menu itself only moves with transform/opacity.
         const r = btn.getBoundingClientRect();
         const mw = el.offsetWidth, mh = el.offsetHeight;
-        const vw = window.innerWidth, vh = window.innerHeight;
+        const vw = (document.documentElement.clientWidth || window.innerWidth), vh = window.innerHeight;
         let x, y, ox;
         if (state.vertical) {
           x = r.left - mw - 10; y = r.top - 6; ox = 'top right';
@@ -22075,7 +22236,7 @@ __exp["initRightDock"] = initRightDock;
   __mods["modules/terminal-island.js"] = function(__req, __exp) {
 const { EVENTS, FUSION_SPRING_TUNING, LAYOUT_TOKENS } = __req("core/constants.js");
 const { createDragController, safeSetPointerCapture } = __req("core/drag-controller.js");
-const { computeEnvelopeGrowth, computeMergeHandoffAlpha } = __req("core/fused-shell.js");
+const { computeEnvelopeGrowth, computeMergeHandoffAlpha, approachContact } = __req("core/fused-shell.js");
 const { computeFusionBoostV } = __req("core/physics.js");
 
 function initTerminalIsland({ H, services, apis }) {
@@ -22098,7 +22259,7 @@ function initTerminalIsland({ H, services, apis }) {
     H.observePanelHeight(tlExpandedBodyEl, 222);
     H.observePanelHeight(rightExpandedBodyEl, 222);
 
-    let cachedWinW = H.state.winW || window.innerWidth;
+    let cachedWinW = H.state.winW || (document.documentElement.clientWidth || window.innerWidth);
     let cachedWinH = H.state.winH || window.innerHeight;
     let prefersReducedMotion = H.isReducedMotion();
     let hoveringPill = false;
@@ -22987,7 +23148,7 @@ function initTerminalIsland({ H, services, apis }) {
     function stepRightTerminalGroupPhysics(dt, curSpring, reduced) {
       const dg = dragCtrl?.gesture;
       const lb = H.topology.getLiveBounds();
-      const lbSig = `${lb.leftRightX ?? ''}|${lb.rightLeftX ?? ''}`;
+      const lbSig = `${lb.leftRightX ?? ''}|${lb.rightLeftX ?? ''}|${lb.centerLeftX ?? ''}`;
       const boundsChanged = lbSig !== lastLiveBoundsSig;
       const hadWindowAnim = state.windows.some((w) => w.animSpring.active);
       const hadActive =
@@ -23242,7 +23403,11 @@ function initTerminalIsland({ H, services, apis }) {
       const anyMergeActive = Math.max(rfpClamped, mfpClamped, tlfpClamped);
       const allSqueeze = midSqueeze + tlSqueeze + rightSqueeze;
       const termTargetFinalW = termTargetWithTlW * (1 - rfpClamped) + rightSplitW * rfpClamped + termStretch * (1 - dpClamped) * (1 - anyMergeActive) - 10 * allSqueeze;
-      const termTargetFinalL = termTargetWithTlL * (1 - rfpClamped) + (cachedWinW - 16 - rightFusedW + 10 * rightSqueeze) * rfpClamped;
+      const termTargetFinalLRaw = termTargetWithTlL * (1 - rfpClamped) + (cachedWinW - 16 - rightFusedW + 10 * rightSqueeze) * rfpClamped;
+      const centerLeftLive = centerMetrics.dockRight ? liveBounds.centerLeftX : null;
+      const termContactOver = (Number.isFinite(centerLeftLive) && dpClamped < 0.05 && Math.max(rfpClamped, mfpClamped, tlfpClamped) < 0.05)
+        ? approachContact(termTargetFinalLRaw + Math.max(38, termTargetFinalW), centerLeftLive) : 0;
+      const termTargetFinalL = termTargetFinalLRaw - termContactOver; // 右上角: never drawn over the task / time island
 
       // Exact Center-Island height & radius curve (preserves global 3 spring presets' natural overshoot)
       const curH = (40 - termSquashY * (1 - dpClamped) + (expDropH - 40 + termSquashY) * dp) * (1 - rfpClamped) * (1 - mfpClamped) * (1 - tlfpClamped)
@@ -23363,8 +23528,11 @@ function initTerminalIsland({ H, services, apis }) {
 
       // 3. Drive RightDock external merge visual when 'terminal+right' is active or dragging
       const rightMergeActive = !rightMetrics.vertical && !rightMetrics.activePanel && (rfpClamped > 0.001 || Math.abs(dRight) > 0.1 || termPullRight > 0.1 || rightPullIn > 0.1);
-      const rightOffsetBase = rightMergeActive ? ((dRight + rightAttract + bump * 0.45) * (1 - rfpClamped) - 10 * rightSqueeze * rfpClamped) : 0;
+      const rightOffsetRaw = rightMergeActive ? ((dRight + rightAttract + bump * 0.45) * (1 - rfpClamped) - 10 * rightSqueeze * rfpClamped) : 0;
       const rightWDelta = rightMergeActive ? ((rightFusedW * 0.58 - rightCollapsedW) * rfpClamped + rightStretch * (1 - rfpClamped) - 6 * rightSqueeze) : 0;
+      const rightContactOver = (rightMergeActive && rfpClamped < 0.05 && dpClamped < 0.05 && termOpacity > 0.5)
+        ? approachContact(termTargetFinalL + clampedTermW, (rightMetrics.rightEdgeLeftX || (cachedWinW - 16 - rightCollapsedW)) - rightWDelta + rightOffsetRaw) : 0;
+      const rightOffsetBase = rightOffsetRaw + rightContactOver;
       if (rightMergeActive) {
         const rightHDelta = (42 + 3.4 * rightSqueeze - 40) * rfpClamped - rightSquashY * (1 - rfpClamped);
         apis.right?.setExternalMergeVisual?.({
@@ -24973,7 +25141,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
 
     /* ---------- where the deck sits: never over the open drawer / an open right panel ---------- */
     function place() {
-      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const vw = document.documentElement.clientWidth || (document.documentElement.clientWidth || window.innerWidth);
       let right = 16;
       const d = $('leftDrawer');
       const ldEdge = Number(document.documentElement.dataset.ldEdge || 0);
@@ -25471,7 +25639,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         const scale = parseFloat(cs.getPropertyValue('--spring-dur-scale')) || 1;
         const ease = (cs.getPropertyValue('--spring-ease') || '').trim() || 'cubic-bezier(0.32, 1.18, 0.45, 1)';
         const w = deck.offsetWidth;
-        const dx = from.left + from.width / 2 - (window.innerWidth - 16 + shift - w / 2);
+        const dx = from.left + from.width / 2 - ((document.documentElement.clientWidth || window.innerWidth) - 16 + shift - w / 2);
         const sx = Math.max(0.2, Math.min(0.9, from.width / w));
         card.style.transformOrigin = '50% 0';
         const a = card.animate([
@@ -25485,7 +25653,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         const w = deck.offsetWidth;
         const fx = from.left + from.width / 2;
         const fy = from.top + from.height / 2;
-        const cx = window.innerWidth - 16 + shift - w / 2;
+        const cx = (document.documentElement.clientWidth || window.innerWidth) - 16 + shift - w / 2;
         const cy = deck.offsetTop + it.h / 2;
         const sx = Math.max(0.2, Math.min(0.9, from.width / w));
         const sy = Math.max(0.2, Math.min(0.9, from.height / it.h));
@@ -25582,7 +25750,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     function place(el) {
       const r = el.getBoundingClientRect();
       if (!r.width && !r.height) return false;
-      const vw = window.innerWidth, vh = window.innerHeight;
+      const vw = (document.documentElement.clientWidth || window.innerWidth), vh = window.innerHeight;
       const w = tt.firstElementChild.offsetWidth || 80;
       tt.classList.remove('above', 'side-left');
       let x, y;
@@ -26682,7 +26850,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       let edge = VERTICAL_RAIL_EDGE;
       if (rdShell) {
         const sb = rdShell.getBoundingClientRect();
-        if (sb.width > 0) edge = Math.max(0, Math.round(window.innerWidth - sb.left));
+        if (sb.width > 0) edge = Math.max(0, Math.round((document.documentElement.clientWidth || window.innerWidth) - sb.left));
       }
       setEdge(edge);
     };
@@ -26992,6 +27160,13 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     :is(#taskIsland, #taskFusedIsland) .task-n-badge.on { opacity: 1; transform: scale(1); }
     #taskIsland .task-n-badge.on { opacity: calc(1 - var(--tpk, 0)); transform: scale(calc(1 - 0.5 * var(--tpk, 0))); }
     :is(#taskIsland, #taskFusedIsland) .task-n-badge span { display: block; }
+    /* the split-off neck: transform / opacity only; over both islands (z 21), no shadow */
+    #taskNeck { position: absolute; left: 0; top: 0; width: 1px; height: 1px; pointer-events: none; z-index: 21; will-change: transform; }
+    .island-anchor.idle-dim #taskNeck { opacity: 0.72; filter: saturate(0.85); } /* the islands' idle dim, so the neck matches them */
+    #taskNeck.is-shell-hidden { opacity: 0 !important; visibility: hidden; }
+    #taskNeck svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    #taskNeck .tn-body { fill: var(--cr-fill, rgba(250, 246, 238, 0.94)); }
+    #taskNeck .tn-edge { fill: none; stroke: var(--cr-line, rgba(92, 70, 40, 0.13)); stroke-width: 1; vector-effect: non-scaling-stroke; }
     /* the fused capsule: the 1+2 bar's own zones; the task zone folds away (--tz) when the last task leaves */
     #taskFusedIsland { z-index: 22; }
     #taskFusedIsland .task-cap-zone { position: relative; gap: 6px; opacity: clamp(0, calc((var(--tz, 1) - 0.6) * 2.5), 1); margin-right: calc((var(--tz, 1) - 1) * 80px); }
