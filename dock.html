@@ -6879,6 +6879,21 @@
     <!-- Top-Center Dual Islands (Time / Music / Workbench / Clipboard + v2rayN) -->
 <div id="islandAnchor" class="island-anchor">
       <div id="dragTearHint" class="drag-tear-hint">继续拉近自动融合 · 双向拽开分裂</div>
+      <!-- Round 35: live-activity droplet (pre-rendered; splits off the left island's left edge) -->
+      <div id="liveAct" aria-live="polite">
+        <svg class="la-neck" viewBox="0 -2 36 46" preserveAspectRatio="none" aria-hidden="true"><path class="la-neck-sh" d="M0 2C10 2 12 14 18 14C24 14 26 2 36 2L36 43C26 43 24 31 18 31C12 31 10 43 0 43Z"/><path class="la-neck-body" d="M0 0C10 0 12 12 18 12C24 12 26 0 36 0L36 40C26 40 24 28 18 28C12 28 10 40 0 40Z"/><path class="la-neck-edge" d="M0 0C10 0 12 12 18 12C24 12 26 0 36 0M36 40C26 40 24 28 18 28C12 28 10 40 0 40"/></svg>
+        <div class="la-clip"><div class="la-pos">
+          <span class="la-shadow" aria-hidden="true"></span>
+          <button type="button" class="la-drop" aria-label="实时活动 · 悬停查看全部">
+            <span class="la-face">
+              <span class="la-ring-wrap"><svg class="la-ring" viewBox="0 0 30 30" aria-hidden="true"><circle class="la-track" cx="15" cy="15" r="13"/><circle class="la-run" cx="15" cy="15" r="13"/></svg><span class="la-ico"><span class="la-glyph-slot" style="display:contents"></span><span class="la-check"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12.5 4 4 8-9"/></svg></span></span></span>
+              <span class="la-val mono">0%</span>
+            </span>
+          </button>
+          <span class="la-count mono"><span>+1</span></span>
+        </div></div>
+        <div class="la-panel" role="list"><div class="la-list"></div></div>
+      </div>
 
       <!-- Left Island: Time + Heatmap / Auxiliary Clipboard / Workbench OR Music -->
       <div id="leftIsland" class="morph-island" role="region" aria-label="时间与音乐灵动岛">
@@ -8101,6 +8116,7 @@
               <div class="dsg"><span class="dsg-lbl">网络</span><button id="btnSimOffline" type="button" aria-pressed="false" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">Wi-Fi 断网</button><button id="btnSysNoNet" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">无网络</button><button id="btnSysEth" type="button" aria-pressed="false" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">网线：<span id="simEthLabel">拔出</span></button><button id="btnSysNetType" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">网络：<span id="simNetTypeLabel">仅 Wi-Fi</span></button><button id="btnSysBt" type="button" aria-pressed="true" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">蓝牙耳机</button><button id="btnSysBtLow" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">耳机低电量</button></div>
               <div class="dsg"><span class="dsg-lbl">调节</span><button id="btnSysVol" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">音量</button><button id="btnSysBright" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">亮度</button><button id="btnSysMic" type="button" aria-pressed="false" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">麦克风</button><button id="btnSysKbd" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">键盘背光</button><button id="btnSysIme" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">输入法</button><button id="btnSysDnd" type="button" aria-pressed="false" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">勿扰</button></div>
               <div class="dsg"><span class="dsg-lbl">其他</span><button id="btnSysUsb" type="button" aria-pressed="false" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">U 盘</button><button id="btnSysShot" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">截图</button><button id="btnSysRec" type="button" aria-pressed="false" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">录屏</button><button id="btnSysUpdate" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">系统更新</button></div>
+              <div class="dsg"><span class="dsg-lbl">实时活动</span><button id="laDl" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">开始下载</button><button id="laBuild" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">开始编译</button><button id="laRec" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">开始录屏</button><button id="laDone" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">完成当前</button><button id="laFail" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">失败当前</button><button id="laMore" type="button" class="demo-ctrl-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium cursor-pointer">再来一个任务</button></div>
             </div>
           </div>
         </div>
@@ -13664,6 +13680,7 @@ function initCenterIsland({ H, services, apis }) {
       leftEl.style.pointerEvents = (effLeftOpacity > 0.25 && fpClamped < 0.6 && !(tlActive && extLeftMerge.hidden)) ? 'auto' : 'none';
       leftEl.style.transform = `translate3d(${drawLeftX.toFixed(2)}px, ${leftRubber.y.toFixed(2)}px, 0)`;
       leftEl.style.zIndex = (lp >= pp) ? '20' : '15';
+      window.LiveActivity?.follow(drawLeftX, leftRubber.y, effLeftOpacity * Math.max(0, 1 - Math.max(lp, fpClamped) * 2)); // Round 35
 
       const midActive = !state.dockRight && extMidMerge.active && fpClamped < 0.01 && pp < 0.01;
       const drawPw = midActive ? Math.max(36, pw + extMidMerge.wDelta) : pw;
@@ -13927,7 +13944,7 @@ function initCenterIsland({ H, services, apis }) {
           ? (Math.min(LAYOUT_TOKENS.PROXY_EXPANDED_W, winW - 24) + 86)
           : state.openMode === 'left'
             ? (Math.min(LAYOUT_TOKENS.LEFT_EXPANDED_W, winW - 24) + 48)
-            : (state.fusedMode ? fusedHalf * 2 : 274);
+            : (state.fusedMode ? fusedHalf * 2 : 274 + (window.LiveActivity?.reserve?.() || 0)); // Round 35: droplet room
       const anchorRightEdge = state.dockRight && (state.openMode !== 'none' || state.fusionExpanded)
         ? LAYOUT_TOKENS.DOCK_RIGHT_YIELD_EDGE
         : LAYOUT_TOKENS.DOCK_RIGHT_EDGE;
@@ -13954,6 +13971,7 @@ function initCenterIsland({ H, services, apis }) {
     function syncCenterTopology() {
       H.topology.updateCenterMetrics(computeLayoutMetrics());
     }
+    window.__centerLiveSync = () => { syncCenterTopology(); H.emit(EVENTS.DOCK_LAYOUT, { source: 'live-activity' }); }; // Round 35
 
     function syncFusionExpandedHeight(immediate = false) {
       const bodyEl = $('fusionExpandedBody');
@@ -26502,6 +26520,499 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     }, true);
     document.addEventListener('focusout', (e) => { if (e.target?.dataset?.pfocus) delete e.target.dataset.pfocus; }, true);
   })();
+  </script>
+  <style id="liveActivityCss">
+    /* ===== Round 35: live-activity droplet (splits off the time/music island to the left) =====
+       Pre-rendered; every motion is transform / opacity (neck = its own waisted shape, no gooey blur filter). */
+    #liveAct {
+      --la-fill: var(--glass-bg, rgba(22, 24, 30, 0.9));
+      --la-line: var(--glass-border, rgba(255, 255, 255, 0.12));
+      --la-text: #f2efe9; --la-text-2: rgba(242, 239, 233, 0.66); --la-track: rgba(255, 255, 255, 0.14);
+      --la-ok: #4f9a6a; --la-err: #d0533f;
+      --la-shadow: 0 8px 22px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      position: absolute; top: 0; left: 0; width: 0; height: 40px;
+      z-index: 14; /* under the islands: the droplet is born from under the island's left edge */
+      opacity: 0; pointer-events: none;
+      will-change: transform, opacity;
+    }
+    #desktopRoot.glass-cream #liveAct {
+      --la-fill: var(--cr-fill-solid); --la-line: var(--cr-line);
+      --la-text: var(--cr-text); --la-text-2: var(--cr-text-3); --la-track: rgba(92, 70, 40, 0.13);
+      --la-ok: #4f8a5f; --la-err: #c4493a;
+      --la-shadow: 0 1px 2px rgba(80, 60, 30, 0.06), 0 8px 24px rgba(80, 60, 30, 0.10), 0 22px 48px rgba(80, 60, 30, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    #liveAct.is-live { pointer-events: auto; }
+    #liveAct .la-neck {
+      position: absolute; top: 0; left: 0; width: 36px; height: 40px;
+      transform-origin: 100% 47.8%; opacity: 0; will-change: transform, opacity; pointer-events: none;
+    }
+    #liveAct .la-neck { height: 46px; top: -2px; overflow: visible; }
+    #liveAct .la-neck .la-neck-body { fill: var(--la-fill); }
+    #liveAct .la-neck .la-neck-edge { fill: none; stroke: var(--la-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+    #liveAct .la-neck .la-neck-sh { fill: rgba(80, 60, 30, 0.07); }
+    #liveAct .la-clip { position: absolute; left: -440px; top: -40px; width: 443px; height: 130px; overflow: hidden; pointer-events: none; }
+    #liveAct .la-clip .la-pos { left: 440px; top: 40px; pointer-events: auto; }
+    #liveAct .la-pos {
+      position: absolute; top: 0; left: 0; width: 84px; height: 40px;
+      transform-origin: 0 50%; will-change: transform, opacity; opacity: 0;
+    }
+    #liveAct .la-drop {
+      position: absolute; inset: 0; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 5px;
+      border-radius: 20px; background: var(--la-fill); border: 1px solid var(--la-line); box-shadow: var(--la-hl, inset 0 1px 0 rgba(255, 255, 255, 0.08));
+      color: var(--la-text); cursor: pointer; font: inherit;
+    }
+    #desktopRoot.glass-cream #liveAct { --la-hl: inset 0 1px 0 rgba(255, 255, 255, 0.85); }
+    #liveAct .la-shadow { position: absolute; inset: 0; border-radius: 20px; box-shadow: var(--la-shadow); opacity: 0; will-change: opacity; }
+    #liveAct .la-face { display: flex; align-items: center; gap: 6px; width: 100%; opacity: 0; will-change: opacity; }
+    #liveAct .la-ring-wrap { position: relative; width: 30px; height: 30px; flex: none; color: var(--la-tone, var(--cr-accent, #e0905f)); }
+    #liveAct .la-ring { position: absolute; inset: 0; transform: rotate(-90deg); }
+    #liveAct .la-ring circle { fill: none; stroke-width: 2.4; }
+    #liveAct .la-ring .la-track { stroke: var(--la-track); }
+    #liveAct .la-ring .la-run { stroke: currentColor; stroke-linecap: round; transition: stroke-dashoffset 0.32s linear; }
+    #liveAct .la-ico { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+    #liveAct .la-ico svg { width: 15px; height: 15px; }
+    #liveAct .la-glyph, #liveAct .la-check { position: absolute; display: flex; }
+    #liveAct .la-ico .la-check { opacity: 0; transform: scale(0.4); transition: opacity 0.18s ease, transform 0.34s var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1)); }
+    #liveAct .la-ico .la-glyph { transition: opacity 0.14s ease, transform 0.2s ease; }
+    #liveAct.is-done .la-ico .la-check { opacity: 1; transform: scale(1); }
+    #liveAct.is-done .la-ico .la-glyph { opacity: 0; transform: scale(0.5); }
+    #liveAct .la-val { flex: 1; text-align: right; font-size: 12.5px; font-weight: 600; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
+    #liveAct .la-rec-dot { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #e0483e; animation: laRecPulse 1.6s ease-in-out infinite; }
+    @keyframes laRecPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.82); } }
+    #liveAct[data-tone="err"] .la-ring-wrap { color: var(--la-err); }
+    #liveAct[data-tone="err"] .la-val { color: var(--la-err); }
+    #liveAct.is-done .la-ring-wrap { color: var(--la-ok); }
+    /* +N badge: sits on the droplet's top-left; the number ticks (old slides up, new rises in). */
+    #liveAct .la-count {
+      position: absolute; left: -7px; top: -6px; min-width: 20px; height: 17px; padding: 0 5px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+      background: var(--la-text); color: var(--la-fill); font-size: 10px; font-weight: 700; line-height: 1;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      opacity: 0; transform: scale(0.5); transition: opacity 0.18s ease, transform 0.36s var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1));
+      pointer-events: none;
+    }
+    #liveAct .la-count.on { opacity: 1; transform: scale(1); }
+    #liveAct .la-count span { display: block; }
+    /* Hover / click list: pre-rendered under the droplet, right-aligned with it; unfolds from the droplet's corner. */
+    #liveAct .la-panel {
+      position: absolute; top: 48px; right: 8px; width: 288px; padding: 6px;
+      border-radius: 18px; background: var(--la-fill); border: 1px solid var(--la-line); box-shadow: var(--la-shadow); color: var(--la-text);
+      transform-origin: 100% 0; transform: translate3d(0, -8px, 0) scale(0.92); opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.36s var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1)), visibility 0s linear 0.36s;
+    }
+    #liveAct.panel-open .la-panel {
+      transform: translate3d(0, 0, 0) scale(1); opacity: 1; visibility: visible; pointer-events: auto;
+      transition: opacity 0.18s ease, transform 0.42s var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1)), visibility 0s linear 0s;
+    }
+    #liveAct .la-row { display: grid; grid-template-columns: 30px 1fr; gap: 3px 10px; align-items: center; padding: 8px 8px 9px; border-radius: 12px; }
+    #liveAct .la-row + .la-row { border-top: 1px solid var(--la-track); border-radius: 0 0 12px 12px; }
+    #liveAct .la-row.is-primary { background: color-mix(in srgb, var(--la-track) 45%, transparent); }
+    #liveAct .la-row-ico { grid-row: span 3; width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--la-tone); background: color-mix(in srgb, var(--la-tone) 13%, transparent); }
+    #liveAct .la-row-ico svg { width: 16px; height: 16px; }
+    #liveAct .la-row-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #liveAct .la-row-sub { font-size: 10.5px; color: var(--la-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+    #liveAct .la-row[data-tone="err"] .la-row-sub { color: var(--la-err); white-space: normal; }
+    #liveAct .la-bar { height: 3px; border-radius: 2px; background: var(--la-track); overflow: hidden; }
+    #liveAct .la-bar i { display: block; height: 100%; background: var(--la-tone); transform-origin: 0 50%; transform: scaleX(0); transition: transform 0.32s linear; }
+    #liveAct .la-acts { display: flex; gap: 6px; margin-top: 3px; }
+    #liveAct .la-acts button { font-size: 10.5px; font-weight: 600; padding: 3px 10px; border-radius: 8px; border: 1px solid var(--la-line); background: transparent; color: var(--la-text); cursor: pointer; }
+    #liveAct .la-acts button.pri { background: var(--la-err); border-color: transparent; color: #fff; }
+    @media (prefers-reduced-motion: reduce) { #liveAct .la-rec-dot { animation: none; } }
+  </style>
+  <script>
+  // ===== Round 35: live activities — one droplet that splits off the time/music island to the LEFT =====
+  // Geometry is relative to the main island's left edge (the layer sits inside #islandAnchor and is moved by the centre
+  // renderer through LiveActivity.follow(), write-only). Motion runs on UnifiedHost's shared spring loop; the step
+  // function only does arithmetic + style writes (no layout reads). The neck is its own waisted shape (scale/opacity).
+  (function initLiveActivity() {
+    const start = () => {
+      const H = window.UnifiedHost;
+      const layer = document.getElementById('liveAct');
+      const leftEl = document.getElementById('leftIsland');
+      if (!H || !layer || !leftEl) return;
+      const $q = (s) => layer.querySelector(s);
+      const posEl = $q('.la-pos'); const shEl = $q('.la-shadow'); const dropEl = $q('.la-drop'); const faceEl = $q('.la-face');
+      const neckEl = $q('.la-neck'); const ringRun = $q('.la-run'); const glyphEl = $q('.la-glyph-slot');
+      const valEl = $q('.la-val'); const countEl = $q('.la-count'); const listEl = $q('.la-list');
+      const reduce = () => (H.isReducedMotion ? H.isReducedMotion() : false);
+
+      const DW = 84; const GAP = 8; const OUT = DW + GAP; // droplet width, rest gap, rest offset of its left edge
+      const RING = 2 * Math.PI * 13;
+      ringRun.style.strokeDasharray = RING.toFixed(2);
+
+      const I = {
+        download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></svg>',
+        build: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><path d="m8 10 2.6 2.4L8 14.8"/><path d="M13 15h3.5"/></svg>',
+        copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.6"/><path d="M15.5 8.5V6.6A2.1 2.1 0 0 0 13.4 4.5H6.6a2.1 2.1 0 0 0-2.1 2.1v6.8a2.1 2.1 0 0 0 2.1 2.1h1.9"/></svg>',
+        rec: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3"/></svg>',
+        err: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6.5v7"/><path d="M12 17.5h.01"/></svg>',
+      };
+      const KINDS = {
+        download: { tone: '#c9714d', label: '下载完成', fail: '网络连接中断（ECONNRESET），已下载部分已保留',
+          make: () => ({ name: 'Blender-4.2.1-linux-x64.tar.xz', total: 352, unit: 'MB', rate: () => 15 + Math.random() * 7 }) },
+        build: { tone: '#5d8a63', label: '编译完成', fail: 'error[E0308]: mismatched types · src/dock/spring.rs:42',
+          make: () => ({ name: 'cargo build --release · linux-dock', total: 318, unit: '步', rate: () => 16 + Math.random() * 9 }) },
+        copy: { tone: '#7b6aa8', label: '复制完成', fail: '目标磁盘空间不足（KINGSTON 剩余 212 MB）',
+          make: () => ({ name: '相册备份 → KINGSTON', total: 1640, unit: 'MB', rate: () => 95 + Math.random() * 30 }) },
+        rec: { tone: '#e0483e', label: '录屏已保存', fail: '屏幕捕获被系统中断（PipeWire 会话已结束）',
+          make: () => ({ name: '屏幕录制 · 整个屏幕', total: 0, unit: '', rate: () => 0 }) },
+      };
+
+      const tasks = []; // newest first
+      let seq = 0;
+      let mode = 'hidden'; // hidden | splitting | shown | merging | leaving
+      let anim = null;     // { kind, t, ... } — the running timeline
+      let queuedSplit = false;
+      let shownId = null;
+      let follow = { x: 0, y: 0, vis: 1 };
+      let leaveReason = '';
+
+      const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+      const primary = () => tasks.find((t) => t.failed) || tasks[0] || null;
+
+      /* ---------- follow the island (called by the centre renderer; write-only) ---------- */
+      function applyLayer() {
+        layer.style.transform = `translate3d(${follow.x.toFixed(2)}px, ${follow.y.toFixed(2)}px, 0)`;
+        const on = mode !== 'hidden';
+        layer.style.opacity = on ? follow.vis.toFixed(3) : '0';
+        layer.classList.toggle('is-live', on && follow.vis > 0.5 && (mode === 'shown'));
+      }
+
+      /* ---------- the droplet's pose (all transform / opacity) ---------- */
+      // dl: droplet left edge (px, relative to the island's left edge); sx/sy: scale; op: opacity
+      // neck: { op, sy } spans from the droplet's right end (minus 14) to 12px inside the island.
+      function pose(dl, sx, sy, op, neckOp, neckSy, nudge) {
+        posEl.style.transform = `translate3d(${dl.toFixed(2)}px, 0, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+        posEl.style.opacity = op.toFixed(3);
+        const dropRight = dl + DW * sx;
+        const nl = dropRight - 14; const nr = 4; // ends at the island's edge: near contact it fills the rounded corner (meniscus)
+        shEl.style.opacity = clamp01((-dropRight + 2) / 12).toFixed(3);
+        const w = Math.max(0, nr - nl);
+        neckEl.style.transform = `translate3d(${(nr - 36).toFixed(2)}px, 0, 0) scale(${(w / 36).toFixed(4)}, ${Math.max(0.02, neckSy).toFixed(4)})`;
+        neckEl.style.opacity = (w > 1 ? neckOp : 0).toFixed(3);
+        leftEl.style.translate = nudge ? `${nudge.toFixed(2)}px 0` : '';
+      }
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const easeOut = (u) => 1 - Math.pow(1 - clamp01(u), 3);
+      const easeInOut = (u) => { u = clamp01(u); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+      const easeIn = (u) => { u = clamp01(u); return u * u * u; };
+      const lerp = (a, b, u) => a + (b - a) * u;
+      // tiny damped spring integrated inside the stepper
+      const spr = (p, target, v, k, c) => ({ p, target, v, k, c });
+      const stepSpr = (s, dt) => { const a = -s.k * (s.p - s.target) - s.c * s.v; s.v += a * dt; s.p += s.v * dt; return Math.abs(s.p - s.target) > 0.02 || Math.abs(s.v) > 0.2; };
+
+      /* ---------- timelines ---------- */
+      function step(dt) {
+        if (!anim) return false;
+        const ms = (anim.t += dt * 1000 / (window.__laSlow || 1)); // __laSlow: debug slow-motion
+        if (anim.kind === 'split') {
+          const t = ms - anim.delay;
+          if (t < 0) { pose(0, 0.62, 0.62, 0, 0, 0.9, 0); return true; }
+          if (t < 150) { // bulge: a small blob swells out of the island's left edge
+            const e = easeOut(t / 150);
+            pose(-15 * e, lerp(0.56, 0.68, e), lerp(0.56, 0.68, e), clamp01(t / 60), 0, 0.9, -1.2 * e);
+            return true;
+          }
+          if (t < 480) { // stretch: it pulls away left, the neck thins
+            const e = easeInOut((t - 150) / 330);
+            const sx = lerp(0.68, 1.05, e); const sy = lerp(0.68, 1, e);
+            const dl = lerp(-15, -(DW * 1.05 + anim.snapGap), e);
+            const gap = -(dl + DW * sx);
+            pose(dl, sx, sy, 1, clamp01((12 - (dl + DW * sx)) / 12), lerp(0.95, 0.28, clamp01(gap / anim.snapGap)), lerp(-1.2, -2.6, e));
+            return true;
+          }
+          if (!anim.sp) { // snap: the droplet overshoots outward and springs back; the island's edge recoils
+            anim.sp = spr(anim.snapGap, GAP, anim.snapGap > 18 ? 60 : 25, 360, 21);
+            anim.sx = spr(1.05, 1, 0, 520, 15);
+            anim.nu = spr(-2.6, 0, 45, 540, 19);
+            anim.snapAt = ms;
+            if (!anim.faced) { anim.faced = true; setTimeout(() => faceIn(), reduce() ? 0 : 110); }
+          }
+          const a = stepSpr(anim.sp, dt); const b = stepSpr(anim.sx, dt); const c = stepSpr(anim.nu, dt);
+          const k = clamp01((ms - anim.snapAt) / 70);
+          const gap = anim.sp.p; const sx = anim.sx.p;
+          pose(-(gap + DW * sx), sx, 1, 1, 1 - k, lerp(0.28, 0.04, k), anim.nu.p);
+          if (a || b || c || k < 1) return true;
+          pose(-OUT, 1, 1, 1, 0, 0.04, 0);
+          anim = null; mode = 'shown'; applyLayer();
+          if (queuedSplit) queuedSplit = false;
+          return false;
+        }
+        if (anim.kind === 'merge') {
+          const t = ms;
+          if (t < 160) { // anticipation: leans in, content already fading
+            const e = easeIn(t / 160);
+            const sx = lerp(1, 1.04, e); const gap = lerp(GAP, 3, e);
+            pose(-(gap + DW * sx), sx, 1, 1, 0, 0.3, 0);
+            return true;
+          }
+          if (t < 300) { // contact: a fat neck forms as the gap closes
+            const e = easeInOut((t - 160) / 140);
+            const sx = 1.04; const gap = lerp(3, -14, e);
+            pose(-(gap + DW * sx), sx, lerp(1, 0.94, e), 1, clamp01((6 - gap) / 8), lerp(0.3, 0.9, e), 0);
+            return true;
+          }
+          if (!anim.nu) { anim.nu = spr(0, 0, -95, 520, 17); anim.pillAt = ms + 60; } // impact: the island bulges
+          if (!anim.pilled && ms >= anim.pillAt) { anim.pilled = true; anim.onImpact?.(); }
+          const e = easeInOut((t - 300) / 240);
+          const sc = lerp(0.94, 0.6, e);
+          const dl = lerp(-(DW * 1.04 - 14), -10, e);
+          const moving = stepSpr(anim.nu, dt);
+          pose(dl, lerp(1.04, 0.6, e), sc, 1 - clamp01((t - 440) / 100), 1 - clamp01((t - 380) / 120), lerp(0.9, 0.5, e), anim.nu.p);
+          if (t < 560 || moving) return true;
+          pose(0, 0.6, 0.6, 0, 0, 0.5, 0);
+          anim = null; finishHide();
+          return false;
+        }
+        if (anim.kind === 'leave') { // dismissed failure: shrinks away in place, no merge
+          const e = easeIn(ms / 220);
+          pose(-OUT + 10 * e, lerp(1, 0.6, e), lerp(1, 0.6, e), 1 - e, 0, 0.1, 0);
+          if (ms < 220) return true;
+          anim = null; finishHide();
+          return false;
+        }
+        anim = null; return false;
+      }
+      H.registerPhysicsStepper('live-activity', step); // named, so check-smooth scans its body
+      const kick = () => { if (reduce()) { while (anim) step(0.05); return; } H.kickPhysics(); };
+
+      /* ---------- layout reserve (右上角: the terminal island slides left to make room) ---------- */
+      const reserveOn = () => mode !== 'hidden';
+      // Outside the spring frame: kicking the terminal's spring from inside a step could land after the loop decided to stop.
+      const syncReserve = () => setTimeout(() => window.__centerLiveSync?.(), 0);
+
+      function finishHide() {
+        mode = 'hidden'; shownId = null;
+        layer.classList.remove('panel-open', 'is-done', 'pinned');
+        layer.removeAttribute('data-tone');
+        faceEl.style.opacity = '0';
+        countEl.classList.remove('on');
+        leftEl.style.translate = '';
+        applyLayer();
+        syncReserve();
+        if (tasks.length) setTimeout(split, 120); // a task arrived during the merge: split again
+      }
+
+      /* ---------- content ---------- */
+      function faceIn() { faceEl.getAnimations().forEach((a) => a.cancel()); faceEl.style.opacity = '1'; if (!reduce()) faceEl.animate([{ opacity: 0, transform: 'scale(0.86)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 260, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }); }
+      function faceSwap(fn) {
+        if (reduce()) { fn(); return; }
+        const a = faceEl.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(0.9)' }], { duration: 130, easing: 'ease-in', fill: 'forwards' });
+        a.onfinish = () => { fn(); a.cancel(); faceIn(); };
+      }
+      function paintFace(t) {
+        const k = KINDS[t.kind];
+        layer.style.setProperty('--la-tone', t.failed ? 'var(--la-err)' : k.tone);
+        layer.toggleAttribute('data-tone', false);
+        if (t.failed) layer.setAttribute('data-tone', 'err');
+        glyphEl.innerHTML = `<span class="la-glyph" style="display:flex">${t.failed ? I.err : (t.kind === 'rec' ? '<span class="la-rec-dot"></span>' : I[t.kind])}</span>`;
+        shownId = t.id;
+        paintValue(t);
+      }
+      function paintValue(t) {
+        if (t.failed) { valEl.textContent = '失败'; ringRun.style.strokeDashoffset = '0'; return; }
+        if (t.kind === 'rec') { valEl.textContent = fmt(t.elapsed); ringRun.style.strokeDashoffset = (RING * (1 - ((t.elapsed % 60) / 60))).toFixed(2); return; }
+        const p = t.total ? t.done / t.total : 0;
+        valEl.textContent = `${Math.floor(p * 100)}%`;
+        ringRun.style.strokeDashoffset = (RING * (1 - p)).toFixed(2);
+      }
+      let countShown = 0;
+      function paintCount() {
+        const n = Math.max(0, tasks.length - 1);
+        countEl.classList.toggle('on', n > 0 && mode !== 'hidden');
+        if (n === countShown) return;
+        const old = countEl.querySelector('span');
+        const up = n > countShown; countShown = n;
+        const nu = document.createElement('span'); nu.textContent = `+${n || 1}`;
+        if (!old || reduce() || !countEl.classList.contains('on')) { countEl.replaceChildren(nu); return; }
+        countEl.appendChild(nu);
+        old.style.position = 'absolute';
+        old.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${up ? -9 : 9}px)`, opacity: 0 }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).onfinish = () => old.remove();
+        nu.animate([{ transform: `translateY(${up ? 9 : -9}px)`, opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+      }
+      function subLine(t) {
+        if (t.failed) return t.reason;
+        if (t.kind === 'rec') return `录制中 · ${fmt(t.elapsed)}`;
+        const left = Math.max(0, (t.total - t.done) / Math.max(0.1, t.cur));
+        if (t.kind === 'build') return `第 ${Math.floor(t.done)}/${t.total} 步 · 约 ${Math.ceil(left)} 秒`;
+        const done = t.done >= 1000 ? `${(t.done / 1000).toFixed(2)} GB` : `${Math.floor(t.done)} MB`;
+        return `${done} · ${t.cur.toFixed(1)} MB/s · 剩余 ${fmt(left)}`;
+      }
+      function paintList() {
+        const p = primary();
+        listEl.innerHTML = tasks.map((t) => `
+          <div class="la-row${t === p ? ' is-primary' : ''}" data-id="${t.id}" ${t.failed ? 'data-tone="err"' : ''} style="--la-tone:${t.failed ? 'var(--la-err)' : KINDS[t.kind].tone}">
+            <span class="la-row-ico">${t.failed ? I.err : I[t.kind]}</span>
+            <span class="la-row-name">${t.name}</span>
+            <span class="la-row-sub">${subLine(t)}</span>
+            ${t.failed ? '<span class="la-acts"><button type="button" class="pri" data-act="retry">重试</button><button type="button" data-act="close">关闭</button></span>'
+              : `<span class="la-bar"><i style="transform:scaleX(${t.kind === 'rec' ? 1 : (t.total ? t.done / t.total : 0).toFixed(4)})"></i></span>`}
+          </div>`).join('');
+      }
+      function tickList() {
+        listEl.querySelectorAll('.la-row').forEach((row) => {
+          const t = tasks.find((x) => String(x.id) === row.dataset.id);
+          if (!t || t.failed) return;
+          row.querySelector('.la-row-sub').textContent = subLine(t);
+          const bar = row.querySelector('.la-bar i');
+          if (bar && t.kind !== 'rec') bar.style.transform = `scaleX(${(t.done / t.total).toFixed(4)})`;
+        });
+      }
+      function refresh(structure = true) {
+        const p = primary();
+        if (p && mode !== 'hidden' && mode !== 'merging' && p.id !== shownId) {
+          if (shownId == null) paintFace(p); else faceSwap(() => paintFace(p));
+        } else if (p && p.id === shownId) paintValue(p);
+        paintCount();
+        if (structure) paintList(); else tickList();
+      }
+
+      /* ---------- split / merge ---------- */
+      function split() {
+        if (mode !== 'hidden' || !tasks.length) return;
+        mode = 'splitting';
+        layer.classList.remove('is-done', 'panel-open', 'pinned');
+        paintFace(primary());          // pre-render the content (invisible until the snap)
+        faceEl.style.opacity = '0';
+        paintList(); paintCount();
+        const vertical = !!window.UnifiedHost?.topology?.getCenterMetrics?.()?.dockRight;
+        syncReserve();                 // 右上角: the terminal starts sliding away first
+        anim = { kind: 'split', t: 0, delay: vertical ? 170 : 0, snapGap: vertical ? 13 : 22 }; // 右上角: shorter stretch (terminal close by)
+        pose(0, 0.56, 0.56, 0, 0, 0.9, 0);
+        applyLayer();
+        kick();
+      }
+      function merge(label, sub, icon, tone) {
+        mode = 'merging';
+        layer.classList.remove('panel-open', 'pinned');
+        faceEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-in', fill: 'forwards' }).onfinish = function () { faceEl.style.opacity = '0'; this.cancel(); };
+        countEl.classList.remove('on');
+        applyLayer();
+        anim = { kind: 'merge', t: 0, onImpact: () => window.SysFX?.show({ owner: 'right', kind: 'live', icon, title: label, sub, tone }) };
+        kick();
+      }
+
+      /* ---------- tasks ---------- */
+      let ticker = 0; let last = 0;
+      function ensureTicker() {
+        if (ticker) return;
+        last = performance.now();
+        ticker = setInterval(() => {
+          const now = performance.now(); const dt = (now - last) / 1000; last = now;
+          let finished = null;
+          tasks.forEach((t) => {
+            if (t.failed || t.finishing) return;
+            if (t.kind === 'rec') { t.elapsed += dt; return; }
+            t.cur = t.cur * 0.7 + t.rate() * 0.3;
+            t.done = Math.min(t.total, t.done + t.cur * dt);
+            if (t.done >= t.total && !finished) finished = t;
+          });
+          refresh(false);
+          if (finished) complete(finished);
+          if (!tasks.some((t) => !t.failed && !t.finishing)) { clearInterval(ticker); ticker = 0; }
+        }, 250);
+      }
+      function add(kind) {
+        const k = KINDS[kind]; if (!k) return null;
+        const t = { id: ++seq, kind, ...k.make(), done: 0, cur: 0, elapsed: 0, failed: false };
+        t.cur = t.rate();
+        tasks.unshift(t);
+        ensureTicker();
+        if (mode === 'hidden') split();
+        else refresh(true);
+        return t.id;
+      }
+      function pillFor(t) {
+        const k = KINDS[t.kind];
+        const sub = t.kind === 'rec' ? `~/Videos/录屏 ${new Date().toTimeString().slice(0, 5).replace(':', '-')}.mp4 · ${fmt(t.elapsed)}`
+          : t.kind === 'build' ? 'target/release/linux-dock' : t.kind === 'copy' ? '1.64 GB → /run/media/aether/KINGSTON' : `~/Downloads/${t.name}`;
+        return { label: k.label, sub, icon: `<span style="color:${k.tone};display:flex">${I[t.kind]}</span>`, tone: 'ok' };
+      }
+      function complete(t = primary()) {
+        if (!t || t.finishing) return;
+        if (t.failed) { remove(t); return; }
+        t.finishing = true;
+        if (t.kind !== 'rec') t.done = t.total;
+        const pill = pillFor(t);
+        const isShown = t.id === shownId && mode === 'shown';
+        if (!isShown) { // a task in the list finished: count ticks down, pill as usual
+          tasks.splice(tasks.indexOf(t), 1);
+          window.SysFX?.show({ owner: 'right', kind: 'live', icon: pill.icon, title: pill.label, sub: pill.sub, tone: pill.tone });
+          refresh(true);
+          return;
+        }
+        // ring closes into ✓, holds ~0.5s, then merges home (or hands over to the next task)
+        ringRun.style.strokeDashoffset = '0';
+        valEl.textContent = t.kind === 'rec' ? fmt(t.elapsed) : '100%';
+        layer.classList.add('is-done');
+        setTimeout(() => {
+          tasks.splice(tasks.indexOf(t), 1);
+          if (tasks.length) {
+            window.SysFX?.show({ owner: 'right', kind: 'live', icon: pill.icon, title: pill.label, sub: pill.sub, tone: pill.tone });
+            faceSwap(() => { layer.classList.remove('is-done'); shownId = null; refresh(true); });
+            return;
+          }
+          merge(pill.label, pill.sub, pill.icon, pill.tone);
+        }, reduce() ? 200 : 650);
+      }
+      function fail(t = primary()) {
+        if (!t || t.failed) return;
+        t.failed = true; t.reason = KINDS[t.kind].fail;
+        refresh(true);
+        if (mode === 'shown' || mode === 'splitting') {
+          if (primary() === t) { paintFace(t); }
+          if (!reduce()) dropEl.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(2px)' }, { transform: 'translateX(0)' }], { duration: 380, easing: 'ease-out' });
+        }
+      }
+      function retry(t) {
+        t.failed = false; t.reason = ''; t.done = t.kind === 'rec' ? 0 : t.done * 0.6; t.elapsed = 0;
+        shownId = null; ensureTicker(); refresh(true);
+      }
+      function remove(t) {
+        const i = tasks.indexOf(t); if (i < 0) return;
+        tasks.splice(i, 1);
+        if (!tasks.length) {
+          mode = 'leaving';
+          layer.classList.remove('panel-open', 'pinned');
+          countEl.classList.remove('on');
+          anim = { kind: 'leave', t: 0 }; kick();
+          return;
+        }
+        shownId = null; refresh(true);
+      }
+
+      /* ---------- pointer: hover opens the list; click pins it (a failure opens straight to its reason) ---------- */
+      let hoverT = 0;
+      const openPanel = (on) => { clearTimeout(hoverT); if (on && mode !== 'shown') return; layer.classList.toggle('panel-open', on); };
+      layer.addEventListener('pointerenter', () => { clearTimeout(hoverT); hoverT = setTimeout(() => openPanel(true), 120); });
+      layer.addEventListener('pointerleave', () => { clearTimeout(hoverT); if (!layer.classList.contains('pinned')) hoverT = setTimeout(() => openPanel(false), 220); });
+      dropEl.addEventListener('click', () => {
+        const pin = !layer.classList.contains('pinned');
+        layer.classList.toggle('pinned', pin); openPanel(pin);
+      });
+      listEl.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-act]'); if (!b) return;
+        const t = tasks.find((x) => String(x.id) === b.closest('.la-row').dataset.id); if (!t) return;
+        if (b.dataset.act === 'retry') retry(t); else remove(t);
+      });
+      document.addEventListener('pointerdown', (e) => { if (!layer.contains(e.target)) { layer.classList.remove('pinned'); openPanel(false); } }, true);
+
+      window.LiveActivity = {
+        follow(x, y, vis) { follow.x = x; follow.y = y; follow.vis = vis; if (mode !== 'hidden') applyLayer(); },
+        reserve: () => (reserveOn() ? OUT + 16 : 0),
+        start: add, complete: () => complete(), fail: () => fail(),
+        more() { const have = new Set(tasks.map((t) => t.kind)); const k = ['copy', 'download', 'build'].find((x) => !have.has(x)) || 'copy'; return add(k); },
+        state: () => ({ mode, tasks: tasks.map((t) => ({ id: t.id, kind: t.kind, failed: t.failed, p: t.total ? +(t.done / t.total).toFixed(3) : t.elapsed })) }),
+      };
+      applyLayer();
+    };
+    if (window.UnifiedHost) start(); else window.addEventListener('load', start, { once: true });
+  })();
+
+  // demo console · 实时活动
+  [['laDl', () => window.LiveActivity?.start('download')], ['laBuild', () => window.LiveActivity?.start('build')], ['laRec', () => window.LiveActivity?.start('rec')],
+   ['laDone', () => window.LiveActivity?.complete()], ['laFail', () => window.LiveActivity?.fail()], ['laMore', () => window.LiveActivity?.more()]]
+    .forEach(([id, fn]) => document.getElementById(id)?.addEventListener('click', fn));
   </script>
 </body>
 </html>
