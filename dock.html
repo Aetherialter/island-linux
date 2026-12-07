@@ -384,8 +384,9 @@
         inset 0 -1px 0 rgba(255, 255, 255, 0.05);
       overflow: clip;
       will-change: transform, opacity;
-      transition: border-color 0.35s ease, box-shadow 0.38s ease, opacity 0.35s ease;
+      transition: border-color 0.35s ease, box-shadow 0.38s ease;
     }
+    .morph-island.is-animating { transition-property: border-color, box-shadow !important; }
 
     #rightDockShell {
       position: absolute;
@@ -5262,8 +5263,8 @@
       height: 0;
       z-index: 60;
       pointer-events: none;
-      transform: translate3d(var(--nt-shift, 0px), calc(var(--nt-drop, 0px) + var(--nt-yield, 0px)), 0);
-      transition: transform calc(0.52s * var(--spring-dur-scale, 1)) var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1));
+      transform: translate3d(var(--nt-shift, 0px), var(--nt-drop, 0px), 0);
+      transition: transform calc(0.55s * var(--spring-dur-scale, 1)) var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1));
     }
     .nt-slot {
       position: absolute;
@@ -5519,7 +5520,7 @@
       0%, 100% { transform: scale(1) translate(0, 0); }
       50% { transform: scale(1.08) translate(6px, -4px); }
     }
-    #leftIsland { transition: border-color 0.8s ease, box-shadow 0.38s ease, opacity 0.35s ease; }
+    #leftIsland { transition: border-color 0.8s ease, box-shadow 0.38s ease; }
     .xf-text-host { display: grid !important; grid-template-columns: minmax(0, 1fr); align-items: center; justify-items: start; }
     .xf-text-host > .xf-text-layer { grid-area: 1 / 1; display: block; width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; will-change: transform, opacity, filter; }
     .vinyl-xfade { position: absolute !important; inset: 0; z-index: 5; pointer-events: none; }
@@ -6879,26 +6880,32 @@
     <!-- Top-Center Dual Islands (Time / Music / Workbench / Clipboard + v2rayN) -->
 <div id="islandAnchor" class="island-anchor">
       <div id="dragTearHint" class="drag-tear-hint">继续拉近自动融合 · 双向拽开分裂</div>
-      <!-- Round 35: live-activity droplet (pre-rendered; splits off the left island's left edge) -->
-      <div id="liveAct" aria-live="polite">
-        <svg class="la-neck" viewBox="0 -2 36 46" preserveAspectRatio="none" aria-hidden="true"><path class="la-neck-sh" d="M0 2C10 2 12 14 18 14C24 14 26 2 36 2L36 43C26 43 24 31 18 31C12 31 10 43 0 43Z"/><path class="la-neck-body" d="M0 0C10 0 12 12 18 12C24 12 26 0 36 0L36 40C26 40 24 28 18 28C12 28 10 40 0 40Z"/><path class="la-neck-edge" d="M0 0C10 0 12 12 18 12C24 12 26 0 36 0M36 40C26 40 24 28 18 28C12 28 10 40 0 40"/></svg>
-        <div class="la-clip"><div class="la-pos">
-          <span class="la-shadow" aria-hidden="true"></span>
-          <span class="la-xshadow" aria-hidden="true"></span>
-          <div class="la-shape"><div class="la-x">
-            <div class="la-x-head la-st" style="--d:0.02s"><span class="la-x-title">实时活动</span><span class="la-x-n mono">1 项进行中</span></div>
-            <div class="la-list" role="list"></div>
-          </div></div>
-          <span class="la-xedge" aria-hidden="true"></span>
-          <span class="la-edge" aria-hidden="true"></span>
-          <button type="button" class="la-drop" aria-label="实时活动 · 点击展开全部任务">
-            <span class="la-face">
-              <span class="la-ring-wrap"><svg class="la-ring" viewBox="0 0 30 30" aria-hidden="true"><circle class="la-track" cx="15" cy="15" r="13"/><circle class="la-run" cx="15" cy="15" r="13"/></svg><span class="la-ico"><span class="la-glyph-slot" style="display:contents"></span><span class="la-check"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12.5 4 4 8-9"/></svg></span></span></span>
-              <span class="la-val mono">0%</span>
-            </span>
-          </button>
-          <span class="la-count mono"><span>+1</span></span>
-        </div></div>
+      <!-- Round 39: the task island (实时活动) — one more centre island: drawn, sprung, dragged and opened by the centre renderer -->
+      <div id="taskIsland" class="morph-island is-shell-hidden" role="region" aria-label="实时活动" aria-live="polite">
+        <div class="grain-overlay"></div>
+        <div id="taskBody" class="task-body">
+          <div class="task-head stagger-item" style="--d:0.02s"><span class="task-title">实时活动</span><span class="task-n mono">1 项进行中</span></div>
+          <div class="task-list" role="list"></div>
+        </div>
+        <button type="button" id="taskPill" class="task-pill" aria-label="实时活动 · 点击展开全部任务">
+          <span class="task-ring"><svg viewBox="0 0 30 30" aria-hidden="true"><circle class="task-track" cx="15" cy="15" r="13"/><circle class="task-run" cx="15" cy="15" r="13"/></svg>
+            <span class="task-ico"><span class="task-glyph"></span><span class="task-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12.5 4 4 8-9"/></svg></span></span></span>
+          <span class="task-val mono">0%</span>
+          <span class="task-n-badge mono"><span>+1</span></span>
+        </button>
+      </div>
+      <div id="taskFusedIsland" class="morph-island fused-super-island is-shell-hidden" role="region" aria-label="实时活动与时间音乐联合条" title="点击展开 · 向外拽开分离">
+        <div class="grain-overlay"></div>
+        <div class="fusion-pill-content">
+          <span class="fusion-pill-zone task-cap-zone inline-flex items-center shrink-0">
+            <span class="task-ring"><svg viewBox="0 0 30 30" aria-hidden="true"><circle class="task-track" cx="15" cy="15" r="13"/><circle class="task-run" cx="15" cy="15" r="13"/></svg>
+              <span class="task-ico"><span class="task-glyph"></span><span class="task-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12.5 4 4 8-9"/></svg></span></span></span>
+            <span class="task-val mono text-[11px] font-semibold text-white">0%</span>
+            <span class="task-n-badge mono"><span>+1</span></span>
+          </span>
+          <span class="task-cap-div w-[1px] h-4 bg-white/15 shrink-0"></span>
+          <div class="fusion-pill-zone task-cap-host inline-flex items-center min-w-0 flex-1"></div>
+        </div>
       </div>
 
       <!-- Left Island: Time + Heatmap / Auxiliary Clipboard / Workbench OR Music -->
@@ -8835,12 +8842,13 @@ function createTopologyStore(bus) {
       if (cm.termLeftFused || state.activeMerges.has('term+left')) {
         return ['term-left-fused', 'center-proxy'];
       }
+      const tk = cm.taskShown ? ['task'] : []; // Round 39: the task island stands between the terminal and the time island
       if (cm.fusedMode || state.activeMerges.has('left+proxy')) {
-        return ['terminal', 'center-fused'];
+        return ['terminal', ...tk, 'center-fused'];
       }
-      return ['terminal', 'center-left', 'center-proxy'];
+      return ['terminal', ...tk, 'center-left', 'center-proxy'];
     }
-    const order = [];
+    const order = cm.taskShown ? ['task'] : [];
     if (cm.fusedMode || state.activeMerges.has('left+proxy')) {
       order.push('center-fused');
     } else if (cm.midFused || state.activeMerges.has('proxy+terminal')) {
@@ -12907,14 +12915,12 @@ const { smoothstep } = __req("core/physics.js");
  * Shared fused super-island outer-envelope growth & solid-first handoff alpha primitives.
  * Used uniformly across #fusedIsland, #midFusedIsland, #termLeftFusedIsland, and #rightFusedIsland.
  */
-function computeMergeHandoffAlpha(fpClamped, isMerging) {
-  const shellAlpha = isMerging
-    ? smoothstep(0.24, 0.48, fpClamped)
-    : smoothstep(0.66, 0.88, fpClamped);
-  const pairUnderAlpha = isMerging
-    ? 1 - smoothstep(0.46, 0.64, fpClamped)
-    : 1 - smoothstep(0.84, 0.96, fpClamped);
-  return { shellAlpha, pairUnderAlpha };
+const HANDOFF_SPLIT_AT = 0.78;
+function computeMergeHandoffAlpha(fpClamped, isMerging, gap = null, mergeAt = 0.2) {
+  const on = isMerging
+    ? (fpClamped >= mergeAt || (gap !== null && gap <= 3 && fpClamped >= 0.02))
+    : fpClamped >= HANDOFF_SPLIT_AT;
+  return { shellAlpha: on ? 1 : 0, pairUnderAlpha: on ? 0 : 1 };
 }
 
 function computeEnvelopeGrowth({
@@ -12949,20 +12955,29 @@ function computeEnvelopeGrowth({
       pinchY: splitPinch * 0.5
     };
   }
+  if (!isMerging && feVal === 0) { // tearing: settle back onto the pair's outline before the pair takes over
+    const backT = smoothstep(HANDOFF_SPLIT_AT, 1, fpClamped);
+    return {
+      w: outerW + (finalW - outerW) * backT,
+      h: 40 + (finalH - 40) * backT,
+      l: outerLeft + (finalL - outerLeft) * backT,
+      r: radius,
+      pinchY: splitPinch * 0.5 * backT
+    };
+  }
   return { w: finalW, h: finalH, l: finalL, r: radius, pinchY: splitPinch * 0.5 };
 }
 
 __exp["computeMergeHandoffAlpha"] = computeMergeHandoffAlpha;
+__exp["HANDOFF_SPLIT_AT"] = HANDOFF_SPLIT_AT;
 __exp["computeEnvelopeGrowth"] = computeEnvelopeGrowth;
-window.__fusedShell = Object.assign(window.__fusedShell || {}, { computeMergeHandoffAlpha, computeEnvelopeGrowth }); // Round 38: live-activity pair
   };
 
   __mods["modules/center-island.js"] = function(__req, __exp) {
 const { EVENTS, FUSION_SPRING_TUNING, LAYOUT_TOKENS } = __req("core/constants.js");
 const { createDragController, safeReleasePointerCapture, safeSetPointerCapture } = __req("core/drag-controller.js");
-const { computeMergeHandoffAlpha } = __req("core/fused-shell.js");
+const { computeMergeHandoffAlpha, computeEnvelopeGrowth, HANDOFF_SPLIT_AT } = __req("core/fused-shell.js");
 const { computeFusionBoostV } = __req("core/physics.js");
-window.__fusedShell = Object.assign(window.__fusedShell || {}, { computeFusionBoostV, FUSION_SPRING_TUNING }); // Round 38
 const { formatMediaFallbackLine } = __req("services/media-service.js");
 
 function initCenterIsland({ H, services, apis }) {
@@ -13056,6 +13071,14 @@ function initCenterIsland({ H, services, apis }) {
     const leftEl = $('leftIsland');
     const fusedEl = $('fusedIsland');
     const leftPillBar = $('leftPillBar');
+    // Round 39: the task island (实时活动) is one more centre island — same springs, renderer, drag controller, open/close.
+    const taskEl = $('taskIsland');
+    const taskFusedEl = $('taskFusedIsland');
+    const TASK_W = 92;            // collapsed
+    const TASK_EXPANDED_W = 300;  // open (grows left / down from its top-right corner)
+    const TASK_GAP = 8;           // rest gap to its host (same as left ↔ proxy)
+    const TASK_ZONE = 86;         // its zone inside the fused capsule
+    const taskState = { shown: false, fused: false, leaving: false, opening: false };
     const leftExpandedInner = $('leftExpandedInner');
     const nodeDomMap = new Map();
 
@@ -13067,6 +13090,10 @@ function initCenterIsland({ H, services, apis }) {
     const leftHeightSpring = { p: LAYOUT_TOKENS.LEFT_HEIGHT_HEATMAP, v: 0, target: LAYOUT_TOKENS.LEFT_HEIGHT_HEATMAP, active: false };
     const fusionHeightSpring = { p: LAYOUT_TOKENS.FUSED_EXPANDED_MIN_H, v: 0, target: LAYOUT_TOKENS.FUSED_EXPANDED_MIN_H, active: false };
     const bumpSpring = { x: 0, v: 0, active: false };
+    const taskShowSpring = { p: 0, v: 0, target: 0, active: false, speed: 1.0 };   // Round 39: enter / exit
+    const taskSpring = { p: 0, v: 0, target: 0, active: false, speed: 1.0 };       // open / close (like leftSpring)
+    const taskFusionSpring = { p: 0, v: 0, target: 0, active: false, speed: FUSION_SPRING_TUNING.speed };
+    const taskHeightSpring = { p: 160, v: 0, target: 160, active: false };
     const leftRubber = { y: 0, v: 0, active: false };
     const fusionRubber = { y: 0, v: 0, active: false };
     let lastProxyPrefs = { sysProxy: true, tunMode: false };
@@ -13078,6 +13105,8 @@ function initCenterIsland({ H, services, apis }) {
       left: { x: 0, v: 0, target: 0 },
       proxy: { x: 0, v: 0, target: 0 },
       split: { x: 0, v: 0, target: 0 },
+      task: { x: 0, v: 0, target: 0 },
+      taskSplit: { x: 0, v: 0, target: 0 },
       active: false
     };
     const extMidMerge = {
@@ -13125,6 +13154,7 @@ function initCenterIsland({ H, services, apis }) {
         bumpSpring.active ||
         leftRubber.active ||
         fusionRubber.active ||
+        taskShowSpring.active || taskSpring.active || taskFusionSpring.active || taskHeightSpring.active ||
         dragPhys.active ||
         Boolean(activeDrag && activeDrag.active && activeDrag.moved);
       if (!hadActive) return false;
@@ -13149,6 +13179,20 @@ function initCenterIsland({ H, services, apis }) {
         dampingMul: fusionSpring.target === 1 ? FUSION_SPRING_TUNING.mergeDampingMul : 1
       })) anyActive = true;
       if (H.stepNormalizedSpring(fusionExpandSpring, dt)) anyActive = true;
+      if (H.stepNormalizedSpring(taskShowSpring, dt, { onDone: onTaskShowSettled })) anyActive = true;
+      if (H.stepNormalizedSpring(taskSpring, dt)) anyActive = true;
+      if (H.stepNormalizedSpring(taskFusionSpring, dt, {
+        stiffnessMul: taskFusionSpring.target === 1 ? FUSION_SPRING_TUNING.mergeStiffnessMul : 1,
+        dampingMul: taskFusionSpring.target === 1 ? FUSION_SPRING_TUNING.mergeDampingMul : 1
+      })) anyActive = true;
+      if (H.stepScalarSpring(
+        taskHeightSpring,
+        dt,
+        curSpring.heightStiffness,
+        2 * Math.sqrt(curSpring.heightStiffness) * curSpring.heightDampingRatio,
+        0.4,
+        1.5
+      )) anyActive = true;
 
       if (H.stepScalarSpring(
         leftHeightSpring,
@@ -13205,11 +13249,11 @@ function initCenterIsland({ H, services, apis }) {
       if (dragPhys.active || (activeDrag && activeDrag.active && activeDrag.moved)) {
         if (H.stepDragSprings(
           dragPhys,
-          ['left', 'proxy', 'split'],
+          ['left', 'proxy', 'split', 'task', 'taskSplit'],
           activeDrag?.source || null,
           Boolean(activeDrag && activeDrag.active && activeDrag.moved),
           dt,
-          (src) => (src === 'fusion-split' ? 'split' : src)
+          (src) => (src === 'fusion-split' ? 'split' : src === 'task-split' ? 'taskSplit' : src)
         )) anyActive = true;
       }
 
@@ -13303,7 +13347,7 @@ function initCenterIsland({ H, services, apis }) {
 
     function getLeftExpandedHeightTarget() {
       // The left island always opens into the player (idle when nothing is loaded).
-      return 146 + (window.LiveActivity?.islandExtra?.('left') || 0); // Round 37: + the welded droplet's task list
+      return 146 + (window.TaskActivity?.islandExtra?.('left') || 0); // Round 39: + the fused task island's list
     }
 
     const matrixTrail = {
@@ -13650,6 +13694,12 @@ function initCenterIsland({ H, services, apis }) {
         fusedDrawW = pairOuterW + (targetFusedW - pairOuterW) * followT;
         fusedDrawH = startH + (targetFusedH - startH) * followT;
         fusedDrawLeft = pairOuterLeft + (targetFusedLeft - pairOuterLeft) * followT;
+      } else if (fe === 0) { // tearing: settle back onto the pair's outline, then the pair takes over (no cross-fade)
+        const backT = smoothstep(HANDOFF_SPLIT_AT, 1, fpClamped);
+        const startH = Math.max(lh, ph);
+        fusedDrawW = pairOuterW + (targetFusedW - pairOuterW) * backT;
+        fusedDrawH = startH + (targetFusedH - startH) * backT;
+        fusedDrawLeft = pairOuterLeft + (targetFusedLeft - pairOuterLeft) * backT;
       } else {
         fusedDrawW = targetFusedW;
         fusedDrawH = targetFusedH;
@@ -13670,7 +13720,7 @@ function initCenterIsland({ H, services, apis }) {
       const dockTightHideLeft = dockTight && pp > lp;
       const dockTightHideProxy = dockTight && lp >= pp;
 
-      const { shellAlpha: fusedShellAlpha, pairUnderAlpha: pairUnderFusedAlpha } = computeMergeHandoffAlpha(fpClamped, isMerging);
+      const { shellAlpha: fusedShellAlpha, pairUnderAlpha: pairUnderFusedAlpha } = computeMergeHandoffAlpha(fpClamped, isMerging, safeProxyLeft - (safeLeftPos + lw), 0.28);
       const leftOpacity = (dockTightHideLeft ? Math.max(0, 1 - pp * 2.5) : 1) * pairUnderFusedAlpha;
 
       // Narrow-viewport edge clamp so dockRight or narrow screens never clip left of x=12px (leftOpacity initialized above; zero TDZ)
@@ -13691,25 +13741,22 @@ function initCenterIsland({ H, services, apis }) {
       const drawLeftX = tlActive ? (clampedLeftDraw + extLeftMerge.x) : clampedLeftDraw;
       const effLeftOpacity = leftOpacity * (tlActive ? extLeftMerge.opacity : 1);
 
-      leftEl.style.width = `${drawLw.toFixed(2)}px`;
-      leftEl.style.height = `${drawLh.toFixed(2)}px`;
-      leftEl.style.borderRadius = `${drawLr.toFixed(2)}px`;
-      const laUnder = window.LiveActivity?.hostUnder?.() ?? 1; // Round 38: under the droplet's fused capsule
-      const leftShown = effLeftOpacity * laUnder;
+      // Round 39: the task island beside its host (this island, or the 1+2 bar) — the host takes its share of a fusion
+      const tk = computeTaskGeometry({
+        drawLeftX, drawLw, drawLh, drawLr, leftY: leftRubber.y,
+        clampedFusedDraw, fusedDrawW, fusedDrawH, fusedDrawR, fusedY: splitWaistPinch * 0.5 + fusionRubber.y * (1 - feClamped),
+        fpClamped, feClamped, lp, lwCollapsed, fusedW, minLocalX
+      });
+      const tkLeft = tk.patchOn && fpClamped < 0.01;
+      leftEl.style.width = `${(drawLw + (tkLeft ? tk.pw : 0)).toFixed(2)}px`;
+      leftEl.style.height = `${(drawLh + (tkLeft ? tk.ph : 0)).toFixed(2)}px`;
+      leftEl.style.borderRadius = `${(drawLr + (tkLeft ? tk.pr : 0)).toFixed(2)}px`;
+      const leftShown = effLeftOpacity * tk.hostUnder;
       leftEl.style.opacity = leftShown.toFixed(3);
       leftEl.classList.toggle('is-shell-hidden', leftShown <= 0.004 || (tlActive && extLeftMerge.hidden));
       leftEl.style.pointerEvents = (leftShown > 0.25 && fpClamped < 0.6 && !(tlActive && extLeftMerge.hidden)) ? 'auto' : 'none';
-      leftEl.style.transform = `translate3d(${drawLeftX.toFixed(2)}px, ${leftRubber.y.toFixed(2)}px, 0)`;
+      leftEl.style.transform = `translate3d(${(drawLeftX + (tkLeft ? tk.px : 0)).toFixed(2)}px, ${leftRubber.y.toFixed(2)}px, 0)`;
       leftEl.style.zIndex = (lp >= pp) ? '20' : '15';
-      // Round 35/37: the droplet hangs off the left island — or off the fused 1+2 island while they are fused (follows the hand-off)
-      window.LiveActivity?.follow(
-        drawLeftX + (clampedFusedDraw - drawLeftX) * fpClamped,
-        leftRubber.y + (splitWaistPinch * 0.5 + fusionRubber.y * (1 - feClamped) + 1 - leftRubber.y) * fpClamped,
-        Math.max(effLeftOpacity, fusedShellAlpha) * Math.max(0, 1 - Math.max(lp, feClamped) * 2),
-        { fused: fpClamped > 0.5, open: Math.max(lp, feClamped), host: { // the host's drawn rect (left island ↔ fused 1+2 bar)
-          x: drawLeftX + (clampedFusedDraw - drawLeftX) * fpClamped,
-          y: leftRubber.y + (splitWaistPinch * 0.5 + fusionRubber.y * (1 - feClamped) - leftRubber.y) * fpClamped,
-          w: drawLw + (fusedDrawW - drawLw) * fpClamped, h: drawLh + (fusedDrawH - drawLh) * fpClamped } });
 
       const midActive = !state.dockRight && extMidMerge.active && fpClamped < 0.01 && pp < 0.01;
       const drawPw = midActive ? Math.max(36, pw + extMidMerge.wDelta) : pw;
@@ -13725,19 +13772,21 @@ function initCenterIsland({ H, services, apis }) {
       proxyEl.style.pointerEvents = (proxyOpacity > 0.25 && fpClamped < 0.6 && !(midActive && extMidMerge.hidden)) ? 'auto' : 'none';
       proxyEl.style.transform = `translate3d(${drawProxyX.toFixed(2)}px, 0, 0)`;
       proxyEl.classList.toggle('is-animating', proxySpring.active || fusionSpring.active || dragPhys.active || (midActive && extMidMerge.animating));
-      leftEl.classList.toggle('is-animating', leftSpring.active || leftHeightSpring.active || fusionSpring.active || dragPhys.active || (tlActive && extLeftMerge.animating));
+      leftEl.classList.toggle('is-animating', leftSpring.active || leftHeightSpring.active || fusionSpring.active || taskFusionSpring.active || dragPhys.active || (tlActive && extLeftMerge.animating));
       proxyEl.style.zIndex = pp > lp ? '20' : '15';
       $('capsuleNode').style.display = (lp > 0.35 && pp < 0.2) ? 'none' : 'inline';
 
-      fusedEl.style.width = `${fusedDrawW.toFixed(2)}px`;
-      fusedEl.style.height = `${fusedDrawH.toFixed(2)}px`;
+      const tkFused = tk.patchOn && fpClamped > 0.99;
+      fusedEl.style.width = `${(fusedDrawW + (tkFused ? tk.pw : 0)).toFixed(2)}px`;
+      fusedEl.style.height = `${(fusedDrawH + (tkFused ? tk.ph : 0)).toFixed(2)}px`;
       fusedEl.style.borderRadius = `${fusedDrawR.toFixed(2)}px`;
-      fusedEl.style.transform = `translate3d(${clampedFusedDraw.toFixed(2)}px, ${(splitWaistPinch * 0.5 + fusionRubber.y * (1 - feClamped)).toFixed(2)}px, 0)`;
-      const fusedShown = fusedShellAlpha * laUnder; // Round 38
+      fusedEl.style.transform = `translate3d(${(clampedFusedDraw + (tkFused ? tk.px : 0)).toFixed(2)}px, ${(splitWaistPinch * 0.5 + fusionRubber.y * (1 - feClamped)).toFixed(2)}px, 0)`;
+      const fusedShown = fusedShellAlpha * tk.hostUnder;
       fusedEl.style.opacity = fusedShown.toFixed(3);
       fusedEl.classList.toggle('is-shell-hidden', fusedShown <= 0.004);
       fusedEl.style.pointerEvents = fusedShown > 0.55 ? 'auto' : 'none';
-      fusedEl.classList.toggle('is-animating', fusionSpring.active || fusionExpandSpring.active || dragPhys.active);
+      fusedEl.classList.toggle('is-animating', fusionSpring.active || fusionExpandSpring.active || dragPhys.active || taskFusionSpring.active);
+      drawTaskIsland(tk);
 
       if (!state.dockRight) {
         const liveLeftRightX = fpClamped > 0.25
@@ -13772,7 +13821,7 @@ function initCenterIsland({ H, services, apis }) {
         ? smoothstep(0.42, 0.92, fpClamped)
         : smoothstep(0.72, 0.96, fpClamped);
       const fusionContentScale = 0.92 + 0.08 * fusionContentAlpha;
-      fusionContentEl.style.opacity = fusionContentAlpha.toFixed(3);
+      fusionContentEl.style.opacity = (fusionContentAlpha * (fpClamped > 0.5 ? tk.hostText : 1)).toFixed(3); // Round 39: under the task capsule
       fusionContentEl.style.transform = `scale(${fusionContentScale.toFixed(3)})`;
 
       renderFusedAlbumFlight(feClamped, fpClamped);
@@ -13818,7 +13867,7 @@ function initCenterIsland({ H, services, apis }) {
         ? 1 - smoothstep(0.06, 0.38, fpClamped)
         : 1 - smoothstep(0.45, 0.80, fpClamped);
 
-      const pillFade = Math.max(0, 1 - lp * 3.5) * Math.max(0, 1 - pp * 3.2) * mergeTextFade;
+      const pillFade = Math.max(0, 1 - lp * 3.5) * Math.max(0, 1 - pp * 3.2) * mergeTextFade * (fpClamped < 0.5 ? tk.hostText : 1); // Round 39
       leftPillBar.style.opacity = pillFade.toFixed(3);
       leftPillBar.style.transform = fpClamped > 0 ? `scale(${(0.92 + 0.08 * mergeTextFade).toFixed(3)})` : 'none';
       leftPillBar.style.pointerEvents = (lp < 0.15 && fpClamped < 0.35 && pp < 0.2) ? 'auto' : 'none';
@@ -13974,11 +14023,12 @@ function initCenterIsland({ H, services, apis }) {
           ? (Math.min(LAYOUT_TOKENS.PROXY_EXPANDED_W, winW - 24) + 86)
           : state.openMode === 'left'
             ? (Math.min(LAYOUT_TOKENS.LEFT_EXPANDED_W, winW - 24) + 48)
-            : (state.fusedMode ? fusedHalf * 2 : 274) + (window.LiveActivity?.reserve?.() || 0); // Round 35/37: droplet room (also beside the fused island)
+            : (state.fusedMode ? fusedHalf * 2 : 274);
+      const centerTakenW = expandedCenterW + taskReserveW(); // Round 39: room for the task island on the left
       const anchorRightEdge = state.dockRight && (state.openMode !== 'none' || state.fusionExpanded)
         ? LAYOUT_TOKENS.DOCK_RIGHT_YIELD_EDGE
         : LAYOUT_TOKENS.DOCK_RIGHT_EDGE;
-      const centerLeftWhenDockRight = winW - anchorRightEdge - expandedCenterW;
+      const centerLeftWhenDockRight = winW - anchorRightEdge - centerTakenW;
       const dockRightProxyLeftX = winW - LAYOUT_TOKENS.DOCK_RIGHT_EDGE - LAYOUT_TOKENS.PROXY_COLLAPSED_W;
       const dockRightLeftEdgeX = state.fusedMode
         ? centerLeftWhenDockRight
@@ -13989,6 +14039,7 @@ function initCenterIsland({ H, services, apis }) {
         centerExpanded: Boolean(state.fusionExpanded || state.openMode !== 'none'),
         midFused: extMidMerge.fused,
         termLeftFused: extLeftMerge.fused,
+        taskShown: taskState.shown,
         centerRightX,
         leftRestRightX: state.dockRight ? 0 : Math.round((winW / 2) + LAYOUT_TOKENS.LEFT_REST_CENTER_X + LAYOUT_TOKENS.LEFT_COLLAPSED_W / 2),
         proxyRestCenterX: (winW / 2) + LAYOUT_TOKENS.PROXY_REST_CENTER_X,
@@ -14001,12 +14052,247 @@ function initCenterIsland({ H, services, apis }) {
     function syncCenterTopology() {
       H.topology.updateCenterMetrics(computeLayoutMetrics());
     }
-    window.__centerLiveSync = () => { syncCenterTopology(); H.emit(EVENTS.DOCK_LAYOUT, { source: 'live-activity' }); }; // Round 35
-    window.__centerLiveHost = { // Round 37: the droplet welded to an island opens that island (music on top, tasks below)
-      openLeft: () => { if (state.fusedMode) return; syncLeftHeight(state.openMode !== 'left'); setOpenMode('left'); },
-      openFusion: () => { if (state.fusedMode) setFusionExpanded(true, 'left'); },
-      render: () => renderIslands(), // Round 38: the droplet's fusion spring redraws the host while it hands off
-      syncHeights: (immediate) => { syncLeftHeight(immediate || state.openMode !== 'left'); if (state.fusionExpanded) syncFusionExpandedHeight(false); },
+    /* ---- Round 39: the task island — geometry (anchor-local), drawn by renderIslands with the islands' own formulas ---- */
+    const clampTask01 = (v) => Math.max(0, Math.min(1, v));
+    const taskPillEl = $('taskPill');
+    const taskCapContentEl = taskFusedEl.querySelector('.fusion-pill-content');
+    function computeTaskGeometry(g) {
+      const tsC = clampTask01(taskShowSpring.p);
+      const tp = taskSpring.p;
+      const tpC = clampTask01(tp);
+      const tfp = taskFusionSpring.p;
+      const tfpC = clampTask01(tfp);
+      const tfpOver = tfp - tfpC;
+      const isMerging = taskFusionSpring.target === 1;
+      // Centripetal collision squeeze during the merge (0 → peak at 0.5 → 0), as for every pair
+      const q = (isMerging && tfpC > 0 && tfpC < 1) ? Math.sin(tfpC * Math.PI) : 0;
+      // Drag offsets + magnetic lean + volume-preserving stretch / squash (same constants as left ↔ proxy)
+      const dTask = dragPhys.task.x;
+      const pullIn = dTask > 0 ? dTask : 0;
+      const tStretch = Math.min(14, Math.abs(dTask) * 0.24);
+      const tSquashY = Math.min(2.6, tStretch * 0.16);
+      const hostAttract = -pullIn * 0.34;
+      const hostStretch = Math.min(14, pullIn * 0.14);
+      const hostSquashY = Math.min(2.6, hostStretch * 0.16);
+
+      // The host's drawn rect (left island ↔ 1+2 bar), before the task hand-off
+      const fp = g.fpClamped;
+      const hX = g.drawLeftX + (g.clampedFusedDraw - g.drawLeftX) * fp;
+      const hY = g.leftY + (g.fusedY - g.leftY) * fp;
+      const hW = g.drawLw + (g.fusedDrawW - g.drawLw) * fp;
+      const hH = g.drawLh + (g.fusedDrawH - g.drawLh) * fp;
+      const hR = g.drawLr + (g.fusedDrawR - g.drawLr) * fp;
+      const hostOpenK = smoothstep(0, 0.3, Math.max(g.lp, g.feClamped));
+
+      // Fused capsule target: the host's resting width + the task zone, right edge on the host's right edge
+      const hostRestW = g.lwCollapsed + (g.fusedW - g.lwCollapsed) * fp;
+      const zoneK = tsC; // the capsule's task zone folds / unfolds with the island's enter-exit spring
+      const zone = TASK_ZONE * zoneK;
+      const capW = hostRestW + zone;
+      const capL = hX + hW - capW;
+      const aT = Math.min(0.6, (zone + 6) / capW);
+
+      // Separate: anchored at its right edge beside the host; opens left / down on the islands' curve
+      const xw = Math.min(TASK_EXPANDED_W, cachedWinW - 24);
+      const w0 = TASK_W + (xw - TASK_W) * tp + tStretch * (1 - tpC);
+      const h0 = 40 - tSquashY * (1 - tpC) + (taskHeightSpring.p - 40 + tSquashY) * tp;
+      const r0 = 20 + (24 - 20) * tpC;
+      // Enter / exit: comes out from behind the host's edge (drawn under it) while it fades in; leaves the same way
+      const sw = w0 * (0.82 + 0.18 * tsC);
+      const sh = h0 - 6 * (1 - tsC);
+      const right0 = hX - TASK_GAP + 22 * (1 - tsC) + dTask;
+      const x0 = Math.max(g.minLocalX, right0 - sw);
+      const y0 = g.leftY + 3 * (1 - tsC);
+
+      // Fusing: each half travels into its share of the capsule
+      const w = sw * (1 - tfpC) + capW * (aT + 0.04) * tfpC - 10 * q;
+      const x = x0 * (1 - tfpC) + (capL + 10 * q) * tfpC;
+      const h = sh * (1 - tfpC) + (42 + 3.4 * q) * tfpC;
+      const y = y0 * (1 - tfpC) + hY * tfpC;
+      const r = r0 * (1 - tfpC) + 21 * tfpC;
+      const { shellAlpha, pairUnderAlpha } = computeMergeHandoffAlpha(tfpC, isMerging, taskState.gap ?? null);
+      const fuseIdle = tfpC <= 0.0005 && !taskFusionSpring.active;
+      const alpha = smoothstep(0.08, 0.62, tsC) * (fuseIdle ? 1 : pairUnderAlpha);
+
+      // The host's share (applied by renderIslands to the left island or the 1+2 bar)
+      const patchOn = (tfpC > 0.001 || pullIn > 0.1) && hostOpenK < 0.02;
+      const px = hostAttract * (1 - tfpC) + ((capL + capW * (aT - 0.04) - 10 * q) - hX) * tfpC;
+      const pw = (capW * (1 - aT + 0.04) - 6 * q - hW) * tfpC + hostStretch * (1 - tfpC);
+      const ph = (42 + 3.4 * q - hH) * tfpC - hostSquashY * (1 - tfpC);
+      const hostUnder = fuseIdle ? 1 : Math.max(pairUnderAlpha, hostOpenK);
+
+      // The capsule: the shared envelope growth (+ split stretch / pinch); while the host opens it hands over to it
+      const hostDL = hX + (patchOn ? px : 0);
+      const hostDW = hW + (patchOn ? pw : 0);
+      taskState.gap = hostDL - (x + w); // contact gap for the next frame's hand-off
+      const outerL = Math.min(x, hostDL);
+      const outerR = Math.max(x + w, hostDL + hostDW);
+      const env = computeEnvelopeGrowth({
+        isMerging, fpClamped: tfpC, fpOver: tfpOver, feVal: 0, feClamped: 0,
+        splitDx: dragPhys.taskSplit.x, outerLeft: outerL, outerW: Math.max(40, outerR - outerL),
+        targetLeft: capL, targetW: capW, targetExpH: 42
+      });
+      const k = hostOpenK;
+      const cap = {
+        x: env.l + (hX - env.l) * k,
+        y: hY + env.pinchY * (1 - k),
+        w: env.w + (hW - env.w) * k,
+        h: env.h + (hH - env.h) * k,
+        r: env.r + (hR - env.r) * k,
+        alpha: shellAlpha * (1 - k)
+      };
+      // Content hand-off, the same curves as the 1+2 pair: each island's own text leaves early, the capsule's arrives late
+      const textFade = isMerging ? 1 - smoothstep(0.06, 0.38, tfpC) : 1 - smoothstep(0.45, 0.80, tfpC);
+      const capContent = isMerging ? smoothstep(0.42, 0.92, tfpC) : smoothstep(0.72, 0.96, tfpC);
+      return { x, y, w, h, r, alpha, tpC, tfpC, zoneK, patchOn, px, pw, ph, pr: tfpC, hostUnder, cap, textFade, capContent, hostText: Math.max(textFade, hostOpenK) };
+    }
+
+    const taskBodyEl = $('taskBody');
+    function drawTaskIsland(tk) {
+      const on = tk.alpha > 0.004;
+      if (on || !taskEl.classList.contains('is-shell-hidden')) {
+        taskEl.style.width = `${tk.w.toFixed(2)}px`;
+        taskEl.style.height = `${tk.h.toFixed(2)}px`;
+        taskEl.style.borderRadius = `${tk.r.toFixed(2)}px`;
+        taskEl.style.transform = `translate3d(${tk.x.toFixed(2)}px, ${tk.y.toFixed(2)}px, 0)`;
+        taskEl.style.opacity = tk.alpha.toFixed(3);
+        taskEl.classList.toggle('is-shell-hidden', !on);
+        taskEl.style.pointerEvents = (tk.alpha > 0.5 && tk.tfpC < 0.5 && taskState.shown) ? 'auto' : 'none';
+        taskEl.style.zIndex = tk.tpC > 0.01 ? '21' : '14'; // closed: under the host, so it slides out from behind it
+        // the time island's own content curve: the card fades with the open spring, never ahead of the shape
+        taskBodyEl.style.opacity = (Math.max(0, Math.min(1, (tk.tpC - 0.18) / 0.82)) * (1 - tk.tfpC)).toFixed(3);
+        taskEl.style.setProperty('--tpk', smoothstep(0, 0.25, tk.tpC).toFixed(3));
+        taskPillEl.style.opacity = tk.textFade < 1 ? tk.textFade.toFixed(3) : '';
+        taskPillEl.style.transform = tk.textFade < 1 ? `scale(${(0.92 + 0.08 * tk.textFade).toFixed(3)})` : '';
+        taskEl.classList.toggle('is-animating', taskShowSpring.active || taskSpring.active || taskHeightSpring.active || taskFusionSpring.active || dragPhys.active);
+      }
+      const c = tk.cap;
+      const con = c.alpha > 0.004;
+      if (con || !taskFusedEl.classList.contains('is-shell-hidden')) {
+        taskFusedEl.style.width = `${c.w.toFixed(2)}px`;
+        taskFusedEl.style.height = `${c.h.toFixed(2)}px`;
+        taskFusedEl.style.borderRadius = `${c.r.toFixed(2)}px`;
+        taskFusedEl.style.transform = `translate3d(${c.x.toFixed(2)}px, ${c.y.toFixed(2)}px, 0)`;
+        taskFusedEl.style.opacity = c.alpha.toFixed(3);
+        taskFusedEl.style.setProperty('--tz', tk.zoneK.toFixed(3));
+        taskCapContentEl.style.opacity = tk.capContent.toFixed(3);
+        taskCapContentEl.style.transform = `scale(${(0.92 + 0.08 * tk.capContent).toFixed(3)})`;
+        taskFusedEl.classList.toggle('is-shell-hidden', !con);
+        taskFusedEl.style.pointerEvents = (c.alpha > 0.55 && taskState.fused && taskState.shown) ? 'auto' : 'none';
+        taskFusedEl.classList.toggle('is-animating', taskFusionSpring.active || taskShowSpring.active || dragPhys.active);
+      }
+    }
+
+    function taskReserveW() {
+      if (!taskState.shown && !taskState.leaving) return 0; // leaving: neighbours close the gap once it has gone
+      if (state.openMode === 'task' || taskState.opening) return Math.min(TASK_EXPANDED_W, cachedWinW - 24) + TASK_GAP + 16;
+      return (taskState.fused ? TASK_ZONE : TASK_W + TASK_GAP) + 16;
+    }
+    function syncTaskLayout(source) {
+      syncCenterTopology();
+      H.emit(EVENTS.DOCK_LAYOUT, { source });
+    }
+    function syncTaskHeight(immediate = false) {
+      const body = $('taskBody');
+      body.style.setProperty('--task-xw', `${Math.min(TASK_EXPANDED_W, cachedWinW - 24)}px`);
+      const target = Math.max(40, Math.ceil(H.refreshPanelHeight(body, 160)));
+      taskHeightSpring.target = target;
+      if (immediate || prefersReducedMotion) {
+        taskHeightSpring.p = target;
+        taskHeightSpring.v = 0;
+        taskHeightSpring.active = false;
+        renderIslands();
+      } else {
+        taskHeightSpring.active = true;
+        ensurePhysicsLoop();
+      }
+    }
+    function setTaskShown(on) {
+      if (on) {
+        if (taskState.shown) return;
+        taskState.shown = true;
+        if (state.dockRight && extLeftMerge.fused) apis.terminal?.setTermLeftFused?.(false, 180);
+        taskShowSpring.speed = 1.0;
+        taskState.leaving = false;
+        // 右上角: the terminal starts giving way first, then the island comes out (no overlap on the way)
+        if (state.dockRight && !prefersReducedMotion) setTimeout(() => { if (taskState.shown) kickSpring(taskShowSpring, 1); }, 260);
+        else kickSpring(taskShowSpring, 1);
+      } else {
+        if (!taskState.shown) return;
+        if (state.openMode === 'task') setOpenMode('none');
+        taskState.shown = false;
+        taskState.leaving = true; // neighbours hold their places until the island has gone
+        const exit = () => {
+          if (taskState.shown) return;
+          kickSpring(taskShowSpring, 0);
+          setTimeout(() => { if (!taskState.shown && taskState.leaving) { taskState.leaving = false; syncTaskLayout('task-island'); } }, prefersReducedMotion ? 0 : 160);
+          syncTaskLayout('task-island');
+        };
+        // fused: tear apart first (the normal tear), then the island's normal exit
+        if (taskState.fused) { setTaskFused(false, 0); setTimeout(exit, prefersReducedMotion ? 0 : 460); return; }
+        exit();
+        return;
+      }
+      syncTaskLayout('task-island');
+    }
+    function onTaskShowSettled() {
+      if (taskShowSpring.target !== 0) return;
+      setTimeout(() => { // outside the spring frame
+        if (taskState.shown) return;
+        taskState.leaving = false;
+        window.TaskActivity?.onHidden?.();
+        syncTaskLayout('task-island');
+      }, 0);
+    }
+    function setTaskFused(on, impulse = 0) {
+      if (on === taskState.fused) return false;
+      if (on && (!taskState.shown || state.openMode === 'task')) return false;
+      taskState.fused = on;
+      if (on) {
+        taskFusionSpring.v = Math.max(taskFusionSpring.v, computeFusionBoostV(impulse));
+      } else {
+        dragPhys.task.v -= 240; // the split throws it back out, like the 1+2 tear
+        ensureDragPhysLoop();
+      }
+      kickSpring(taskFusionSpring, on ? 1 : 0);
+      syncTaskLayout('task-fused');
+      setTimeout(() => window.TaskActivity?.onFuse?.(on), 0);
+      return true;
+    }
+    function openTaskHost() {
+      if (!taskState.fused) return;
+      window.TaskActivity?.beforeHostOpen?.();
+      if (state.fusedMode) setFusionExpanded(true, 'left');
+      else { syncLeftHeight(state.openMode !== 'left'); setOpenMode('left'); }
+    }
+    window.__centerTask = {
+      show: (on) => setTaskShown(Boolean(on)),
+      open(on) {
+        if (on) {
+          if (!taskState.shown || taskState.fused || taskState.opening) return false;
+          syncTaskHeight(true);
+          if (state.dockRight && !prefersReducedMotion) { // 右上角: the terminal starts giving way first
+            taskState.opening = true;
+            syncTaskLayout('task-open');
+            setTimeout(() => { taskState.opening = false; if (taskState.shown && !taskState.fused) setOpenMode('task'); else syncTaskLayout('task-open'); }, 120);
+          } else setOpenMode('task');
+          return true;
+        }
+        if (state.openMode === 'task') setOpenMode('none');
+        return true;
+      },
+      isOpen: () => state.openMode === 'task',
+      fuse: (on, v) => setTaskFused(Boolean(on), v || 0),
+      isFused: () => taskState.fused,
+      hostFused: () => state.fusedMode,
+      openHost: () => openTaskHost(),
+      syncHeight: () => { if (state.openMode === 'task') syncTaskHeight(false); },
+      syncHostHeights: () => { syncLeftHeight(state.openMode !== 'left'); if (state.fusionExpanded) syncFusionExpandedHeight(false); },
+      clickBlocked: () => Boolean(centerDrag?.isClickBlocked?.()),
+      state: () => ({
+        shown: taskState.shown, fused: taskState.fused,
+        show: +taskShowSpring.p.toFixed(3), open: +taskSpring.p.toFixed(3), fuse: +taskFusionSpring.p.toFixed(3), fuseActive: taskFusionSpring.active
+      })
     };
 
     function syncFusionExpandedHeight(immediate = false) {
@@ -14120,6 +14406,7 @@ function initCenterIsland({ H, services, apis }) {
       kickSpring(fusionSpring, fused ? 1 : 0);
       syncCenterTopology();
       H.emit(EVENTS.DOCK_LAYOUT, { source: 'center-fused', fused });
+      if (taskState.fused) setTimeout(() => window.TaskActivity?.onHostChange?.(), 0); // Round 39: the capsule's host zone follows
       H.wakeIdle();
       return true;
     }
@@ -14134,7 +14421,8 @@ function initCenterIsland({ H, services, apis }) {
         apis.terminal?.setTermLeftFused?.(false, 180);
       }
       if (mode !== 'none') H.notifyExpanded('center');
-      if (mode !== 'none' && state.fusedMode) {
+      if (mode === 'task' && state.fusionExpanded) setFusionExpanded(false);
+      if (mode !== 'none' && mode !== 'task' && state.fusedMode) { // Round 39: opening the task island keeps the 1+2 bar
         H.releaseMerge('left+proxy');
         state.fusedMode = false;
         if ($('fusionSimLabel')) $('fusionSimLabel').textContent = '分离';
@@ -14163,6 +14451,7 @@ function initCenterIsland({ H, services, apis }) {
       closePreviewPopover();
       proxyEl.classList.toggle('expanded', mode === 'proxy');
       leftEl.classList.toggle('expanded', mode === 'left');
+      taskEl.classList.toggle('expanded', mode === 'task');
       $('proxyHeaderLeft').style.paddingRight = mode === 'proxy' ? '104px' : '0px';
 
       if (mode === 'left' && state.musicActive) {
@@ -14181,6 +14470,7 @@ function initCenterIsland({ H, services, apis }) {
 
       kickSpring(proxySpring, mode === 'proxy' ? 1 : 0);
       kickSpring(leftSpring, mode === 'left' ? 1 : 0);
+      kickSpring(taskSpring, mode === 'task' ? 1 : 0);
       syncCenterYield();
 
       if (mode === 'left' && !state.musicActive) {
@@ -15890,7 +16180,7 @@ function initCenterIsland({ H, services, apis }) {
         dragGesture.source = g.source;
         dragGesture.moved = true;
         ensureDragPhysLoop();
-        $('dragTearHint').textContent = g.source === 'fusion-split'
+        $('dragTearHint').textContent = (g.source === 'fusion-split' || g.source === 'task-split')
           ? '继续向外拉拽即可撕裂回双岛'
           : '继续拉近即可融合为控制条';
         $('dragTearHint').classList.add('show');
@@ -15898,6 +16188,20 @@ function initCenterIsland({ H, services, apis }) {
       onDragMove: (g, rawDx) => {
         if (g.source === 'left') {
           dragPhys.left.target = softRubber(rawDx, LAYOUT_TOKENS.DRAG_RUBBER_LIMIT);
+          if (rawDx < 0 && taskState.shown && !taskState.fused && !taskState.leaving && state.openMode !== 'task') { // Round 40: host → task
+            if (state.dockRight) apis.terminal?.setTermLeftHoverPull?.(0);
+            if (rawDx <= -LAYOUT_TOKENS.MERGE_TRIGGER_DX || (rawDx <= -LAYOUT_TOKENS.MERGE_TRIGGER_FAST_DX && g.v < -LAYOUT_TOKENS.MERGE_TRIGGER_VX)) {
+              const vx = g.v;
+              centerDrag.abort();
+              dragGesture.active = false;
+              dragGesture.source = null;
+              dragGesture.moved = false;
+              $('dragTearHint').classList.remove('show');
+              dragPhys.left.target = 0;
+              if (!setTaskFused(true, vx)) reboundCenterDrag('left', 240);
+            }
+            return;
+          }
           if (state.dockRight && rawDx < 0) {
             const allowTermLeft = H.canMergeAdjacent('terminal', 'center-left');
             apis.terminal?.setTermLeftHoverPull?.(allowTermLeft ? dragPhys.left.target : 0);
@@ -15976,8 +16280,46 @@ function initCenterIsland({ H, services, apis }) {
               }
             }
           }
+        } else if (g.source === 'task') { // Round 39: pull the task island into its host
+          dragPhys.task.target = softRubber(rawDx, LAYOUT_TOKENS.DRAG_RUBBER_LIMIT);
+          if (rawDx >= LAYOUT_TOKENS.MERGE_TRIGGER_DX || (rawDx >= LAYOUT_TOKENS.MERGE_TRIGGER_FAST_DX && g.v > LAYOUT_TOKENS.MERGE_TRIGGER_VX)) {
+            const vx = g.v;
+            centerDrag.abort();
+            dragGesture.active = false;
+            dragGesture.source = null;
+            dragGesture.moved = false;
+            $('dragTearHint').classList.remove('show');
+            if (setTaskFused(true, vx)) dragPhys.task.target = 0;
+            else reboundCenterDrag('task', -240);
+          }
+        } else if (g.source === 'task-split') { // Round 39: tear the capsule apart (same stretch / pinch as the 1+2 bar)
+          dragPhys.taskSplit.target = softRubber(rawDx, LAYOUT_TOKENS.DRAG_SPLIT_LIMIT);
+          if (Math.abs(rawDx) >= LAYOUT_TOKENS.SPLIT_TRIGGER_DX || (Math.abs(rawDx) >= LAYOUT_TOKENS.SPLIT_TRIGGER_FAST_DX && Math.abs(g.v) > LAYOUT_TOKENS.SPLIT_TRIGGER_VX)) {
+            const vx = g.v;
+            centerDrag.abort();
+            dragGesture.active = false;
+            dragGesture.source = null;
+            dragGesture.moved = false;
+            $('dragTearHint').classList.remove('show');
+            dragPhys.taskSplit.target = 0;
+            setTaskFused(false, vx);
+          }
         } else if (g.source === 'fusion-split') {
           dragPhys.split.target = softRubber(rawDx, LAYOUT_TOKENS.DRAG_SPLIT_LIMIT);
+          if (rawDx < 0 && taskState.shown && !taskState.fused && !taskState.leaving && state.openMode !== 'task') { // Round 40: host → task
+            if (state.dockRight) apis.terminal?.setTermLeftHoverPull?.(0);
+            if (rawDx <= -LAYOUT_TOKENS.MERGE_TRIGGER_DX || (rawDx <= -LAYOUT_TOKENS.MERGE_TRIGGER_FAST_DX && g.v < -LAYOUT_TOKENS.MERGE_TRIGGER_VX)) {
+              const vx = g.v;
+              centerDrag.abort();
+              dragGesture.active = false;
+              dragGesture.source = null;
+              dragGesture.moved = false;
+              $('dragTearHint').classList.remove('show');
+              dragPhys.split.target = 0;
+              if (!setTaskFused(true, vx)) dragPhys.split.v += 240;
+            }
+            return;
+          }
           if (Math.abs(rawDx) >= LAYOUT_TOKENS.SPLIT_TRIGGER_DX || (Math.abs(rawDx) >= LAYOUT_TOKENS.SPLIT_TRIGGER_FAST_DX && Math.abs(g.v) > LAYOUT_TOKENS.SPLIT_TRIGGER_VX)) {
             const vx = g.v;
             centerDrag.abort();
@@ -16008,6 +16350,12 @@ function initCenterIsland({ H, services, apis }) {
           dragPhys.proxy.target = 0;
           apis.terminal?.setMidProxyHoverPull?.(0);
           if (dx < -18) triggerElasticBump(-8);
+        } else if (source === 'task') {
+          dragPhys.task.v += vx * 0.35;
+          dragPhys.task.target = 0;
+        } else if (source === 'task-split') {
+          dragPhys.taskSplit.v += vx * 0.3;
+          dragPhys.taskSplit.target = 0;
         } else if (source === 'fusion-split') {
           dragPhys.split.v += vx * 0.3;
           dragPhys.split.target = 0;
@@ -16027,6 +16375,19 @@ function initCenterIsland({ H, services, apis }) {
     fusedEl.addEventListener('pointerdown', (e) => {
       if (state.openMode !== 'none' || e.target.closest('button') || state.fusionExpanded) return;
       centerDrag.start('fusion-split', e, fusedEl);
+    });
+    $('taskPill').addEventListener('pointerdown', (e) => { // Round 39
+      if (state.openMode === 'task' || !taskState.shown || taskState.fused) return;
+      centerDrag.start('task', e, taskEl);
+    });
+    taskFusedEl.addEventListener('pointerdown', (e) => {
+      if (!taskState.fused || !taskState.shown || taskFusionSpring.p < 0.8) return;
+      centerDrag.start('task-split', e, taskFusedEl);
+    });
+    taskFusedEl.addEventListener('click', (e) => { // the capsule opens like the islands do: player on top, tasks below
+      e.stopPropagation();
+      if (centerDrag?.isClickBlocked() || !taskState.fused || !taskState.shown || taskFusionSpring.p < 0.8) return;
+      openTaskHost();
     });
 
     document.querySelectorAll('.ltab-btn').forEach((btn) => {
@@ -22888,9 +23249,9 @@ function initTerminalIsland({ H, services, apis }) {
         + (42 + 3.4 * allSqueeze) * anyMergeActive;
       const curR = (20 + (24 - 20) * dpClamped) * (1 - anyMergeActive) + 21 * anyMergeActive;
 
-      const { shellAlpha: midShellAlpha, pairUnderAlpha: pairUnderMidAlpha } = computeMergeHandoffAlpha(mfpClamped, isMidMerging);
-      const { shellAlpha: tlShellAlpha, pairUnderAlpha: pairUnderTlAlpha } = computeMergeHandoffAlpha(tlfpClamped, isTlMerging);
-      const { shellAlpha: rightShellAlpha, pairUnderAlpha: pairUnderRightAlpha } = computeMergeHandoffAlpha(rfpClamped, isRightMerging);
+      const { shellAlpha: midShellAlpha, pairUnderAlpha: pairUnderMidAlpha } = computeMergeHandoffAlpha(mfpClamped, isMidMerging, liveShellRects.mid.hoGap ?? null);
+      const { shellAlpha: tlShellAlpha, pairUnderAlpha: pairUnderTlAlpha } = computeMergeHandoffAlpha(tlfpClamped, isTlMerging, liveShellRects.tl.hoGap ?? null);
+      const { shellAlpha: rightShellAlpha, pairUnderAlpha: pairUnderRightAlpha } = computeMergeHandoffAlpha(rfpClamped, isRightMerging, liveShellRects.right.hoGap ?? null);
 
       const termOpacity = Math.min(pairUnderMidAlpha, pairUnderTlAlpha, pairUnderRightAlpha);
       const clampedTermW = Math.max(38, Math.round(termTargetFinalW * 100) / 100);
@@ -23021,6 +23382,7 @@ function initTerminalIsland({ H, services, apis }) {
       // 4. Render #midFusedIsland (proxy + terminal) with envelope morph & neighbor bounds
       const proxyDrawnLeft = (centerMetrics.proxyRestCenterX - 20) + pMidX;
       const proxyDrawnW = Math.max(36, 40 + pMidWDelta);
+      liveShellRects.mid.hoGap = (Math.max(proxyDrawnLeft, termTargetFinalL) - Math.min(proxyDrawnLeft + proxyDrawnW, termTargetFinalL + clampedTermW));
       const midOuterL = Math.min(proxyDrawnLeft, termTargetFinalL);
       const midOuterR = Math.max(proxyDrawnLeft + proxyDrawnW, termTargetFinalL + clampedTermW);
       const midTargetW = midFusedW + (midExpW - midFusedW) * mfe;
@@ -23054,6 +23416,7 @@ function initTerminalIsland({ H, services, apis }) {
       // 4b. Render #termLeftFusedIsland (Dock-Right 1+2: terminal + left/music)
       const leftDrawnLeft = leftRestX + tlLeftOffsetX;
       const leftDrawnW = Math.max(72, 222 + tlLeftWDelta);
+      liveShellRects.tl.hoGap = (Math.max(termTargetFinalL, leftDrawnLeft) - Math.min(termTargetFinalL + clampedTermW, leftDrawnLeft + leftDrawnW));
       const tlOuterL = Math.min(termTargetFinalL, leftDrawnLeft);
       const tlOuterR = Math.max(termTargetFinalL + clampedTermW, leftDrawnLeft + leftDrawnW);
       const tlTargetW = tlFusedW + (tlExpW - tlFusedW) * tle;
@@ -23082,6 +23445,7 @@ function initTerminalIsland({ H, services, apis }) {
       // 5. Render #rightFusedIsland (terminal + right) anchored right with matching envelope growth
       const rightAnchorEnd = cachedWinW - 16;
       const rightDrawnLeft = (rightMetrics.rightEdgeLeftX || (rightAnchorEnd - rightCollapsedW)) + rightOffsetBase;
+      liveShellRects.right.hoGap = (Math.max(termTargetFinalL, rightDrawnLeft) - Math.min(termTargetFinalL + clampedTermW, rightDrawnLeft + (rightAnchorEnd - rightDrawnLeft)));
       const rightOuterL = Math.min(termTargetFinalL, rightDrawnLeft);
       const rightOuterW = Math.max(40, rightAnchorEnd - rightOuterL);
       const rightTargetW = rightFusedW + (rightExpW - rightFusedW) * rfe;
@@ -24688,7 +25052,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       let h = 0;
       if (fan) { items.forEach((it) => { h += (it.h || 0) + 8; }); h -= 8; }
       else { const fh = items[0].h || 0; for (let k = 0; k <= Math.min(items.length - 1, 2); k++) h = Math.max(h, k * 9 + fh * (1 - k * 0.045)); }
-      return { l: dR - deck.offsetWidth, t: colTop(), r: dR, b: colTop() + h };
+      return { l: dR - deck.offsetWidth, t: deck.offsetTop, r: dR, b: deck.offsetTop + h };
     }
     function laneCompute() {
       place();
@@ -24721,7 +25085,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       const soft = [];
       const dc = visRect($('demoCard')); if (dc) soft.push(dc);
       const GAP = 8; const M = 6;
-      const dR = vw - 16 + shift; const dT = colTop();
+      const dR = vw - 16 + shift; const dT = deck.offsetTop;
       const T0 = col ? col.b + GAP : dT;
       const hits = (R, T, list) => list.some((o) => !(R + M <= o.l || R - w - M >= o.r || T + h + M <= o.t || T - M >= o.b));
       const inside = (R, T) => R - w >= 8 && R <= vw - 6 && T + h <= vh - 60;
@@ -24765,7 +25129,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     function fanFits() {
       if (!searchOpen() || !items.length) return true;
       let h = 0; items.forEach((it) => { h += (it.h || 0) + 8; });
-      let b = colTop() + h - 8;
+      let b = deck.offsetTop + h - 8;
       if (pillShowing()) b += 8 + laneLast.h;
       return pvFloor() - (b + PV_GAP) >= PV_MIN;
     }
@@ -24799,7 +25163,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         const dR = vw - 16 + shift;
         let bottom = col ? col.b : 0;
         if (pill) bottom = Math.max(bottom, pill.b);
-        const T = bottom ? bottom + PV_GAP : colTop();
+        const T = bottom ? bottom + PV_GAP : deck.offsetTop;
         H = Math.max(Math.min(PV_MIN, H0), Math.min(H0, pvFloor() - T));
         dx = dR - W - L0; dy = Math.min(T, pvFloor() - H) - T0;
       }
@@ -24909,19 +25273,6 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     window.addEventListener('resize', () => laneSoon(true));
 
     /* ---------- deck layout (transforms only) ---------- */
-    // Round 36: the column's top can step down (transform) while the live-activity panel is open above it.
-    let colYield = 0;
-    function colTop() { return deck.offsetTop + colYield; }
-    window.CardColumn = {
-      rect: () => { const dR = document.documentElement.clientWidth - 16 + shift; return { l: dR - deck.offsetWidth, r: dR, t: deck.offsetTop }; },
-      setYield(px) {
-        px = Math.max(0, Math.round(px || 0));
-        if (px === colYield) return;
-        colYield = px;
-        deck.style.setProperty('--nt-yield', `${px}px`);
-        layout();
-      },
-    };
     function layout() {
       queueMicrotask(() => { laneSoon(false); pvSync(); }); // same task, before the next frame: starts with the cards' spring
       const fan = fanOn();
@@ -25135,7 +25486,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         const fx = from.left + from.width / 2;
         const fy = from.top + from.height / 2;
         const cx = window.innerWidth - 16 + shift - w / 2;
-        const cy = colTop() + it.h / 2;
+        const cy = deck.offsetTop + it.h / 2;
         const sx = Math.max(0.2, Math.min(0.9, from.width / w));
         const sy = Math.max(0.2, Math.min(0.9, from.height / it.h));
         const a = card.animate([
@@ -25423,7 +25774,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       terminal: { els: () => [$('terminalIsland')], open: () => has('terminalIsland', 'expanded') },
       center: {
         els: () => [$('islandAnchor'), $('midFusedIsland'), $('termLeftFusedIsland')],
-        open: () => !!document.querySelector('#islandAnchor .morph-island.expanded, #midFusedIsland.expanded, #termLeftFusedIsland.expanded, #liveAct.is-expanded'),
+        open: () => !!document.querySelector('#islandAnchor .morph-island.expanded, #midFusedIsland.expanded, #termLeftFusedIsland.expanded'),
       },
       right: { els: () => [$('rightDockAnchor')], open: () => !!document.querySelector('#rightDockShell.expanded, #rightFusedIsland.expanded') },
       search: { els: () => [$('evSearch'), $('evPreview')], open: () => !!window.EverythingSearch?.isOpen() },
@@ -26584,243 +26935,117 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         border-color 0.2s ease;
     }
   </style>
-  <style id="liveActivityCss">
-    /* ===== Round 35: live-activity droplet (splits off the time/music island to the left) =====
-       Pre-rendered; every motion is transform / opacity (neck = its own waisted shape, no gooey blur filter). */
-    #liveAct, .la-isl {
-      --la-fill: var(--glass-bg, rgba(22, 24, 30, 0.9));
-      --la-line: var(--glass-border, rgba(255, 255, 255, 0.12));
+  <style id="taskIslandCss">
+    /* ===== Round 39: task island (实时活动) — a plain .morph-island: shape, border and shadow are the islands' own.
+       Geometry / springs / drag / open-close live in the centre renderer; this sheet only styles the content. ===== */
+    #taskIsland, #taskFusedIsland, .la-isl {
       --la-text: #f2efe9; --la-text-2: rgba(242, 239, 233, 0.66); --la-track: rgba(255, 255, 255, 0.14);
+      --la-line: var(--glass-border, rgba(255, 255, 255, 0.12)); --la-badge-bg: #f2efe9; --la-badge-fg: #16181e;
       --la-ok: #4f9a6a; --la-err: #d0533f;
-      --la-shadow: 0 8px 22px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
-    #liveAct {
-      position: absolute; top: 0; left: 0; width: 0; height: 40px;
-      z-index: 14; /* under the islands: the droplet is born from under the island's left edge */
-      opacity: 0; pointer-events: none;
-      will-change: transform, opacity;
-    }
-    #desktopRoot.glass-cream #liveAct, #desktopRoot.glass-cream .la-isl {
-      --la-fill: var(--cr-fill-solid); --la-line: var(--cr-line);
+    #desktopRoot.glass-cream :is(#taskIsland, #taskFusedIsland, .la-isl) {
       --la-text: var(--cr-text); --la-text-2: var(--cr-text-3); --la-track: rgba(92, 70, 40, 0.13);
+      --la-line: var(--cr-line); --la-badge-bg: var(--cr-text); --la-badge-fg: var(--cr-fill-solid);
       --la-ok: #4f8a5f; --la-err: #c4493a;
-      --la-shadow: 0 1px 2px rgba(80, 60, 30, 0.06), 0 8px 24px rgba(80, 60, 30, 0.10), 0 22px 48px rgba(80, 60, 30, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
     }
-    #liveAct.is-live { pointer-events: auto; }
-    #liveAct .la-neck {
-      position: absolute; top: 0; left: 0; width: 36px; height: 40px;
-      transform-origin: 100% 47.8%; opacity: 0; will-change: transform, opacity; pointer-events: none;
+    #taskIsland { color: var(--la-text); transform-origin: 100% 0; touch-action: none; }
+    #taskIsland .task-pill {
+      position: absolute; top: 0; right: 0; width: 92px; height: 40px; z-index: 3;
+      display: flex; align-items: center; gap: 7px; padding: 0 12px 0 11px;
+      background: none; border: 0; color: inherit; cursor: pointer; touch-action: none;
     }
-    #liveAct .la-neck { height: 46px; top: -2px; overflow: visible; }
-    #liveAct .la-neck .la-neck-body { fill: var(--la-fill); }
-    #liveAct .la-neck .la-neck-edge { fill: none; stroke: var(--la-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
-    #liveAct .la-neck .la-neck-sh { fill: rgba(80, 60, 30, 0.07); }
-    #liveAct .la-clip { position: absolute; left: -440px; top: -40px; width: 443px; height: 560px; overflow: hidden; pointer-events: none; }
-    #liveAct .la-clip .la-pos { left: 440px; top: 40px; pointer-events: auto; }
-    #liveAct .la-pos {
-      position: absolute; top: 0; left: 0; width: 84px; height: 40px;
-      transform-origin: 0 50%; will-change: transform, opacity; opacity: 0;
-    }
-    #liveAct .la-drop {
-      position: absolute; inset: 0; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 5px;
-      border-radius: 20px; background: transparent; border: 0;
-      color: var(--la-text); cursor: pointer; font: inherit;
-    }
-    #liveAct { --la-hl: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
-    #desktopRoot.glass-cream #liveAct { --la-hl: inset 0 1px 0 rgba(255, 255, 255, 0.85); }
-    #liveAct .la-shadow { position: absolute; inset: 0; border-radius: 20px; box-shadow: var(--la-shadow); opacity: 0; will-change: opacity; }
-    #liveAct .la-face { display: flex; align-items: center; gap: 6px; width: 100%; opacity: 0; will-change: opacity; }
-    #liveAct .la-ring-wrap { position: relative; width: 30px; height: 30px; flex: none; color: var(--la-tone, var(--cr-accent, #e0905f)); }
-    #liveAct .la-ring { position: absolute; inset: 0; transform: rotate(-90deg); }
-    #liveAct .la-ring circle { fill: none; stroke-width: 2.4; }
-    #liveAct .la-ring .la-track { stroke: var(--la-track); }
-    #liveAct .la-ring .la-run { stroke: currentColor; stroke-linecap: round; transition: stroke-dashoffset 0.32s linear; }
-    #liveAct .la-ico { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-    #liveAct .la-ico svg { width: 15px; height: 15px; }
-    #liveAct .la-glyph, #liveAct .la-check { position: absolute; display: flex; }
-    #liveAct .la-ico .la-check { opacity: 0; transform: scale(0.4); transition: opacity 0.18s ease, transform 0.34s var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1)); }
-    #liveAct .la-ico .la-glyph { transition: opacity 0.14s ease, transform 0.2s ease; }
-    #liveAct.is-done .la-ico .la-check { opacity: 1; transform: scale(1); }
-    #liveAct.is-done .la-ico .la-glyph { opacity: 0; transform: scale(0.5); }
-    #liveAct .la-val { flex: 1; text-align: right; font-size: 12.5px; font-weight: 600; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
-    #liveAct .la-rec-dot { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #e0483e; animation: laRecPulse 1.6s ease-in-out infinite; }
+    #taskIsland.expanded .task-pill { cursor: default; }
+    #taskIsland .task-body { position: absolute; top: 0; right: 0; width: var(--task-xw, 300px); padding: 0 8px 8px; z-index: 2; }
+    #taskIsland .task-head { height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 96px 0 8px; cursor: pointer; }
+    #taskIsland .task-title { font-size: 12.5px; font-weight: 700; }
+    #taskIsland .task-n { font-size: 10.5px; color: var(--la-text-2); font-variant-numeric: tabular-nums; }
+    /* content: like the time island's card — always laid out, faded by the open spring in the renderer (cardFade), clipped by the island */
+    #taskIsland .stagger-item { opacity: 1; transform: none; transition: none; pointer-events: none; }
+    #taskIsland.expanded .stagger-item { pointer-events: auto; }
+    /* ring + value (+N badge on the ring's top-left) — same in the island and in the fused capsule */
+    :is(#taskIsland, #taskFusedIsland) .task-ring { position: relative; width: 26px; height: 26px; flex: none; color: var(--la-tone, #c9714d); }
+    #taskFusedIsland .task-ring { width: 24px; height: 24px; }
+    :is(#taskIsland, #taskFusedIsland) .task-ring > svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+    :is(#taskIsland, #taskFusedIsland) .task-ring circle { fill: none; stroke-width: 2.6; }
+    :is(#taskIsland, #taskFusedIsland) .task-track { stroke: var(--la-track); }
+    :is(#taskIsland, #taskFusedIsland) .task-run { stroke: currentColor; stroke-linecap: round; transition: stroke-dashoffset 0.32s linear; }
+    :is(#taskIsland, #taskFusedIsland) .task-ico { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+    :is(#taskIsland, #taskFusedIsland) .task-ico svg { width: 13px; height: 13px; }
+    #taskFusedIsland .task-ico svg { width: 12px; height: 12px; }
+    :is(#taskIsland, #taskFusedIsland) .task-glyph, :is(#taskIsland, #taskFusedIsland) .task-check {
+      position: absolute; display: flex; transition: opacity 0.18s ease, transform 0.34s var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1)); }
+    :is(#taskIsland, #taskFusedIsland) .task-check { opacity: 0; transform: scale(0.4); }
+    :is(#taskIsland, #taskFusedIsland).is-done .task-check { opacity: 1; transform: scale(1); }
+    :is(#taskIsland, #taskFusedIsland).is-done .task-glyph { opacity: 0; transform: scale(0.5); }
+    :is(#taskIsland, #taskFusedIsland).is-done .task-ring { color: var(--la-ok); }
+    :is(#taskIsland, #taskFusedIsland)[data-tone="err"] :is(.task-ring, .task-val) { color: var(--la-err); }
+    :is(#taskIsland, #taskFusedIsland) .task-rec-dot { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #e0483e; animation: laRecPulse 1.6s ease-in-out infinite; }
     @keyframes laRecPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.82); } }
-    #liveAct[data-tone="err"] .la-ring-wrap { color: var(--la-err); }
-    #liveAct[data-tone="err"] .la-val { color: var(--la-err); }
-    #liveAct.is-done .la-ring-wrap { color: var(--la-ok); }
-    /* +N badge: sits on the droplet's top-left; the number ticks (old slides up, new rises in). */
-    #liveAct .la-count {
-      position: absolute; left: -7px; top: -6px; min-width: 20px; height: 17px; padding: 0 5px; border-radius: 9px;
-      display: flex; align-items: center; justify-content: center; overflow: hidden;
-      background: var(--la-text); color: var(--la-fill); font-size: 10px; font-weight: 700; line-height: 1;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
-      opacity: 0; transform: scale(0.5); transition: opacity 0.18s ease, transform 0.36s var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1));
-      pointer-events: none;
-    }
-    #liveAct .la-count.on { opacity: 1; transform: scale(1); }
-    #liveAct .la-count span { display: block; }
-    #liveAct .la-count span.out { pointer-events: none; }
-    /* Round 36: click → the droplet morphs open like the islands (same normalized spring), anchored at its top-right
-       corner, growing LEFT and DOWN. The fill is one pre-rendered shape revealed by a clip that follows the spring;
-       edge + shadow are their own boxes scaled from the top-right (transform) and cross-faded (opacity). */
-    #liveAct .la-shape {
-      position: absolute; top: 0; right: 0; width: 300px; height: 480px;
-      background: var(--la-fill); border-radius: 24px;
-      clip-path: inset(0 0 440px 216px round 20px); transform-origin: 100% 0; will-change: transform;
-      color: var(--la-text);
-    }
-    #liveAct .la-edge { position: absolute; inset: 0; border-radius: 20px; border: 1px solid var(--la-line); box-shadow: var(--la-hl, none); pointer-events: none; will-change: opacity; }
-    #liveAct .la-xshadow, #liveAct .la-xedge {
-      position: absolute; top: 0; right: 0; width: 300px; height: var(--la-hx, 120px); border-radius: 24px;
-      transform-origin: 100% 0; opacity: 0; pointer-events: none; will-change: transform, opacity;
-    }
-    #liveAct .la-xshadow { box-shadow: var(--la-xshadow, var(--la-shadow)); }
-    #desktopRoot.glass-cream #liveAct { --la-xshadow: 0 1px 2px rgba(80, 60, 30, 0.06), 0 14px 34px rgba(80, 60, 30, 0.13), 0 34px 70px rgba(80, 60, 30, 0.10); }
-    #liveAct .la-xedge { border: 1px solid var(--la-line); box-shadow: var(--la-hl, none); }
-    #liveAct .la-x { position: absolute; top: 0; right: 0; width: 300px; padding: 0 8px 8px; }
-    #liveAct .la-x-head { height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 92px 0 8px; cursor: pointer; }
-    #liveAct .la-x-title { font-size: 12.5px; font-weight: 700; }
-    #liveAct .la-x-n { font-size: 10.5px; color: var(--la-text-2); font-variant-numeric: tabular-nums; }
-    #liveAct .la-list { padding-top: 2px; }
-    /* content reveal: the islands' stagger (rise 8px + fade), quick hide on collapse */
-    #liveAct .la-st { opacity: 0; transform: translate3d(0, 8px, 0); pointer-events: none;
-      transition: opacity calc(0.11s * var(--spring-dur-scale, 1)) ease, transform calc(0.14s * var(--spring-dur-scale, 1)) ease; }
-    #liveAct.is-expanded .la-st { opacity: 1; transform: translate3d(0, 0, 0); pointer-events: auto;
-      transition: opacity calc(0.22s * var(--spring-dur-scale, 1)) ease var(--d, 0s), transform calc(0.30s * var(--spring-dur-scale, 1)) var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1)) var(--d, 0s); }
-    #liveAct.is-expanded .la-count { opacity: 0 !important; transform: scale(0.5) !important; }
-    /* hover: a tiny highlight only, like the islands */
-    #liveAct .la-drop::after { content: ''; position: absolute; inset: 0; border-radius: 20px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 70%); opacity: 0; transition: opacity 0.2s ease; pointer-events: none; }
-    #liveAct:not(.is-expanded) .la-drop:hover::after { opacity: 1; }
-    :is(#liveAct, .la-isl) .la-row { display: grid; grid-template-columns: 30px 1fr; gap: 3px 10px; align-items: center; padding: 8px 8px 9px; border-radius: 12px; }
-    :is(#liveAct, .la-isl) .la-row + .la-row { border-top: 1px solid var(--la-track); border-radius: 0 0 12px 12px; }
-    :is(#liveAct, .la-isl) .la-row.is-primary { background: color-mix(in srgb, var(--la-track) 45%, transparent); }
-    :is(#liveAct, .la-isl) .la-row-ico { grid-row: span 3; width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--la-tone); background: color-mix(in srgb, var(--la-tone) 13%, transparent); }
-    :is(#liveAct, .la-isl) .la-row-ico svg { width: 16px; height: 16px; }
-    :is(#liveAct, .la-isl) .la-row-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    :is(#liveAct, .la-isl) .la-row-sub { font-size: 10.5px; color: var(--la-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-    :is(#liveAct, .la-isl) .la-row[data-tone="err"] .la-row-sub { color: var(--la-err); white-space: normal; }
-    :is(#liveAct, .la-isl) .la-bar { height: 3px; border-radius: 2px; background: var(--la-track); overflow: hidden; }
-    :is(#liveAct, .la-isl) .la-bar i { display: block; height: 100%; background: var(--la-tone); transform-origin: 0 50%; transform: scaleX(0); transition: transform 0.32s linear; }
-    :is(#liveAct, .la-isl) .la-acts { display: flex; gap: 6px; margin-top: 3px; }
-    :is(#liveAct, .la-isl) .la-acts button { font-size: 10.5px; font-weight: 600; padding: 3px 10px; border-radius: 8px; border: 1px solid var(--la-line); background: transparent; color: var(--la-text); cursor: pointer; }
-    :is(#liveAct, .la-isl) .la-acts button.pri { background: var(--la-err); border-color: transparent; color: #fff; }
-    /* Round 37: the list keeps at most ~4.5 rows; more scroll inside the panel, with a soft fade at the bottom edge */
-    :is(#liveAct, .la-isl) .la-list { max-height: 292px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
-    :is(#liveAct, .la-isl) .la-list::-webkit-scrollbar { display: none; }
-    :is(#liveAct, .la-isl) .la-list.can-more { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent); }
-    /* Round 37: no click while the last task closes (✓ hold / merge) */
-    #liveAct.is-closing .la-drop { pointer-events: none; cursor: default; }
-    /* Round 38: fused with its neighbour = a real fused island (#laFusedIsland, .fused-super-island), drawn by the same
-       envelope / hand-off primitives as every other fused pair. Its first zone carries the task ring. */
-    #laFusedIsland { z-index: 22; }
-    #laFusedIsland .la-cap-task { position: relative; gap: 6px; }
-    #laFusedIsland .la-cap-ring { position: relative; width: 24px; height: 24px; flex: none; color: var(--la-tone, #c9714d); }
-    #laFusedIsland .la-cap-ring > svg { position: absolute; inset: 0; width: 24px; height: 24px; transform: rotate(-90deg); }
-    #laFusedIsland .la-cap-ring circle { fill: none; stroke-width: 2.6; }
-    #laFusedIsland .la-cap-ring .la-cap-track { stroke: rgba(255, 255, 255, 0.16); }
-    #desktopRoot.glass-cream #laFusedIsland .la-cap-ring .la-cap-track { stroke: rgba(92, 70, 40, 0.13); }
-    #laFusedIsland .la-cap-ring .la-cap-run { stroke: currentColor; stroke-linecap: round; transition: stroke-dashoffset 0.32s linear; }
-    #laFusedIsland .la-cap-ico { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-    #laFusedIsland .la-cap-ico svg { width: 12px; height: 12px; }
-    #laFusedIsland .la-cap-ico .la-rec-dot { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #e0483e; animation: laRecPulse 1.6s ease-in-out infinite; }
-    #laFusedIsland .la-cap-glyph, #laFusedIsland .la-cap-check { position: absolute; display: flex; transition: opacity 0.18s ease, transform 0.34s var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1)); }
-    #laFusedIsland .la-cap-check { opacity: 0; transform: scale(0.4); }
-    #laFusedIsland.is-done .la-cap-check { opacity: 1; transform: scale(1); }
-    #laFusedIsland.is-done .la-cap-glyph { opacity: 0; transform: scale(0.5); }
-    #laFusedIsland.is-done .la-cap-ring { color: #4f8a5f; }
-    #laFusedIsland[data-tone="err"] .la-cap-ring, #laFusedIsland[data-tone="err"] .la-cap-val { color: #c4493a; }
-    #laFusedIsland .la-cap-val { min-width: 30px; font-variant-numeric: tabular-nums; }
-    #laFusedIsland .la-cap-n { position: absolute; left: -7px; top: -5px; min-width: 15px; height: 13px; padding: 0 4px; border-radius: 7px; font-size: 9px; font-weight: 700; line-height: 13px; text-align: center;
-      background: var(--cr-text, #f2efe9); color: var(--cr-fill-solid, #16181e); opacity: 0; transform: scale(0.5); transition: opacity 0.18s ease, transform 0.36s var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1)); pointer-events: none; }
-    #laFusedIsland .la-cap-n.on { opacity: 1; transform: scale(1); }
-    #laFusedIsland .la-cap-host { gap: 8px; }
-    #laFusedIsland .la-cap-host .la-cap-proxy { display: inline-flex; align-items: center; gap: 6px; flex: none; }
-    /* the expanded panel's shadow lives outside the droplet's clip box (that box ends 3px inside the island and used to cut it) */
-    #liveAct .la-xpos { position: absolute; top: 0; left: 0; width: 84px; height: 40px; transform-origin: 0 50%; pointer-events: none; will-change: transform, opacity; }
-    #liveAct .la-drop { touch-action: none; }
-    #liveAct.is-dragging .la-drop, #laFusedIsland.is-dragging { cursor: grabbing; }
-    /* the task list inside the island it is welded to (music player on top, tasks below) — pre-rendered, staggered */
+    #taskIsland .task-val { font-size: 12px; font-weight: 600; min-width: 32px; font-variant-numeric: tabular-nums; }
+    #taskFusedIsland .task-val { min-width: 30px; font-variant-numeric: tabular-nums; }
+    :is(#taskIsland, #taskFusedIsland) .task-n-badge {
+      position: absolute; left: 5px; top: 3px; min-width: 16px; height: 13px; padding: 0 4px; border-radius: 7px; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; line-height: 1;
+      background: var(--la-badge-bg); color: var(--la-badge-fg);
+      opacity: 0; transform: scale(0.5); transition: opacity 0.18s ease, transform 0.36s var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1)); pointer-events: none; }
+    #taskFusedIsland .task-n-badge { left: -7px; top: -5px; }
+    :is(#taskIsland, #taskFusedIsland) .task-n-badge.on { opacity: 1; transform: scale(1); }
+    #taskIsland .task-n-badge.on { opacity: calc(1 - var(--tpk, 0)); transform: scale(calc(1 - 0.5 * var(--tpk, 0))); }
+    :is(#taskIsland, #taskFusedIsland) .task-n-badge span { display: block; }
+    /* the fused capsule: the 1+2 bar's own zones; the task zone folds away (--tz) when the last task leaves */
+    #taskFusedIsland { z-index: 22; }
+    #taskFusedIsland .task-cap-zone { position: relative; gap: 6px; opacity: clamp(0, calc((var(--tz, 1) - 0.6) * 2.5), 1); margin-right: calc((var(--tz, 1) - 1) * 80px); }
+    #taskFusedIsland .task-cap-div { opacity: clamp(0, calc((var(--tz, 1) - 0.6) * 2.5), 1); }
+    #taskFusedIsland .task-cap-host { gap: 8px; }
+    #taskFusedIsland .task-cap-host .la-cap-proxy { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+    /* list rows */
+    :is(#taskIsland, .la-isl) .la-row { display: grid; grid-template-columns: 30px 1fr; gap: 3px 10px; align-items: center; padding: 8px 8px 9px; border-radius: 12px; }
+    :is(#taskIsland, .la-isl) .la-row + .la-row { border-top: 1px solid var(--la-track); border-radius: 0 0 12px 12px; }
+    :is(#taskIsland, .la-isl) .la-row.is-primary { background: color-mix(in srgb, var(--la-track) 45%, transparent); }
+    :is(#taskIsland, .la-isl) .la-row-ico { grid-row: span 3; width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--la-tone); background: color-mix(in srgb, var(--la-tone) 13%, transparent); }
+    :is(#taskIsland, .la-isl) .la-row-ico svg { width: 16px; height: 16px; }
+    :is(#taskIsland, .la-isl) .la-row-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    :is(#taskIsland, .la-isl) .la-row-sub { font-size: 10.5px; color: var(--la-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+    :is(#taskIsland, .la-isl) .la-row[data-tone="err"] .la-row-sub { color: var(--la-err); white-space: normal; }
+    :is(#taskIsland, .la-isl) .la-bar { height: 3px; border-radius: 2px; background: var(--la-track); overflow: hidden; }
+    :is(#taskIsland, .la-isl) .la-bar i { display: block; height: 100%; background: var(--la-tone); transform-origin: 0 50%; transform: scaleX(0); transition: transform 0.32s linear; }
+    :is(#taskIsland, .la-isl) .la-acts { display: flex; gap: 6px; margin-top: 3px; }
+    :is(#taskIsland, .la-isl) .la-acts button { font-size: 10.5px; font-weight: 600; padding: 3px 10px; border-radius: 8px; border: 1px solid var(--la-line); background: transparent; color: var(--la-text); cursor: pointer; }
+    :is(#taskIsland, .la-isl) .la-acts button.pri { background: var(--la-err); border-color: transparent; color: #fff; }
+    :is(#taskIsland, .la-isl) .task-list { max-height: 292px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-top: 2px; }
+    :is(#taskIsland, .la-isl) .task-list::-webkit-scrollbar { display: none; }
+    :is(#taskIsland, .la-isl) .task-list.can-more { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent); }
+    /* the task list inside the island the capsule opens into (music player on top, tasks below) */
     .la-isl { display: none; color: var(--la-text); }
     .la-isl.on { display: block; }
     #leftIsland > .la-isl { position: absolute; left: 0; top: 146px; width: min(416px, calc(100vw - 24px)); padding: 0 10px 10px; z-index: 11; }
     #fusionExpandedBody > .la-isl { padding: 0; }
     .la-isl-head { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-top: 1px solid var(--la-track); }
-    .la-isl-head .la-x-title { font-size: 12px; font-weight: 700; }
-    .la-isl-head .la-x-n { font-size: 10.5px; color: var(--la-text-2); font-variant-numeric: tabular-nums; }
+    .la-isl-head .task-title { font-size: 12px; font-weight: 700; }
+    .la-isl-head .task-n { font-size: 10.5px; color: var(--la-text-2); font-variant-numeric: tabular-nums; }
     .la-isl .la-st { opacity: 0; transform: translate3d(0, 8px, 0); transition: opacity 0.11s ease, transform 0.14s ease; }
     :is(#leftIsland.expanded, #fusedIsland.expanded) .la-isl .la-st { opacity: 1; transform: none;
       transition: opacity calc(0.22s * var(--spring-dur-scale, 1)) ease calc(var(--d, 0s) + 0.08s), transform calc(0.30s * var(--spring-dur-scale, 1)) var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1)) calc(var(--d, 0s) + 0.08s); }
-    @media (prefers-reduced-motion: reduce) { #liveAct .la-rec-dot { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { :is(#taskIsland, #taskFusedIsland) .task-rec-dot { animation: none; } }
   </style>
   <script>
-  // ===== Round 35: live activities — one droplet that splits off the time/music island to the LEFT =====
-  // Geometry is relative to the main island's left edge (the layer sits inside #islandAnchor and is moved by the centre
-  // renderer through LiveActivity.follow(), write-only). Motion runs on UnifiedHost's shared spring loop; the step
-  // function only does arithmetic + style writes (no layout reads). The neck is its own waisted shape (scale/opacity).
-  (function initLiveActivity() {
+  // ===== Round 39: task island data — tasks, progress, +N, list rows, pills. All motion is the centre island code's. =====
+  (() => {
     const start = () => {
+      const CT = window.__centerTask; if (!CT) return;
       const H = window.UnifiedHost;
-      const layer = document.getElementById('liveAct');
+      const islEl = document.getElementById('taskIsland');
+      const capEl = document.getElementById('taskFusedIsland');
       const leftEl = document.getElementById('leftIsland');
-      if (!H || !layer || !leftEl) return;
-      const $q = (s) => layer.querySelector(s);
-      const posEl = $q('.la-pos'); const shEl = $q('.la-shadow'); const dropEl = $q('.la-drop'); const faceEl = $q('.la-face');
-      const neckEl = $q('.la-neck'); const ringRun = $q('.la-run'); const glyphEl = $q('.la-glyph-slot');
-      const valEl = $q('.la-val'); const countEl = $q('.la-count'); const listEl = $q('.la-list');
-      const shapeEl = $q('.la-shape'); const xEl = $q('.la-x'); const xShEl = $q('.la-xshadow'); const xEdgeEl = $q('.la-xedge');
-      const edgeEl = $q('.la-edge'); const headN = $q('.la-x-n'); const headEl = $q('.la-x-head');
-      const fusedEl = document.getElementById('fusedIsland');
-      // Round 38: the expanded panel's shadow sits outside the static clip box (which ends 3px inside the island)
-      const xposEl = document.createElement('div'); xposEl.className = 'la-xpos';
-      layer.insertBefore(xposEl, layer.querySelector('.la-clip')); xposEl.appendChild(xShEl);
-      // Round 38: the fused capsule — a real fused island, built like #termLeftFusedIsland
-      const capEl = document.createElement('div');
-      capEl.id = 'laFusedIsland'; capEl.className = 'morph-island fused-super-island is-shell-hidden';
-      capEl.setAttribute('role', 'region'); capEl.setAttribute('aria-label', '实时活动与时间音乐联合条');
-      capEl.innerHTML = `<div class="grain-overlay"></div>
-        <div class="fusion-pill-content">
-          <span class="fusion-pill-zone la-cap-task inline-flex items-center shrink-0" title="点击展开 · 向左拽开分离">
-            <span class="la-cap-ring"><svg viewBox="0 0 30 30" aria-hidden="true"><circle class="la-cap-track" cx="15" cy="15" r="13"/><circle class="la-cap-run" cx="15" cy="15" r="13"/></svg>
-              <span class="la-cap-ico"><span class="la-cap-glyph"></span><span class="la-cap-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12.5 4 4 8-9"/></svg></span></span></span>
-            <span class="la-cap-val mono text-[11px] font-semibold text-white">0%</span>
-            <span class="la-cap-n mono">+1</span>
-          </span>
-          <span class="w-[1px] h-4 bg-white/15 shrink-0"></span>
-          <div class="fusion-pill-zone la-cap-host inline-flex items-center min-w-0 flex-1"></div>
-        </div>`;
-      layer.parentElement.insertBefore(capEl, layer.nextSibling);
-      const capRun = capEl.querySelector('.la-cap-run'); const capVal = capEl.querySelector('.la-cap-val');
-      const capGlyph = capEl.querySelector('.la-cap-glyph'); const capN = capEl.querySelector('.la-cap-n'); const capHost = capEl.querySelector('.la-cap-host');
-      capRun.style.strokeDasharray = (2 * Math.PI * 13).toFixed(2);
-      // the host zone mirrors the island it fused with: music badge or clock + time + date (and the proxy chip on the 1+2 bar)
-      const CLOCK = '<span class="w-5 h-5 rounded-full bg-sky-500/20 border border-sky-400/35 flex items-center justify-center text-sky-300 shrink-0"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></span>';
-      const NOTE = '<span class="w-5 h-5 rounded-md bg-gradient-to-br from-rose-500/60 to-amber-600/60 border border-white/20 flex items-center justify-center text-white shrink-0"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>';
-      const txt = (id) => document.getElementById(id)?.textContent?.trim() || '';
-      let capKey = '';
-      function paintCapHost() {
-        const music = leftEl.classList.contains('has-music');
-        const pt = document.getElementById('btnFusionProxyToggle'); const pd = document.getElementById('fusionDot');
-        const proxy = hostFused && pt ? `${txt('fusionNodeText')}|${pt.className}|${pd?.className || ''}` : '';
-        const key = [music, txt('pillTimeClock'), txt('pillTimeDate'), proxy].join('|');
-        if (key === capKey) return; capKey = key;
-        capHost.innerHTML = `${music ? NOTE : CLOCK}<span class="mono text-xs font-semibold text-white shrink-0">${txt('pillTimeClock')}</span><span class="text-[11px] text-slate-400 truncate">${txt('pillTimeDate')}</span>`
-          + (proxy ? `<span class="la-cap-proxy ${pt.className}" style="margin-left:auto"><span class="${pd?.className || 'fusion-proxy-dot'}"></span><span class="fusion-proxy-text mono text-[10px] font-medium text-emerald-200">${txt('fusionNodeText')}</span></span>` : '');
-      }
-      let capTimer = 0;
-      function paintCap() { // event-time (and once a second while fused)
-        paintCapHost();
-        clearInterval(capTimer);
-        capTimer = setInterval(() => { if (welded || fz.p > 0) paintCapHost(); else { clearInterval(capTimer); capTimer = 0; } }, 1000);
-      }
-      let hostFused = false; let hostOpen = 0;              // Round 37: which island the droplet hangs off (left or the 1+2 fused one)
-      const hostEl = () => (hostFused && fusedEl ? fusedEl : leftEl);
-      let welded = false;                                   // Round 37: fused with its neighbour into one capsule
-      const MAX_TASKS = 6;
-      const reduce = () => (H.isReducedMotion ? H.isReducedMotion() : false);
-
-      const DW = 84; const GAP = 8; const OUT = DW + GAP; // droplet width, rest gap, rest offset of its left edge
+      const $q = (r, s) => r.querySelector(s);
+      const pill = $q(islEl, '.task-pill'); const headEl = $q(islEl, '.task-head'); const headN = $q(islEl, '.task-n');
+      const listEl = $q(islEl, '.task-list');
+      const faces = [islEl, capEl].map((root) => ({ root, run: $q(root, '.task-run'), glyph: $q(root, '.task-glyph'), val: $q(root, '.task-val'), badge: $q(root, '.task-n-badge') }));
+      const capHost = $q(capEl, '.task-cap-host');
       const RING = 2 * Math.PI * 13;
-      ringRun.style.strokeDasharray = RING.toFixed(2);
+      faces.forEach((f) => { f.run.style.strokeDasharray = RING.toFixed(2); });
+      const reduce = () => (H.isReducedMotion ? H.isReducedMotion() : false);
+      const MAX_TASKS = 6;
 
       const I = {
         download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></svg>',
@@ -26829,7 +27054,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         rec: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3"/></svg>',
         err: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6.5v7"/><path d="M12 17.5h.01"/></svg>',
       };
-      // Round 37: each kind has a few believable variants; a new task takes the next one not already running.
+      // each kind has a few believable variants; a new task takes the next one not already running
       const V = {
         download: [
           { name: 'Blender-4.2.1-linux-x64.tar.xz', total: 352, r: [15, 7] },
@@ -26849,6 +27074,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         ],
         rec: [{ name: '屏幕录制 · 整个屏幕', total: 0, r: [0, 0] }],
       };
+      const pickAt = {};
       const pick = (kind) => {
         const used = new Set(tasks.filter((t) => t.kind === kind).map((t) => t.name));
         const list = V[kind]; const k = pickAt[kind] = ((pickAt[kind] ?? -1) + 1) % list.length;
@@ -26856,304 +27082,29 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         if (!v) return null;
         return { name: v.name, total: v.total, rate: () => v.r[0] + Math.random() * v.r[1] };
       };
-      const pickAt = {};
       const KINDS = {
-        download: { tone: '#c9714d', label: '下载完成', fail: '网络连接中断（ECONNRESET），已下载部分已保留', make: () => pick('download') },
-        build: { tone: '#5d8a63', label: '编译完成', fail: 'error[E0308]: mismatched types · src/dock/spring.rs:42', make: () => pick('build') },
-        copy: { tone: '#7b6aa8', label: '复制完成', fail: '目标磁盘空间不足（KINGSTON 剩余 212 MB）', make: () => pick('copy') },
-        rec: { tone: '#e0483e', label: '录屏已保存', fail: '屏幕捕获被系统中断（PipeWire 会话已结束）', make: () => pick('rec') },
+        download: { tone: '#c9714d', label: '下载完成', fail: '网络连接中断（ECONNRESET），已下载部分已保留' },
+        build: { tone: '#5d8a63', label: '编译完成', fail: 'error[E0308]: mismatched types · src/dock/spring.rs:42' },
+        copy: { tone: '#7b6aa8', label: '复制完成', fail: '目标磁盘空间不足（KINGSTON 剩余 212 MB）' },
+        rec: { tone: '#e0483e', label: '录屏已保存', fail: '屏幕捕获被系统中断（PipeWire 会话已结束）' },
       };
 
       const tasks = []; // newest first
-      let seq = 0;
-      let mode = 'hidden'; // hidden | splitting | shown | merging | leaving
-      let anim = null;     // { kind, t, ... } — the running timeline
-      let queuedSplit = false;
-      let shownId = null;
-      let follow = { x: 0, y: 0, vis: 1 };
-      let leaveReason = '';
-
+      let seq = 0; let shownId = null; let closing = false;
       const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
       const primary = () => tasks.find((t) => t.failed) || tasks[0] || null;
+      const liveCount = () => tasks.filter((t) => !t.finishing).length;
+      const pillMsg = (p) => window.SysFX?.show({ owner: 'right', kind: 'live', icon: p.icon, title: p.label, sub: p.sub, tone: p.tone });
 
-      /* ---------- follow the island (called by the centre renderer; write-only) ---------- */
-      function applyLayer() {
-        layer.style.transform = `translate3d(${follow.x.toFixed(2)}px, ${follow.y.toFixed(2)}px, 0)`;
-        const on = mode !== 'hidden';
-        const v = follow.vis * dropUnder(); // Round 38: under the fused capsule the droplet fades out (solid-first hand-off)
-        layer.style.opacity = on ? v.toFixed(3) : '0';
-        layer.classList.toggle('is-live', on && v > 0.5 && (mode === 'shown'));
-      }
-
-      /* ---------- the droplet's pose (all transform / opacity) ---------- */
-      // dl: droplet left edge (px, relative to the island's left edge); sx/sy: scale; op: opacity
-      // neck: { op, sy } spans from the droplet's right end (minus 14) to 12px inside the island.
-      let lastNudgeEl = null;
-      function pose(dl, sx, sy, op, neckOp, neckSy, nudge) {
-        const tf = `translate3d(${dl.toFixed(2)}px, 0, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
-        posEl.style.transform = tf; xposEl.style.transform = tf;
-        pose.dl = dl; pose.sx = sx;
-        posEl.style.opacity = op.toFixed(3); xposEl.style.opacity = op.toFixed(3);
-        const dropRight = dl + DW * sx;
-        const nl = dropRight - 14; const nr = 4; // ends at the island's edge: near contact it fills the rounded corner (meniscus)
-        shEl.style.opacity = clamp01((-dropRight + 2) / 12).toFixed(3);
-        const w = Math.max(0, nr - nl);
-        neckEl.style.transform = `translate3d(${(nr - 36).toFixed(2)}px, 0, 0) scale(${(w / 36).toFixed(4)}, ${Math.max(0.02, neckSy).toFixed(4)})`;
-        neckEl.style.opacity = (w > 1 ? neckOp : 0).toFixed(3);
-        const nEl = hostEl();
-        if (lastNudgeEl && lastNudgeEl !== nEl) lastNudgeEl.style.translate = '';
-        nEl.style.translate = nudge ? `${nudge.toFixed(2)}px 0` : ''; lastNudgeEl = nEl;
-      }
-      const clamp01 = (v) => Math.max(0, Math.min(1, v));
-      const easeOut = (u) => 1 - Math.pow(1 - clamp01(u), 3);
-      const easeInOut = (u) => { u = clamp01(u); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
-      const easeIn = (u) => { u = clamp01(u); return u * u * u; };
-      const lerp = (a, b, u) => a + (b - a) * u;
-      // tiny damped spring integrated inside the stepper
-      const spr = (p, target, v, k, c) => ({ p, target, v, k, c });
-      const stepSpr = (s, dt) => { const a = -s.k * (s.p - s.target) - s.c * s.v; s.v += a * dt; s.p += s.v * dt; return Math.abs(s.p - s.target) > 0.02 || Math.abs(s.v) > 0.2; };
-
-      /* ---------- Round 36: click-to-expand morph (the islands' normalized spring; top-right corner anchored) ---------- */
-      const XW = 300; const XSH = 480;              // panel width, pre-rendered shape height
-      const ex = { p: 0, v: 0, target: 0, active: false, speed: 1 };     // open progress (H.stepNormalizedSpring)
-      const hs = { p: 120, v: 0, target: 120, active: false };          // panel height (follows content changes)
-      let expanded = false; let hx = 120; const afterCollapse = [];
-      function morph() {
-        const pc = clamp01(ex.p); const over = Math.max(0, ex.p - 1);
-        const w = DW + (XW - DW) * pc; const h = 40 + (hs.p - 40) * pc;
-        const r = 20 + 4 * pc;
-        shapeEl.style.clipPath = `inset(0px 0px ${(XSH - h).toFixed(2)}px ${(XW - w).toFixed(2)}px round ${r.toFixed(2)}px)`;
-        shapeEl.style.transform = over ? `scale(${(1 + over * 0.05).toFixed(4)})` : '';
-        const box = `scale(${(w / XW).toFixed(4)}, ${(h / hs.p).toFixed(4)})${over ? ` scale(${(1 + over * 0.05).toFixed(4)})` : ''}`;
-        xShEl.style.transform = box; xEdgeEl.style.transform = box;
-        xShEl.style.opacity = pc.toFixed(3); xEdgeEl.style.opacity = (pc * pc).toFixed(3);
-        edgeEl.style.opacity = (1 - clamp01(pc * 3)).toFixed(3);
-        if (mode === 'shown') shEl.style.opacity = (1 - pc).toFixed(3);
-      }
-      function stepExpand(dt) {
-        if (!ex.active && !hs.active) return false;
-        const a = H.stepNormalizedSpring(ex, dt);
-        const b = H.stepScalarSpring(hs, dt, 300, 30, 0.3, 1);
-        morph();
-        if (!a && !ex.active && ex.target === 0 && ex.p <= 0.001) setTimeout(collapsedSettled, 0);
-        return a || b;
-      }
-
-      /* ---------- timelines ---------- */
-      function step(dt) {
-        const x = stepExpand(dt);
-        const y = stepAnim(dt);
-        return x || y;
-      }
-      function stepAnim(dt) {
-        if (!anim) return false;
-        const ms = (anim.t += dt * 1000 / (window.__laSlow || 1)); // __laSlow: debug slow-motion
-        if (anim.kind === 'split') {
-          const t = ms - anim.delay;
-          if (t < 0) { pose(0, 0.62, 0.62, 0, 0, 0.9, 0); return true; }
-          if (t < 150) { // bulge: a small blob swells out of the island's left edge
-            const e = easeOut(t / 150);
-            pose(-15 * e, lerp(0.56, 0.68, e), lerp(0.56, 0.68, e), clamp01(t / 60), 0, 0.9, -1.2 * e);
-            return true;
-          }
-          if (t < 480) { // stretch: it pulls away left, the neck thins
-            const e = easeInOut((t - 150) / 330);
-            const sx = lerp(0.68, 1.05, e); const sy = lerp(0.68, 1, e);
-            const dl = lerp(-15, -(DW * 1.05 + anim.snapGap), e);
-            const gap = -(dl + DW * sx);
-            pose(dl, sx, sy, 1, clamp01((12 - (dl + DW * sx)) / 12), lerp(0.95, 0.28, clamp01(gap / anim.snapGap)), lerp(-1.2, -2.6, e));
-            return true;
-          }
-          if (!anim.sp) { // snap: the droplet overshoots outward and springs back; the island's edge recoils
-            anim.sp = spr(anim.snapGap, GAP, anim.snapGap > 18 ? 60 : 25, 360, 21);
-            anim.sx = spr(1.05, 1, 0, 520, 15);
-            anim.nu = spr(-2.6, 0, 45, 540, 19);
-            anim.snapAt = ms;
-            if (!anim.faced) { anim.faced = true; setTimeout(() => faceIn(), reduce() ? 0 : 110); }
-          }
-          const a = stepSpr(anim.sp, dt); const b = stepSpr(anim.sx, dt); const c = stepSpr(anim.nu, dt);
-          const k = clamp01((ms - anim.snapAt) / 70);
-          const gap = anim.sp.p; const sx = anim.sx.p;
-          pose(-(gap + DW * sx), sx, 1, 1, 1 - k, lerp(0.28, 0.04, k), anim.nu.p);
-          if (a || b || c || k < 1) return true;
-          pose(-OUT, 1, 1, 1, 0, 0.04, 0);
-          anim = null; mode = 'shown'; applyLayer();
-          if (queuedSplit) queuedSplit = false;
-          return false;
-        }
-        if (anim.kind === 'merge') {
-          const t = ms;
-          if (t < 160) { // anticipation: leans in, content already fading
-            const e = easeIn(t / 160);
-            const sx = lerp(1, 1.04, e); const gap = lerp(GAP, 3, e);
-            pose(-(gap + DW * sx), sx, 1, 1, 0, 0.3, 0);
-            return true;
-          }
-          if (t < 300) { // contact: a fat neck forms as the gap closes
-            const e = easeInOut((t - 160) / 140);
-            const sx = 1.04; const gap = lerp(3, -14, e);
-            pose(-(gap + DW * sx), sx, lerp(1, 0.94, e), 1, clamp01((6 - gap) / 8), lerp(0.3, 0.9, e), 0);
-            return true;
-          }
-          if (!anim.nu) { anim.nu = spr(0, 0, -95, 520, 17); anim.pillAt = ms + 60; } // impact: the island bulges
-          if (!anim.pilled && ms >= anim.pillAt) { anim.pilled = true; anim.onImpact?.(); }
-          const e = easeInOut((t - 300) / 240);
-          const sc = lerp(0.94, 0.6, e);
-          const dl = lerp(-(DW * 1.04 - 14), -10, e);
-          const moving = stepSpr(anim.nu, dt);
-          pose(dl, lerp(1.04, 0.6, e), sc, 1 - clamp01((t - 440) / 100), 1 - clamp01((t - 380) / 120), lerp(0.9, 0.5, e), anim.nu.p);
-          if (t < 560 || moving) return true;
-          pose(0, 0.6, 0.6, 0, 0, 0.5, 0);
-          anim = null; finishHide();
-          return false;
-        }
-        if (anim.kind === 'leave') { // dismissed failure: shrinks away in place, no merge
-          const e = easeIn(ms / 220);
-          pose(-OUT + 10 * e, lerp(1, 0.6, e), lerp(1, 0.6, e), 1 - e, 0, 0.1, 0);
-          if (ms < 220) return true;
-          anim = null; finishHide();
-          return false;
-        }
-        if (anim.kind === 'back') { // released short of fusing: springs back to where it rests
-          const a = stepSpr(anim.sp, dt); const b = stepSpr(anim.sx, dt); const c = stepSpr(anim.nu, dt);
-          const dl = anim.sp.p; const gap = -(dl + DW * anim.sx.p);
-          pose(dl, anim.sx.p, 1, 1, clamp01((12 - gap) / 12), lerp(0.9, 0.3, clamp01(gap / 12)), anim.nu.p);
-          if (a || b || c) return true;
-          anim = null; restPose(); return false;
-        }
-        anim = null; return false;
-      }
-      function restPose() { pose(-OUT, 1, 1, 1, 0, 0.04, 0); }
-
-      /* ---------- Round 38: fused with the neighbour — the same path as every other fused pair ----------
-         A fusion spring (FUSION_SPRING_TUNING, boost from the release impulse) drives the solid-first hand-off
-         (computeMergeHandoffAlpha) and the shell's envelope (computeEnvelopeGrowth: collision squeeze, overshoot,
-         tear stretch + pinch). The shell is a real fused island: one background, outline and shadow. */
-      const FS = window.__fusedShell || {};
-      const TUNE = FS.FUSION_SPRING_TUNING || { speed: 0.64, mergeStiffnessMul: 0.78, mergeDampingMul: 0.7 };
-      const fz = { p: 0, v: 0, target: 0, active: false, speed: TUNE.speed }; // fusion progress
-      const sd = { p: 0, v: 0, target: 0, active: false };                      // tear drag (splitDx)
-      const ZW = 86;            // the task zone's width inside the capsule
-      let fzFrom = -OUT;        // where the droplet was when the fusion started
-      let absorbing = false;    // last task done while fused: the task zone retracts into the island
-      let host = { x: 0, y: 0, w: 222, h: 40 };
-      const smooth01 = (u) => { u = clamp01(u); return u * u * (3 - 2 * u); };
-      function handoff() {
-        const c = clamp01(fz.p);
-        return FS.computeMergeHandoffAlpha ? FS.computeMergeHandoffAlpha(c, fz.target === 1) : { shellAlpha: c, pairUnderAlpha: 1 - c };
-      }
-      const fuseIdle = () => fz.p <= 0.0005 && !fz.active && fz.target === 0;
-      function dropUnder() { return absorbing ? 0 : fuseIdle() ? 1 : handoff().pairUnderAlpha; }
-      // the host island fades under the capsule the same way; while the host opens, the capsule hands back to it
-      function hostUnder() { return fuseIdle() ? 1 : Math.max(handoff().pairUnderAlpha, smooth01(hostOpen / 0.3)); }
-      let capShown = false;
-      function renderCapsule() {
-        if (fuseIdle() && !sd.active && Math.abs(sd.p) < 0.1) {
-          if (capShown) { capShown = false; capEl.style.opacity = '0'; capEl.classList.add('is-shell-hidden'); capEl.style.pointerEvents = 'none'; }
-          return;
-        }
-        capShown = true;
-        const fp = fz.p; const c = clamp01(fp);
-        const dropL = absorbing ? host.x : host.x + (pose.dl ?? -OUT);
-        const outerL = Math.min(dropL, host.x); const outerR = host.x + host.w;
-        const targetW = host.w + ZW;
-        const env = FS.computeEnvelopeGrowth
-          ? FS.computeEnvelopeGrowth({ isMerging: fz.target === 1, fpClamped: c, fpOver: fp - c, feVal: 0, feClamped: 0, splitDx: sd.p,
-              outerLeft: outerL, outerW: Math.max(40, outerR - outerL), targetLeft: outerR - targetW, targetW, targetExpH: 42 })
-          : { w: targetW, h: 42, l: outerR - targetW, r: 21, pinchY: 0 };
-        const k = smooth01(hostOpen / 0.3); // host opening: the shell eases onto the island's shape and fades
-        const w = env.w + (host.w - env.w) * k; const l = env.l + (host.x - env.l) * k; const h = env.h + (host.h - env.h) * k;
-        const a = handoff().shellAlpha * (1 - k) * (mode === 'hidden' ? 0 : 1);
-        capEl.style.width = `${w.toFixed(2)}px`;
-        capEl.style.height = `${h.toFixed(2)}px`;
-        capEl.style.borderRadius = `${env.r.toFixed(2)}px`;
-        capEl.style.transform = `translate3d(${l.toFixed(2)}px, ${(host.y + env.pinchY).toFixed(2)}px, 0)`;
-        capEl.style.opacity = a.toFixed(3);
-        capEl.classList.toggle('is-shell-hidden', a <= 0.004);
-        capEl.style.pointerEvents = a > 0.55 ? 'auto' : 'none';
-        capEl.classList.toggle('is-animating', fz.active || sd.active);
-      }
-      function poseFused() { // the droplet travels into / out of the task zone with the collision squeeze
-        const c = clamp01(fz.p);
-        const sq = fz.target === 1 && c > 0 && c < 1 ? Math.sin(c * Math.PI) : 0;
-        const rest = -(ZW - 2);
-        const dl = fz.target === 1 ? lerp(fzFrom, rest, easeOut(c)) : lerp(-OUT, rest, c) + Math.min(0, sd.p) * 0.5;
-        pose(dl, 1 - 0.06 * sq, 1 + 0.05 * sq, 1, 0, 0.04, 2.5 * sq);
-      }
-      function stepFuse(dt) {
-        if (!fz.active && !sd.active) return false;
-        const a = H.stepNormalizedSpring(fz, dt, { stiffnessMul: fz.target === 1 ? TUNE.mergeStiffnessMul : 1, dampingMul: fz.target === 1 ? TUNE.mergeDampingMul : 1 });
-        const b = sd.active ? H.stepScalarSpring(sd, dt, 420, 26, 0.3, 1) : false;
-        if (!absorbing && !drag.on) poseFused();
-        // the centre renderer draws the host island (its hand-off opacity) and calls follow() → capsule + droplet
-        if (window.__centerLiveHost?.render) window.__centerLiveHost.render(); else { renderCapsule(); applyLayer(); }
-        if (!a && !b) setTimeout(fuseSettled, 0);
-        return a || b;
-      }
-      function fuseSettled() {
-        if (fz.active || sd.active) return;
-        if (fz.target === 0) {
-          if (absorbing) { absorbing = false; finishHide(); }
-          else if (mode === 'shown') restPose();
-          renderCapsule();
-        }
-        syncReserve();
-        H.kickPhysics(); // one more centre frame so the host island picks up its final opacity
-      }
-      function setFused(on, impulse = 0) {
-        if (on === welded) return false;
-        welded = on;
-        layer.classList.toggle('is-welded', on);
-        if (on) {
-          fzFrom = pose.dl ?? -OUT;
-          fz.v = Math.max(fz.v, FS.computeFusionBoostV ? FS.computeFusionBoostV(impulse) : 0.85);
-          paintCap(); paintList();
-        } else { islSync(); }
-        H.kickSpring(fz, on ? 1 : 0);
-        syncReserve();
-        return true;
-      }
-
-      H.registerPhysicsStepper('live-activity', step); // named, so check-smooth scans its body
-      H.registerPhysicsStepper('live-activity-fuse', stepFuse);
-      const kick = () => { if (reduce()) { while (anim) step(0.05); return; } H.kickPhysics(); };
-
-      /* ---------- layout reserve (右上角: the terminal island slides left to make room) ---------- */
-      const reserveOn = () => mode !== 'hidden';
-      const reserveW = () => (!reserveOn() ? 0 : (expanded || ex.p > 0.02) ? XW + GAP + 16 : (welded ? ZW : OUT) + 16);
-      // Outside the spring frame: kicking the terminal's spring from inside a step could land after the loop decided to stop.
-      const syncReserve = () => setTimeout(() => window.__centerLiveSync?.(), 0);
-
-      function finishHide() {
-        mode = 'hidden'; shownId = null; welded = false; closing = false;
-        layer.classList.remove('panel-open', 'is-done', 'pinned', 'is-welded', 'is-closing');
-        capEl.classList.remove('is-done'); capEl.removeAttribute('data-tone');
-        islSync();
-        layer.removeAttribute('data-tone');
-        faceEl.style.opacity = '0';
-        countEl.classList.remove('on');
-        leftEl.style.translate = ''; if (fusedEl) fusedEl.style.translate = '';
-        applyLayer();
-        syncReserve();
-        if (tasks.length) setTimeout(split, 120); // a task arrived during the merge: split again
-      }
-
-      /* ---------- content ---------- */
-      function faceIn() { faceEl.getAnimations().forEach((a) => a.cancel()); faceEl.style.opacity = '1'; if (!reduce()) faceEl.animate([{ opacity: 0, transform: 'scale(0.86)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 260, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }); }
-      function faceSwap(fn) {
-        if (reduce()) { fn(); return; }
-        const a = faceEl.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(0.9)' }], { duration: 130, easing: 'ease-in', fill: 'forwards' });
-        a.onfinish = () => { fn(); a.cancel(); faceIn(); };
-      }
+      /* ---------- the face: ring, value, glyph (island + capsule) ---------- */
+      const glyphHtml = (t) => (t.failed ? I.err : (t.kind === 'rec' ? '<span class="task-rec-dot"></span>' : I[t.kind]));
       function paintFace(t) {
-        const k = KINDS[t.kind];
-        layer.style.setProperty('--la-tone', t.failed ? 'var(--la-err)' : k.tone);
-        layer.toggleAttribute('data-tone', false);
-        if (t.failed) layer.setAttribute('data-tone', 'err');
-        glyphEl.innerHTML = `<span class="la-glyph" style="display:flex">${t.failed ? I.err : (t.kind === 'rec' ? '<span class="la-rec-dot"></span>' : I[t.kind])}</span>`;
-        capGlyph.innerHTML = t.failed ? I.err : (t.kind === 'rec' ? '<span class="la-rec-dot"></span>' : I[t.kind]);
-        capEl.style.setProperty('--la-tone', t.failed ? '#c4493a' : k.tone);
-        capEl.toggleAttribute('data-tone', false); if (t.failed) capEl.setAttribute('data-tone', 'err');
+        const tone = t.failed ? 'var(--la-err)' : KINDS[t.kind].tone;
+        faces.forEach((f) => {
+          f.root.style.setProperty('--la-tone', tone);
+          f.root.toggleAttribute('data-tone', false); if (t.failed) f.root.setAttribute('data-tone', 'err');
+          f.glyph.innerHTML = glyphHtml(t);
+        });
         shownId = t.id;
         paintValue(t);
       }
@@ -27162,26 +27113,59 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         if (t.failed) { v = '失败'; off = 0; }
         else if (t.kind === 'rec') { v = fmt(t.elapsed); off = RING * (1 - ((t.elapsed % 60) / 60)); }
         else { const p = t.total ? t.done / t.total : 0; v = `${Math.floor(p * 100)}%`; off = RING * (1 - p); }
-        valEl.textContent = v; capVal.textContent = v;
-        ringRun.style.strokeDashoffset = off.toFixed(2); capRun.style.strokeDashoffset = off.toFixed(2);
+        faces.forEach((f) => { f.val.textContent = v; f.run.style.strokeDashoffset = off.toFixed(2); });
       }
+      function faceSwap(fn) { // the next task takes over: a quick cross-fade of the ring + value only
+        const els = faces.flatMap((f) => [f.run.closest('.task-ring'), f.val]);
+        if (reduce()) { fn(); return; }
+        els.forEach((el) => el.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(0.9)' }], { duration: 130, easing: 'ease-in', fill: 'forwards' }));
+        setTimeout(() => {
+          fn();
+          els.forEach((el) => { el.getAnimations().forEach((a) => a.cancel()); el.animate([{ opacity: 0, transform: 'scale(0.86)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 260, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }); });
+        }, 135);
+      }
+      // +N: exactly one number; the old one slides out and is always removed
       let countShown = 0;
       function paintCount() {
         const n = Math.max(0, tasks.length - 1);
-        countEl.classList.toggle('on', n > 0 && mode !== 'hidden');
+        faces.forEach((f) => f.badge.classList.toggle('on', n > 0));
         if (n === countShown) return;
-        countEl.querySelectorAll('span.out').forEach((x) => x.remove());
-        const old = countEl.querySelector('span');
         const up = n > countShown; countShown = n;
-        const nu = document.createElement('span'); nu.textContent = `+${n || 1}`;
-        capN.textContent = `+${n || 1}`; capN.classList.toggle('on', n > 0);
-        if (!old || reduce() || !countEl.classList.contains('on')) { countEl.replaceChildren(nu); return; }
-        countEl.appendChild(nu);
-        old.classList.add('out'); old.style.position = 'absolute';
-        old.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${up ? -9 : 9}px)`, opacity: 0 }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).onfinish = () => old.remove();
-        setTimeout(() => old.remove(), 260); // never leave a stale number beside the new one
-        nu.animate([{ transform: `translateY(${up ? 9 : -9}px)`, opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+        faces.forEach((f) => {
+          f.badge.querySelectorAll('span.out').forEach((x) => x.remove());
+          const old = f.badge.querySelector('span');
+          const nu = document.createElement('span'); nu.textContent = `+${n || 1}`;
+          if (!old || reduce() || !n) { f.badge.replaceChildren(nu); return; }
+          f.badge.appendChild(nu);
+          old.classList.add('out'); old.style.position = 'absolute';
+          old.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${up ? -9 : 9}px)`, opacity: 0 }], { duration: 220, easing: 'ease-in', fill: 'forwards' });
+          setTimeout(() => old.remove(), 230);
+          nu.animate([{ transform: `translateY(${up ? 9 : -9}px)`, opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+        });
       }
+
+      /* ---------- the capsule's host zone mirrors the island it fused with ---------- */
+      const CLOCK = '<span class="w-5 h-5 rounded-full bg-sky-500/20 border border-sky-400/35 flex items-center justify-center text-sky-300 shrink-0"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></span>';
+      const NOTE = '<span class="w-5 h-5 rounded-md bg-gradient-to-br from-rose-500/60 to-amber-600/60 border border-white/20 flex items-center justify-center text-white shrink-0"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>';
+      const txt = (id) => document.getElementById(id)?.textContent?.trim() || '';
+      let capKey = ''; let capTimer = 0;
+      function paintCapHost() {
+        const music = leftEl.classList.contains('has-music');
+        const fused12 = CT.hostFused();
+        const pt = document.getElementById('btnFusionProxyToggle'); const pd = document.getElementById('fusionDot');
+        const proxy = fused12 && pt ? `${txt('fusionNodeText')}|${pt.className}|${pd?.className || ''}` : '';
+        const key = [music, txt('pillTimeClock'), txt('pillTimeDate'), proxy].join('|');
+        if (key === capKey) return; capKey = key;
+        capHost.innerHTML = `${music ? NOTE : CLOCK}<span class="mono text-xs font-semibold text-white shrink-0">${txt('pillTimeClock')}</span><span class="text-[11px] text-slate-400 truncate">${txt('pillTimeDate')}</span>`
+          + (proxy ? `<span class="la-cap-proxy ${pt.className}" style="margin-left:auto"><span class="${pd?.className || 'fusion-proxy-dot'}"></span><span class="fusion-proxy-text mono text-[10px] font-medium text-emerald-200">${txt('fusionNodeText')}</span></span>` : '');
+      }
+      function paintCap() {
+        paintCapHost();
+        clearInterval(capTimer);
+        capTimer = setInterval(() => { if (CT.isFused()) paintCapHost(); else { clearInterval(capTimer); capTimer = 0; } }, 1000);
+      }
+
+      /* ---------- list rows (the island's panel, and the host island's section while fused) ---------- */
       function subLine(t) {
         if (t.failed) return t.reason;
         if (t.kind === 'rec') return `录制中 · ${fmt(t.elapsed)}`;
@@ -27190,36 +27174,25 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         const done = t.done >= 1000 ? `${(t.done / 1000).toFixed(2)} GB` : `${Math.floor(t.done)} MB`;
         return `${done} · ${t.cur.toFixed(1)} MB/s · 剩余 ${fmt(left)}`;
       }
-      const liveCount = () => tasks.filter((t) => !t.finishing).length;
-      // Round 37: the same rows can also live inside the island the droplet is welded to (below the music player).
       const isl = document.createElement('div');
       isl.className = 'la-isl'; isl.setAttribute('aria-label', '实时活动');
-      isl.innerHTML = '<div class="la-isl-head la-st" style="--d:0.02s"><span class="la-x-title">实时活动</span><span class="la-x-n mono"></span></div><div class="la-list" role="list"></div>';
-      const islN = isl.querySelector('.la-x-n'); const islList = isl.querySelector('.la-list');
+      isl.innerHTML = '<div class="la-isl-head la-st" style="--d:0.02s"><span class="task-title">实时活动</span><span class="task-n mono"></span></div><div class="task-list" role="list"></div>';
+      const islN = isl.querySelector('.task-n'); const islList = isl.querySelector('.task-list');
       let islH = 0;
-      const islHost = () => (hostFused ? document.getElementById('fusionExpandedBody') : leftEl);
-      function islSync() { // event-time: section in the right island, shown only while welded; the island re-measures
-        const want = welded && mode !== 'hidden' && tasks.length > 0;
-        const host = islHost();
+      function islSync() { // event-time: the section lives in the host island only while fused
+        const want = CT.isFused() && tasks.length > 0;
+        const host = CT.hostFused() ? document.getElementById('fusionExpandedBody') : leftEl;
         if (want && host && isl.parentElement !== host) host.appendChild(isl);
         isl.classList.toggle('on', want);
-        islH = want && !hostFused ? Math.ceil(isl.offsetHeight) : 0;
-        window.__centerLiveHost?.syncHeights?.(hostOpen < 0.02);
+        islH = want && !CT.hostFused() ? Math.ceil(isl.offsetHeight) : 0;
+        CT.syncHostHeights();
       }
       const syncMore = (L) => L.classList.toggle('can-more', L.scrollHeight - L.scrollTop - L.clientHeight > 4);
       [listEl, islList].forEach((L) => L.addEventListener('scroll', () => syncMore(L), { passive: true }));
-      function paintList() {
-        const n = liveCount();
-        if (n) { headN.textContent = `${n} 项进行中`; islN.textContent = `${n} 项进行中`; } // never "0 项"
-        if (!tasks.length) return; // closing: keep the last rows until the panel has folded away
-        const html = rowsHtml();
-        listEl.innerHTML = html; syncMore(listEl);
-        if (welded) { islList.innerHTML = html; islSync(); syncMore(islList); }
-      }
-      function rowsHtml() {
+      function rowsHtml(cls = 'stagger-item') {
         const p = primary();
         return tasks.map((t, i) => `
-          <div class="la-row la-st${t === p ? ' is-primary' : ''}" data-id="${t.id}" ${t.failed ? 'data-tone="err"' : ''} style="--la-tone:${t.failed ? 'var(--la-err)' : KINDS[t.kind].tone};--d:${(0.04 + i * 0.03).toFixed(2)}s">
+          <div class="la-row ${cls}${t === p ? ' is-primary' : ''}" data-id="${t.id}" ${t.failed ? 'data-tone="err"' : ''} style="--la-tone:${t.failed ? 'var(--la-err)' : KINDS[t.kind].tone};--d:${(0.05 + i * 0.03).toFixed(2)}s">
             <span class="la-row-ico">${t.failed ? I.err : I[t.kind]}</span>
             <span class="la-row-name">${t.name}</span>
             <span class="la-row-sub">${subLine(t)}</span>
@@ -27227,8 +27200,18 @@ window.TerminalIslandAPI = apiRegistry.terminal;
               : `<span class="la-bar"><i style="transform:scaleX(${t.kind === 'rec' ? 1 : (t.total ? t.done / t.total : 0).toFixed(4)})"></i></span>`}
           </div>`).join('');
       }
+      function paintList() {
+        const n = liveCount();
+        if (n) { headN.textContent = `${n} 项进行中`; islN.textContent = `${n} 项进行中`; } // never "0 项"
+        if (!tasks.length) return; // leaving: keep the last rows until the island is gone
+        const html = rowsHtml();
+        listEl.innerHTML = html; syncMore(listEl);
+        if (CT.isFused()) { islList.innerHTML = rowsHtml('la-st'); syncMore(islList); }
+        islSync();
+        if (CT.isOpen()) CT.syncHeight();
+      }
       function tickList() {
-        (welded ? [listEl, islList] : [listEl]).forEach((L) => L.querySelectorAll('.la-row').forEach((row) => {
+        [listEl, islList].forEach((L) => L.querySelectorAll('.la-row').forEach((row) => {
           const t = tasks.find((x) => String(x.id) === row.dataset.id);
           if (!t || t.failed) return;
           row.querySelector('.la-row-sub').textContent = subLine(t);
@@ -27238,49 +27221,14 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       }
       function refresh(structure = true) {
         const p = primary();
-        if (p && mode !== 'hidden' && mode !== 'merging' && p.id !== shownId) {
-          if (shownId == null) paintFace(p); else faceSwap(() => paintFace(p));
-        } else if (p && p.id === shownId) paintValue(p);
+        if (p && p.id !== shownId) { if (shownId == null) paintFace(p); else faceSwap(() => paintFace(p)); }
+        else if (p) paintValue(p);
         paintCount();
-        if (structure) { paintList(); if (expanded) resize(); } else tickList();
-      }
-
-      /* ---------- split / merge ---------- */
-      function split() {
-        if (mode !== 'hidden' || !tasks.length) return;
-        mode = 'splitting';
-        layer.classList.remove('is-done', 'panel-open', 'pinned');
-        paintFace(primary());          // pre-render the content (invisible until the snap)
-        faceEl.style.opacity = '0';
-        paintList(); paintCount();
-        const vertical = !!window.UnifiedHost?.topology?.getCenterMetrics?.()?.dockRight;
-        syncReserve();                 // 右上角: the terminal starts sliding away first
-        anim = { kind: 'split', t: 0, delay: vertical ? 170 : 0, snapGap: vertical ? 13 : 22 }; // 右上角: shorter stretch (terminal close by)
-        pose(0, 0.56, 0.56, 0, 0, 0.9, 0);
-        applyLayer();
-        kick();
-      }
-      function merge(label, sub, icon, tone) {
-        if (expanded || ex.p > 0.01) { whenCollapsed(() => merge(label, sub, icon, tone)); setExpanded(false); return; }
-        mode = 'merging';
-        layer.classList.remove('panel-open', 'pinned');
-        faceEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-in', fill: 'forwards' }).onfinish = function () { faceEl.style.opacity = '0'; this.cancel(); };
-        countEl.classList.remove('on');
-        applyLayer();
-        anim = { kind: 'merge', t: 0, onImpact: () => window.SysFX?.show({ owner: 'right', kind: 'live', icon, title: label, sub, tone }) };
-        kick();
-      }
-
-      function absorb(pill) { // fused + last task done: the task zone retracts into the island (fusion spring back to 0)
-        mode = 'merging'; absorbing = true; countEl.classList.remove('on');
-        welded = false; layer.classList.remove('is-welded');
-        if (pill) window.SysFX?.show({ owner: 'right', kind: 'live', icon: pill.icon, title: pill.label, sub: pill.sub, tone: pill.tone });
-        H.kickSpring(fz, 0);
-        islSync();
+        if (structure) paintList(); else tickList();
       }
 
       /* ---------- tasks ---------- */
-      let ticker = 0; let last = 0; let closing = false;
+      let ticker = 0; let last = 0;
       function ensureTicker() {
         if (ticker) return;
         last = performance.now();
@@ -27300,20 +27248,21 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         }, 250);
       }
       function add(kind) {
-        const k = KINDS[kind]; if (!k) return null;
+        if (!KINDS[kind]) return null;
         if (kind === 'rec' && tasks.some((t) => t.kind === 'rec')) { // only one screen recording at a time
           window.SysFX?.show({ owner: 'right', kind: 'live-rec', icon: `<span style="color:#e0483e;display:flex">${I.rec}</span>`, title: '已在录制', sub: '同一时间只能录制一个屏幕', tone: 'warn' });
           return null;
         }
         if (tasks.length >= MAX_TASKS) { window.SysFX?.show({ owner: 'right', kind: 'live-cap', icon: I.err, title: '任务已满', sub: `最多同时显示 ${MAX_TASKS} 个实时活动`, tone: 'warn' }); return null; }
-        closing = false; layer.classList.remove('is-closing');
-        const made = k.make(); if (!made) return null; // that kind is already running every variant
+        const made = pick(kind); if (!made) return null; // that kind is already running every variant
         const t = { id: ++seq, kind, ...made, done: 0, cur: 0, elapsed: 0, failed: false };
         t.cur = t.rate();
+        const wasEmpty = !tasks.length || closing;
+        if (closing) { closing = false; faces.forEach((f) => f.root.classList.remove('is-done')); shownId = null; }
         tasks.unshift(t);
         ensureTicker();
-        if (mode === 'hidden') split();
-        else refresh(true);
+        refresh(true);
+        if (wasEmpty) CT.show(true);
         return t.id;
       }
       function pillFor(t) {
@@ -27322,51 +27271,51 @@ window.TerminalIslandAPI = apiRegistry.terminal;
           : t.kind === 'build' ? 'target/release/linux-dock' : t.kind === 'copy' ? '1.64 GB → /run/media/aether/KINGSTON' : `~/Downloads/${t.name}`;
         return { label: k.label, sub, icon: `<span style="color:${k.tone};display:flex">${I[t.kind]}</span>`, tone: 'ok' };
       }
-      function complete(t = primary()) {
-        if (!t || t.finishing) return;
+      const afterClose = (fn) => { if (!CT.isOpen()) { fn(); return; } CT.open(false); setTimeout(fn, reduce() ? 0 : 380); };
+      function leave() { // the last task is gone: the island exits the way islands do (the capsule folds its task zone first)
+        closing = true;
+        CT.show(false);
+      }
+      let holdId = 0; // the last task's ✓ hold owns the face
+      const drop = (t) => { const i = tasks.indexOf(t); if (i >= 0) tasks.splice(i, 1); };
+      const nextToFinish = () => tasks.find((t) => t.failed && !t.finishing) || tasks.find((t) => !t.finishing) || null;
+      function complete(t = nextToFinish()) {
+        if (!t || t.finishing || closing) return;
         if (t.failed) { remove(t); return; }
         t.finishing = true;
         if (t.kind !== 'rec') t.done = t.total;
-        if (!liveCount()) { closing = true; layer.classList.add('is-closing'); } // the last one: no clicks from here on
-        const pill = pillFor(t);
-        const isShown = t.id === shownId && mode === 'shown';
-        if (!isShown) { // a task in the list finished: count ticks down, pill as usual
-          tasks.splice(tasks.indexOf(t), 1);
-          window.SysFX?.show({ owner: 'right', kind: 'live', icon: pill.icon, title: pill.label, sub: pill.sub, tone: pill.tone });
-          refresh(true);
-          return;
-        }
-        if (expanded && tasks.length === 1) { t.finishing = false; whenCollapsed(() => complete(t)); setExpanded(false); return; }
-        if (welded && tasks.length === 1 && hostOpen > 0.02) { // welded, island open: the row just leaves the island's list
-          tasks.splice(tasks.indexOf(t), 1);
-          window.SysFX?.show({ owner: 'right', kind: 'live', icon: pill.icon, title: pill.label, sub: pill.sub, tone: pill.tone });
-          finishHide();
-          return;
-        }
-        // ring closes into ✓, holds ~0.5s, then merges home (or hands over to the next task)
-        ringRun.style.strokeDashoffset = '0'; capRun.style.strokeDashoffset = '0';
-        valEl.textContent = t.kind === 'rec' ? fmt(t.elapsed) : '100%'; capVal.textContent = valEl.textContent;
-        layer.classList.add('is-done'); capEl.classList.add('is-done');
-        setTimeout(() => {
-          tasks.splice(tasks.indexOf(t), 1);
-          if (tasks.length) {
-            closing = false; layer.classList.remove('is-closing');
-            window.SysFX?.show({ owner: 'right', kind: 'live', icon: pill.icon, title: pill.label, sub: pill.sub, tone: pill.tone });
-            faceSwap(() => { layer.classList.remove('is-done'); capEl.classList.remove('is-done'); shownId = null; refresh(true); });
+        const p = pillFor(t);
+        // "last" = nothing else still running (tasks already in their ✓ hold don't count) — never depends on which face is shown
+        if (liveCount() > 0) { // not the last one: the row leaves, the count ticks, a pill as usual
+          if (t.id === shownId) {
+            faces.forEach((f) => { f.run.style.strokeDashoffset = '0'; f.val.textContent = t.kind === 'rec' ? fmt(t.elapsed) : '100%'; f.root.classList.add('is-done'); });
+            setTimeout(() => {
+              drop(t); pillMsg(p);
+              if (!tasks.length) { leave(); return; }
+              if (!liveCount()) return; // the remaining one is finishing itself: it owns the face now
+              faceSwap(() => { if (holdId) return; faces.forEach((f) => f.root.classList.remove('is-done')); shownId = null; refresh(true); });
+            }, reduce() ? 150 : 500);
             return;
           }
-          if (welded) { absorb(pill); return; } // fused — the ✓ zone retracts into the island
-          merge(pill.label, pill.sub, pill.icon, pill.tone);
-        }, reduce() ? 200 : 650);
+          drop(t); pillMsg(p); refresh(true);
+          return;
+        }
+        afterClose(() => { // the last one: ring closes into ✓, holds, then the island exits (fused: tears apart first) + the usual pill
+          holdId = t.id;
+          if (t.id !== shownId) paintFace(t);
+          faces.forEach((f) => { f.run.style.strokeDashoffset = '0'; f.val.textContent = t.kind === 'rec' ? fmt(t.elapsed) : '100%'; f.root.classList.add('is-done'); });
+          setTimeout(() => {
+            holdId = 0;
+            drop(t); pillMsg(p);
+            if (liveCount()) { faces.forEach((f) => f.root.classList.remove('is-done')); shownId = null; refresh(true); return; } // a new task arrived meanwhile
+            if (!tasks.length) leave(); // else another task is still in its ✓ hold: it calls leave() when it drops
+          }, reduce() ? 200 : 650);
+        });
       }
       function fail(t = primary()) {
-        if (!t || t.failed) return;
+        if (!t || t.failed || closing) return;
         t.failed = true; t.reason = KINDS[t.kind].fail;
-        refresh(true);
-        if (mode === 'shown' || mode === 'splitting') {
-          if (primary() === t) { paintFace(t); }
-          if (!reduce() && !expanded && !anim && !welded) { const at = (dx) => ({ transform: `translate3d(${-OUT + dx}px, 0, 0) scale(1, 1)` }); posEl.animate([at(0), at(-4), at(4), at(-3), at(2), at(0)], { duration: 380, easing: 'ease-out' }); }
-        }
+        shownId = null; refresh(true);
       }
       function retry(t) {
         t.failed = false; t.reason = ''; t.done = t.kind === 'rec' ? 0 : t.done * 0.6; t.elapsed = 0;
@@ -27374,183 +27323,42 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       }
       function remove(t) {
         const i = tasks.indexOf(t); if (i < 0) return;
+        if (tasks.length === 1) { afterClose(() => { tasks.splice(tasks.indexOf(t), 1); leave(); }); return; }
         tasks.splice(i, 1);
-        if (!tasks.length && (expanded || ex.p > 0.01)) { tasks.push(t); whenCollapsed(() => remove(t)); setExpanded(false); return; }
-        if (!tasks.length && welded) { // fused: it just retracts into the capsule
-          if (hostOpen > 0.02) { finishHide(); return; }
-          closing = true; layer.classList.add('is-closing'); absorb(null); return;
-        }
-        if (!tasks.length) {
-          mode = 'leaving';
-          layer.classList.remove('panel-open', 'pinned');
-          countEl.classList.remove('on');
-          anim = { kind: 'leave', t: 0 }; kick();
-          return;
-        }
         shownId = null; refresh(true);
       }
 
-      /* ---------- expand / collapse (click the droplet; Esc; a desktop click — via the host's dock rules) ---------- */
-      function whenCollapsed(fn) { if (!expanded && ex.p <= 0.001 && !ex.active) fn(); else afterCollapse.push(fn); }
-      function collapsedSettled() {
-        if (expanded || ex.active) return;
-        layer.classList.remove('is-expanded');
-        setColumnYield(0); syncReserveNow();
-        afterCollapse.splice(0).forEach((fn) => fn());
-      }
-      const syncReserveNow = () => window.__centerLiveSync?.();
-      function panelRect() { // event-time read: where the open panel will sit (viewport)
-        const d = dropEl.getBoundingClientRect();
-        return { l: d.right - XW, t: d.top, r: d.right, b: d.top + hx };
-      }
-      function setColumnYield(px) { window.CardColumn?.setYield?.(px); }
-      function columnYieldFor() {
-        const c = window.CardColumn?.rect?.(); if (!c) return 0;
-        const p = panelRect();
-        return p.r > c.l - 8 && p.l < c.r ? Math.max(0, Math.ceil(p.b + 12 - c.t)) : 0; // 右上角: the card column steps down under the panel
-      }
-      function measure() { hx = Math.max(40, Math.ceil(xEl.offsetHeight)); layer.style.setProperty('--la-hx', `${hx}px`); return hx; }
-      function resize() { // tasks changed while open: the panel eases to its new height; the column follows
-        measure();
-        if (Math.abs(hs.target - hx) > 0.5) { H.kickSpring(hs, hx); }
-        setColumnYield(columnYieldFor());
-      }
-      function setExpanded(on) {
-        if (on === expanded) return;
-        if (on && (mode !== 'shown' || anim || closing || !liveCount() || welded)) return; // Round 37: never opens onto "0 项"
-        expanded = on;
-        if (on) {
-          paintList(); measure();
-          hs.p = hs.target = hx; hs.v = 0; hs.active = false;
-          layer.classList.add('is-expanded');
-          H.notifyExpanded?.('live');
-          window.ZStack?.raise?.('center');
-          const vertical = !!H.topology?.getCenterMetrics?.()?.dockRight;
-          const yieldPx = columnYieldFor();
-          syncReserveNow(); setColumnYield(yieldPx); // neighbours start giving way first
-          setTimeout(() => { if (expanded) { H.kickSpring(ex, 1); } }, (vertical || yieldPx) && !reduce() ? 110 : 0);
-        } else {
-          layer.classList.remove('is-expanded');
-          H.kickSpring(ex, 0);
-        }
-        if (reduce()) { ex.p = ex.target; ex.v = 0; ex.active = false; morph(); if (!on) collapsedSettled(); }
-      }
-      /* ---------- Round 38: drag the droplet into its neighbour to fuse; drag the fused capsule outward to tear ---------- */
-      const drag = { on: false, moved: false, x0: 0, dx: 0, lastX: 0, lastT: 0, v: 0, blockClick: false, id: 0, el: null };
-      const soft = (x, c, k) => (x <= c ? x : c + (x - c) * k);
-      const FUSE_AT = 28; const FUSE_REL = 12; const TEAR_AT = 96; const TEAR_REL = 56; // px
-      function dragPose(dx) {
-        if (!welded) {
-          const dl = dx >= 0 ? -OUT + soft(dx, OUT - DW + 30, 0.25) : -OUT - soft(-dx, 0, 0.3);
-          const overlap = Math.max(0, dl + DW);
-          const sx = 1 - Math.min(0.06, overlap / 500);
-          const gap = -(dl + DW * sx);
-          const nudge = gap > 0 ? -1.5 * clamp01((12 - gap) / 12) : Math.min(3, overlap * 0.12);
-          pose(dl, sx, 1 - Math.min(0.03, overlap / 900), 1, clamp01((12 - gap) / 12), lerp(0.95, 0.3, clamp01(gap / 12)), nudge);
-          pose.nu = nudge;
-          return overlap;
-        }
-        // fused: pulling the capsule outward stretches + pinches its envelope (splitDx), like tearing the 1+2 bar
-        sd.active = false; sd.v = 0;
-        sd.p = dx < 0 ? -soft(-dx, 40, 0.7) : Math.min(8, dx * 0.15);
-        renderCapsule();
-        return dx < 0 ? -dx : 0;
-      }
-      function springBack(v) {
-        if (welded) { sd.v = (v || 0) * 0.2; H.kickSpring(sd, 0); return; }
-        anim = { kind: 'back', t: 0, sp: spr(pose.dl ?? -OUT, -OUT, (v || 0) * 0.2, 380, 24), sx: spr(pose.sx ?? 1, 1, 0, 520, 16), nu: spr(pose.nu ?? 0, 0, 0, 520, 17) };
-        kick();
-      }
-      function tear(v) { setFused(false, v); sd.v = -Math.abs(v || 0) * 0.15; H.kickSpring(sd, 0); }
-      function startDrag(e, el) {
-        Object.assign(drag, { on: true, moved: false, x0: e.clientX, dx: 0, lastX: e.clientX, lastT: e.timeStamp, v: 0, id: e.pointerId, el });
-        try { el.setPointerCapture(e.pointerId); } catch (_) {}
-      }
-      function moveDrag(e) {
-        if (!drag.on || e.pointerId !== drag.id) return;
-        const dx = e.clientX - drag.x0;
-        if (!drag.moved && Math.abs(dx) < 5) return;
-        if (!drag.moved) { drag.moved = true; layer.classList.add('is-dragging'); capEl.classList.add('is-dragging'); }
-        const dtm = Math.max(1, e.timeStamp - drag.lastT);
-        drag.v = drag.v * 0.4 + ((e.clientX - drag.lastX) / dtm) * 1000 * 0.6; drag.lastX = e.clientX; drag.lastT = e.timeStamp;
-        drag.dx = dx;
-        const amt = dragPose(dx);
-        if (!welded && amt >= FUSE_AT) { endDrag(null); setFused(true, drag.v); }   // pulled far enough in: fuses on its own
-        else if (welded && amt >= TEAR_AT) { endDrag(null); tear(drag.v); }        // pulled far enough out: tears on its own
-      }
-      dropEl.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0 || mode !== 'shown' || anim || expanded || ex.p > 0.01 || closing || welded || (fz.active && fz.p > 0.15)) return;
-        e.stopPropagation(); startDrag(e, dropEl);
-      });
-      dropEl.addEventListener('pointermove', moveDrag);
-      function endDrag(e) {
-        if (!drag.on) return false;
-        drag.on = false; layer.classList.remove('is-dragging'); capEl.classList.remove('is-dragging');
-        try { drag.el?.releasePointerCapture(drag.id); } catch (_) {}
-        if (!drag.moved) return false;
-        drag.blockClick = true; setTimeout(() => { drag.blockClick = false; }, 0);
-        return true;
-      }
-      const release = (e) => {
-        if (!drag.on || (e && e.pointerId !== drag.id)) return;
-        const moved = drag.moved; const dx = drag.dx; const v = drag.v;
-        if (!endDrag(e) || !moved) return;
-        if (!welded) { const overlap = (pose.dl ?? -OUT) + DW; if (overlap >= FUSE_REL) setFused(true, v); else springBack(v); }
-        else { if (-dx >= TEAR_REL) tear(v); else springBack(v); }
-      };
-      dropEl.addEventListener('pointerup', release);
-      dropEl.addEventListener('pointercancel', release);
-      capEl.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0 || !welded || fz.target !== 1 || fz.p < 0.8 || closing || absorbing) return; // grabbable while the weld still wobbles
-        e.stopPropagation(); startDrag(e, capEl);
-      });
-      capEl.addEventListener('pointermove', moveDrag);
-      capEl.addEventListener('pointerup', release);
-      capEl.addEventListener('pointercancel', release);
-      capEl.addEventListener('click', (e) => { // the fused capsule opens like the islands do: player on top, tasks below
+      /* ---------- input: click opens (islands' open/close); the head closes; rows act ---------- */
+      pill.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (drag.blockClick || !welded || fz.p < 0.8 || closing) return;
-        openHost();
+        if (CT.clickBlocked() || closing) return;
+        if (CT.isOpen()) { CT.open(false); return; }
+        if (!liveCount()) return; // never opens onto "0 项"
+        paintList(); CT.open(true);
       });
-      function openHost() { const h = window.__centerLiveHost; if (!h) return; paintList(); if (hostFused) h.openFusion(); else h.openLeft(); }
-      dropEl.addEventListener('click', (e) => {
-        if (drag.blockClick) return;
-        if (welded) return;
-        setExpanded(!expanded);
-      });
-      headEl.addEventListener('click', () => setExpanded(false));
+      headEl.addEventListener('click', (e) => { e.stopPropagation(); CT.open(false); });
       [listEl, islList].forEach((L) => L.addEventListener('click', (e) => {
         const b = e.target.closest('[data-act]'); if (!b) return;
         e.stopPropagation();
         const t = tasks.find((x) => String(x.id) === b.closest('.la-row').dataset.id); if (!t) return;
         if (b.dataset.act === 'retry') retry(t); else remove(t);
       }));
-      window.addEventListener('keydown', (e) => {
-        if (e.key !== 'Escape' || !expanded) return;
-        if (window.ZStack && !window.ZStack.isTop('center')) return;
-        e.preventDefault(); e.stopImmediatePropagation(); setExpanded(false);
-      }, true);
-      H.registerDock?.('live', { zone: 'top-center', anchorEl: layer, shellEls: [layer], isExpanded: () => expanded, collapse: () => setExpanded(false) });
 
       let moreAt = 0;
-      window.LiveActivity = {
-        // info = { fused: host is the 1+2 fused island, open: host expansion 0..1, host: {x,y,w,h} (anchor-local) }. Write-only.
-        follow(x, y, vis, info) {
-          follow.x = x; follow.y = y; follow.vis = vis;
-          const f = !!info?.fused; hostOpen = info?.open || 0;
-          if (info?.host) host = info.host;
-          if (f !== hostFused) {
-            if (lastNudgeEl) { lastNudgeEl.style.translate = ''; lastNudgeEl = null; }
-            hostFused = f;
-            if (welded) setTimeout(() => { islSync(); paintCap(); }, 0); // the task section moves to the new host (outside the frame)
-          }
-          renderCapsule();
-          if (mode !== 'hidden') applyLayer();
+      window.TaskActivity = {
+        // called by the centre code (event time)
+        islandExtra: (host) => (host === 'left' && CT.isFused() && !CT.hostFused() && tasks.length ? islH : 0),
+        beforeHostOpen() { paintList(); },
+        onFuse(on) { capKey = ''; if (on) { paintCap(); islList.innerHTML = rowsHtml('la-st'); } islSync(); },
+        onHostChange() { capKey = ''; if (CT.isFused()) { paintCapHost(); islSync(); } },
+        onHidden() { // the island has gone: reset its face for the next task
+          if (tasks.length && !closing) return;
+          closing = false; shownId = null; countShown = 0;
+          faces.forEach((f) => { f.root.classList.remove('is-done'); f.badge.classList.remove('on'); f.badge.replaceChildren(Object.assign(document.createElement('span'), { textContent: '+1' })); });
+          listEl.innerHTML = ''; islList.innerHTML = ''; islSync();
+          if (tasks.length) { refresh(true); CT.show(true); }
         },
-        hostUnder: () => hostUnder(),
-        islandExtra: (host) => (host === 'left' && welded && !hostFused && mode !== 'hidden' ? islH : 0),
-        toggleFuse() { if (mode !== 'shown' || anim || closing || expanded || (fz.active && (welded ? fz.p < 0.8 : fz.p > 0.15))) return false; if (welded) tear(0); else { pose.dl = -OUT; setFused(true, 0); } return true; },
-        reserve: reserveW,
+        // demo / tests
         start: add, complete: () => complete(), fail: () => fail(),
         more() { // a believable mix (never a recording, never a duplicate), capped at 6
           const order = ['download', 'build', 'copy'];
@@ -27561,16 +27369,17 @@ window.TerminalIslandAPI = apiRegistry.terminal;
           }
           return null;
         },
-        state: () => ({ mode, welded, hostFused, fz: { p: +fz.p.toFixed(3), active: fz.active }, tasks: tasks.map((t) => ({ id: t.id, kind: t.kind, failed: t.failed, p: t.total ? +(t.done / t.total).toFixed(3) : t.elapsed })) }),
+        toggleFuse() { if (!tasks.length || closing) return false; return CT.fuse(!CT.isFused(), 0); },
+        state: () => ({ ...CT.state(), tasks: tasks.map((t) => ({ id: t.id, kind: t.kind, name: t.name, failed: t.failed, p: t.total ? +(t.done / t.total).toFixed(3) : t.elapsed })) }),
       };
-      applyLayer();
+      window.LiveActivity = window.TaskActivity; // the demo console / older tests call it by this name
     };
-    if (window.UnifiedHost) start(); else window.addEventListener('load', start, { once: true });
+    if (window.__centerTask) start(); else window.addEventListener('load', start, { once: true });
   })();
 
   // demo console · 实时活动
-  [['laDl', () => window.LiveActivity?.start('download')], ['laBuild', () => window.LiveActivity?.start('build')], ['laRec', () => window.LiveActivity?.start('rec')],
-   ['laDone', () => window.LiveActivity?.complete()], ['laFail', () => window.LiveActivity?.fail()], ['laMore', () => window.LiveActivity?.more()], ['laFuse', () => window.LiveActivity?.toggleFuse()]]
+  [['laDl', () => window.TaskActivity?.start('download')], ['laBuild', () => window.TaskActivity?.start('build')], ['laRec', () => window.TaskActivity?.start('rec')],
+   ['laDone', () => window.TaskActivity?.complete()], ['laFail', () => window.TaskActivity?.fail()], ['laMore', () => window.TaskActivity?.more()], ['laFuse', () => window.TaskActivity?.toggleFuse()]]
     .forEach(([id, fn]) => document.getElementById(id)?.addEventListener('click', fn));
   </script>
 </body>
