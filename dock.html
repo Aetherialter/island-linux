@@ -5262,8 +5262,8 @@
       height: 0;
       z-index: 60;
       pointer-events: none;
-      transform: translate3d(var(--nt-shift, 0px), var(--nt-drop, 0px), 0);
-      transition: transform calc(0.55s * var(--spring-dur-scale, 1)) var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1));
+      transform: translate3d(var(--nt-shift, 0px), calc(var(--nt-drop, 0px) + var(--nt-yield, 0px)), 0);
+      transition: transform calc(0.52s * var(--spring-dur-scale, 1)) var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1));
     }
     .nt-slot {
       position: absolute;
@@ -6884,7 +6884,14 @@
         <svg class="la-neck" viewBox="0 -2 36 46" preserveAspectRatio="none" aria-hidden="true"><path class="la-neck-sh" d="M0 2C10 2 12 14 18 14C24 14 26 2 36 2L36 43C26 43 24 31 18 31C12 31 10 43 0 43Z"/><path class="la-neck-body" d="M0 0C10 0 12 12 18 12C24 12 26 0 36 0L36 40C26 40 24 28 18 28C12 28 10 40 0 40Z"/><path class="la-neck-edge" d="M0 0C10 0 12 12 18 12C24 12 26 0 36 0M36 40C26 40 24 28 18 28C12 28 10 40 0 40"/></svg>
         <div class="la-clip"><div class="la-pos">
           <span class="la-shadow" aria-hidden="true"></span>
-          <button type="button" class="la-drop" aria-label="实时活动 · 悬停查看全部">
+          <span class="la-xshadow" aria-hidden="true"></span>
+          <div class="la-shape"><div class="la-x">
+            <div class="la-x-head la-st" style="--d:0.02s"><span class="la-x-title">实时活动</span><span class="la-x-n mono">1 项进行中</span></div>
+            <div class="la-list" role="list"></div>
+          </div></div>
+          <span class="la-xedge" aria-hidden="true"></span>
+          <span class="la-edge" aria-hidden="true"></span>
+          <button type="button" class="la-drop" aria-label="实时活动 · 点击展开全部任务">
             <span class="la-face">
               <span class="la-ring-wrap"><svg class="la-ring" viewBox="0 0 30 30" aria-hidden="true"><circle class="la-track" cx="15" cy="15" r="13"/><circle class="la-run" cx="15" cy="15" r="13"/></svg><span class="la-ico"><span class="la-glyph-slot" style="display:contents"></span><span class="la-check"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12.5 4 4 8-9"/></svg></span></span></span>
               <span class="la-val mono">0%</span>
@@ -6892,7 +6899,6 @@
           </button>
           <span class="la-count mono"><span>+1</span></span>
         </div></div>
-        <div class="la-panel" role="list"><div class="la-list"></div></div>
       </div>
 
       <!-- Left Island: Time + Heatmap / Auxiliary Clipboard / Workbench OR Music -->
@@ -24652,7 +24658,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       let h = 0;
       if (fan) { items.forEach((it) => { h += (it.h || 0) + 8; }); h -= 8; }
       else { const fh = items[0].h || 0; for (let k = 0; k <= Math.min(items.length - 1, 2); k++) h = Math.max(h, k * 9 + fh * (1 - k * 0.045)); }
-      return { l: dR - deck.offsetWidth, t: deck.offsetTop, r: dR, b: deck.offsetTop + h };
+      return { l: dR - deck.offsetWidth, t: colTop(), r: dR, b: colTop() + h };
     }
     function laneCompute() {
       place();
@@ -24685,7 +24691,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       const soft = [];
       const dc = visRect($('demoCard')); if (dc) soft.push(dc);
       const GAP = 8; const M = 6;
-      const dR = vw - 16 + shift; const dT = deck.offsetTop;
+      const dR = vw - 16 + shift; const dT = colTop();
       const T0 = col ? col.b + GAP : dT;
       const hits = (R, T, list) => list.some((o) => !(R + M <= o.l || R - w - M >= o.r || T + h + M <= o.t || T - M >= o.b));
       const inside = (R, T) => R - w >= 8 && R <= vw - 6 && T + h <= vh - 60;
@@ -24729,7 +24735,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     function fanFits() {
       if (!searchOpen() || !items.length) return true;
       let h = 0; items.forEach((it) => { h += (it.h || 0) + 8; });
-      let b = deck.offsetTop + h - 8;
+      let b = colTop() + h - 8;
       if (pillShowing()) b += 8 + laneLast.h;
       return pvFloor() - (b + PV_GAP) >= PV_MIN;
     }
@@ -24763,7 +24769,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         const dR = vw - 16 + shift;
         let bottom = col ? col.b : 0;
         if (pill) bottom = Math.max(bottom, pill.b);
-        const T = bottom ? bottom + PV_GAP : deck.offsetTop;
+        const T = bottom ? bottom + PV_GAP : colTop();
         H = Math.max(Math.min(PV_MIN, H0), Math.min(H0, pvFloor() - T));
         dx = dR - W - L0; dy = Math.min(T, pvFloor() - H) - T0;
       }
@@ -24873,6 +24879,19 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     window.addEventListener('resize', () => laneSoon(true));
 
     /* ---------- deck layout (transforms only) ---------- */
+    // Round 36: the column's top can step down (transform) while the live-activity panel is open above it.
+    let colYield = 0;
+    function colTop() { return deck.offsetTop + colYield; }
+    window.CardColumn = {
+      rect: () => { const dR = document.documentElement.clientWidth - 16 + shift; return { l: dR - deck.offsetWidth, r: dR, t: deck.offsetTop }; },
+      setYield(px) {
+        px = Math.max(0, Math.round(px || 0));
+        if (px === colYield) return;
+        colYield = px;
+        deck.style.setProperty('--nt-yield', `${px}px`);
+        layout();
+      },
+    };
     function layout() {
       queueMicrotask(() => { laneSoon(false); pvSync(); }); // same task, before the next frame: starts with the cards' spring
       const fan = fanOn();
@@ -25086,7 +25105,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         const fx = from.left + from.width / 2;
         const fy = from.top + from.height / 2;
         const cx = window.innerWidth - 16 + shift - w / 2;
-        const cy = deck.offsetTop + it.h / 2;
+        const cy = colTop() + it.h / 2;
         const sx = Math.max(0.2, Math.min(0.9, from.width / w));
         const sy = Math.max(0.2, Math.min(0.9, from.height / it.h));
         const a = card.animate([
@@ -25374,7 +25393,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       terminal: { els: () => [$('terminalIsland')], open: () => has('terminalIsland', 'expanded') },
       center: {
         els: () => [$('islandAnchor'), $('midFusedIsland'), $('termLeftFusedIsland')],
-        open: () => !!document.querySelector('#islandAnchor .morph-island.expanded, #midFusedIsland.expanded, #termLeftFusedIsland.expanded'),
+        open: () => !!document.querySelector('#islandAnchor .morph-island.expanded, #midFusedIsland.expanded, #termLeftFusedIsland.expanded, #liveAct.is-expanded'),
       },
       right: { els: () => [$('rightDockAnchor')], open: () => !!document.querySelector('#rightDockShell.expanded, #rightFusedIsland.expanded') },
       search: { els: () => [$('evSearch'), $('evPreview')], open: () => !!window.EverythingSearch?.isOpen() },
@@ -26550,7 +26569,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     #liveAct .la-neck .la-neck-body { fill: var(--la-fill); }
     #liveAct .la-neck .la-neck-edge { fill: none; stroke: var(--la-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
     #liveAct .la-neck .la-neck-sh { fill: rgba(80, 60, 30, 0.07); }
-    #liveAct .la-clip { position: absolute; left: -440px; top: -40px; width: 443px; height: 130px; overflow: hidden; pointer-events: none; }
+    #liveAct .la-clip { position: absolute; left: -440px; top: -40px; width: 443px; height: 560px; overflow: hidden; pointer-events: none; }
     #liveAct .la-clip .la-pos { left: 440px; top: 40px; pointer-events: auto; }
     #liveAct .la-pos {
       position: absolute; top: 0; left: 0; width: 84px; height: 40px;
@@ -26558,9 +26577,10 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     }
     #liveAct .la-drop {
       position: absolute; inset: 0; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 5px;
-      border-radius: 20px; background: var(--la-fill); border: 1px solid var(--la-line); box-shadow: var(--la-hl, inset 0 1px 0 rgba(255, 255, 255, 0.08));
+      border-radius: 20px; background: transparent; border: 0;
       color: var(--la-text); cursor: pointer; font: inherit;
     }
+    #liveAct { --la-hl: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
     #desktopRoot.glass-cream #liveAct { --la-hl: inset 0 1px 0 rgba(255, 255, 255, 0.85); }
     #liveAct .la-shadow { position: absolute; inset: 0; border-radius: 20px; box-shadow: var(--la-shadow); opacity: 0; will-change: opacity; }
     #liveAct .la-face { display: flex; align-items: center; gap: 6px; width: 100%; opacity: 0; will-change: opacity; }
@@ -26593,17 +26613,37 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     }
     #liveAct .la-count.on { opacity: 1; transform: scale(1); }
     #liveAct .la-count span { display: block; }
-    /* Hover / click list: pre-rendered under the droplet, right-aligned with it; unfolds from the droplet's corner. */
-    #liveAct .la-panel {
-      position: absolute; top: 48px; right: 8px; width: 288px; padding: 6px;
-      border-radius: 18px; background: var(--la-fill); border: 1px solid var(--la-line); box-shadow: var(--la-shadow); color: var(--la-text);
-      transform-origin: 100% 0; transform: translate3d(0, -8px, 0) scale(0.92); opacity: 0; visibility: hidden; pointer-events: none;
-      transition: opacity 0.16s ease, transform 0.36s var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1)), visibility 0s linear 0.36s;
+    /* Round 36: click → the droplet morphs open like the islands (same normalized spring), anchored at its top-right
+       corner, growing LEFT and DOWN. The fill is one pre-rendered shape revealed by a clip that follows the spring;
+       edge + shadow are their own boxes scaled from the top-right (transform) and cross-faded (opacity). */
+    #liveAct .la-shape {
+      position: absolute; top: 0; right: 0; width: 300px; height: 480px;
+      background: var(--la-fill); border-radius: 24px;
+      clip-path: inset(0 0 440px 216px round 20px); transform-origin: 100% 0; will-change: transform;
+      color: var(--la-text);
     }
-    #liveAct.panel-open .la-panel {
-      transform: translate3d(0, 0, 0) scale(1); opacity: 1; visibility: visible; pointer-events: auto;
-      transition: opacity 0.18s ease, transform 0.42s var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1)), visibility 0s linear 0s;
+    #liveAct .la-edge { position: absolute; inset: 0; border-radius: 20px; border: 1px solid var(--la-line); box-shadow: var(--la-hl, none); pointer-events: none; will-change: opacity; }
+    #liveAct .la-xshadow, #liveAct .la-xedge {
+      position: absolute; top: 0; right: 0; width: 300px; height: var(--la-hx, 120px); border-radius: 24px;
+      transform-origin: 100% 0; opacity: 0; pointer-events: none; will-change: transform, opacity;
     }
+    #liveAct .la-xshadow { box-shadow: var(--la-xshadow, var(--la-shadow)); }
+    #desktopRoot.glass-cream #liveAct { --la-xshadow: 0 1px 2px rgba(80, 60, 30, 0.06), 0 14px 34px rgba(80, 60, 30, 0.13), 0 34px 70px rgba(80, 60, 30, 0.10); }
+    #liveAct .la-xedge { border: 1px solid var(--la-line); box-shadow: var(--la-hl, none); }
+    #liveAct .la-x { position: absolute; top: 0; right: 0; width: 300px; padding: 0 8px 8px; }
+    #liveAct .la-x-head { height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 92px 0 8px; cursor: pointer; }
+    #liveAct .la-x-title { font-size: 12.5px; font-weight: 700; }
+    #liveAct .la-x-n { font-size: 10.5px; color: var(--la-text-2); font-variant-numeric: tabular-nums; }
+    #liveAct .la-list { padding-top: 2px; }
+    /* content reveal: the islands' stagger (rise 8px + fade), quick hide on collapse */
+    #liveAct .la-st { opacity: 0; transform: translate3d(0, 8px, 0); pointer-events: none;
+      transition: opacity calc(0.11s * var(--spring-dur-scale, 1)) ease, transform calc(0.14s * var(--spring-dur-scale, 1)) ease; }
+    #liveAct.is-expanded .la-st { opacity: 1; transform: translate3d(0, 0, 0); pointer-events: auto;
+      transition: opacity calc(0.22s * var(--spring-dur-scale, 1)) ease var(--d, 0s), transform calc(0.30s * var(--spring-dur-scale, 1)) var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1)) var(--d, 0s); }
+    #liveAct.is-expanded .la-count { opacity: 0 !important; transform: scale(0.5) !important; }
+    /* hover: a tiny highlight only, like the islands */
+    #liveAct .la-drop::after { content: ''; position: absolute; inset: 0; border-radius: 20px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 70%); opacity: 0; transition: opacity 0.2s ease; pointer-events: none; }
+    #liveAct:not(.is-expanded) .la-drop:hover::after { opacity: 1; }
     #liveAct .la-row { display: grid; grid-template-columns: 30px 1fr; gap: 3px 10px; align-items: center; padding: 8px 8px 9px; border-radius: 12px; }
     #liveAct .la-row + .la-row { border-top: 1px solid var(--la-track); border-radius: 0 0 12px 12px; }
     #liveAct .la-row.is-primary { background: color-mix(in srgb, var(--la-track) 45%, transparent); }
@@ -26634,6 +26674,8 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       const posEl = $q('.la-pos'); const shEl = $q('.la-shadow'); const dropEl = $q('.la-drop'); const faceEl = $q('.la-face');
       const neckEl = $q('.la-neck'); const ringRun = $q('.la-run'); const glyphEl = $q('.la-glyph-slot');
       const valEl = $q('.la-val'); const countEl = $q('.la-count'); const listEl = $q('.la-list');
+      const shapeEl = $q('.la-shape'); const xEl = $q('.la-x'); const xShEl = $q('.la-xshadow'); const xEdgeEl = $q('.la-xedge');
+      const edgeEl = $q('.la-edge'); const headN = $q('.la-x-n'); const headEl = $q('.la-x-head');
       const reduce = () => (H.isReducedMotion ? H.isReducedMotion() : false);
 
       const DW = 84; const GAP = 8; const OUT = DW + GAP; // droplet width, rest gap, rest offset of its left edge
@@ -26701,8 +26743,39 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       const spr = (p, target, v, k, c) => ({ p, target, v, k, c });
       const stepSpr = (s, dt) => { const a = -s.k * (s.p - s.target) - s.c * s.v; s.v += a * dt; s.p += s.v * dt; return Math.abs(s.p - s.target) > 0.02 || Math.abs(s.v) > 0.2; };
 
+      /* ---------- Round 36: click-to-expand morph (the islands' normalized spring; top-right corner anchored) ---------- */
+      const XW = 300; const XSH = 480;              // panel width, pre-rendered shape height
+      const ex = { p: 0, v: 0, target: 0, active: false, speed: 1 };     // open progress (H.stepNormalizedSpring)
+      const hs = { p: 120, v: 0, target: 120, active: false };          // panel height (follows content changes)
+      let expanded = false; let hx = 120; const afterCollapse = [];
+      function morph() {
+        const pc = clamp01(ex.p); const over = Math.max(0, ex.p - 1);
+        const w = DW + (XW - DW) * pc; const h = 40 + (hs.p - 40) * pc;
+        const r = 20 + 4 * pc;
+        shapeEl.style.clipPath = `inset(0px 0px ${(XSH - h).toFixed(2)}px ${(XW - w).toFixed(2)}px round ${r.toFixed(2)}px)`;
+        shapeEl.style.transform = over ? `scale(${(1 + over * 0.05).toFixed(4)})` : '';
+        const box = `scale(${(w / XW).toFixed(4)}, ${(h / hs.p).toFixed(4)})${over ? ` scale(${(1 + over * 0.05).toFixed(4)})` : ''}`;
+        xShEl.style.transform = box; xEdgeEl.style.transform = box;
+        xShEl.style.opacity = pc.toFixed(3); xEdgeEl.style.opacity = (pc * pc).toFixed(3);
+        edgeEl.style.opacity = (1 - clamp01(pc * 3)).toFixed(3);
+        if (mode === 'shown') shEl.style.opacity = (1 - pc).toFixed(3);
+      }
+      function stepExpand(dt) {
+        if (!ex.active && !hs.active) return false;
+        const a = H.stepNormalizedSpring(ex, dt);
+        const b = H.stepScalarSpring(hs, dt, 300, 30, 0.3, 1);
+        morph();
+        if (!a && !ex.active && ex.target === 0 && ex.p <= 0.001) setTimeout(collapsedSettled, 0);
+        return a || b;
+      }
+
       /* ---------- timelines ---------- */
       function step(dt) {
+        const x = stepExpand(dt);
+        const y = stepAnim(dt);
+        return x || y;
+      }
+      function stepAnim(dt) {
         if (!anim) return false;
         const ms = (anim.t += dt * 1000 / (window.__laSlow || 1)); // __laSlow: debug slow-motion
         if (anim.kind === 'split') {
@@ -26778,6 +26851,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
 
       /* ---------- layout reserve (右上角: the terminal island slides left to make room) ---------- */
       const reserveOn = () => mode !== 'hidden';
+      const reserveW = () => (!reserveOn() ? 0 : (expanded || ex.p > 0.02) ? XW + GAP + 16 : OUT + 16);
       // Outside the spring frame: kicking the terminal's spring from inside a step could land after the loop decided to stop.
       const syncReserve = () => setTimeout(() => window.__centerLiveSync?.(), 0);
 
@@ -26840,8 +26914,9 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       }
       function paintList() {
         const p = primary();
-        listEl.innerHTML = tasks.map((t) => `
-          <div class="la-row${t === p ? ' is-primary' : ''}" data-id="${t.id}" ${t.failed ? 'data-tone="err"' : ''} style="--la-tone:${t.failed ? 'var(--la-err)' : KINDS[t.kind].tone}">
+        headN.textContent = `${tasks.length} 项进行中`;
+        listEl.innerHTML = tasks.map((t, i) => `
+          <div class="la-row la-st${t === p ? ' is-primary' : ''}" data-id="${t.id}" ${t.failed ? 'data-tone="err"' : ''} style="--la-tone:${t.failed ? 'var(--la-err)' : KINDS[t.kind].tone};--d:${(0.04 + i * 0.03).toFixed(2)}s">
             <span class="la-row-ico">${t.failed ? I.err : I[t.kind]}</span>
             <span class="la-row-name">${t.name}</span>
             <span class="la-row-sub">${subLine(t)}</span>
@@ -26864,7 +26939,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
           if (shownId == null) paintFace(p); else faceSwap(() => paintFace(p));
         } else if (p && p.id === shownId) paintValue(p);
         paintCount();
-        if (structure) paintList(); else tickList();
+        if (structure) { paintList(); if (expanded) resize(); } else tickList();
       }
 
       /* ---------- split / merge ---------- */
@@ -26883,6 +26958,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         kick();
       }
       function merge(label, sub, icon, tone) {
+        if (expanded || ex.p > 0.01) { whenCollapsed(() => merge(label, sub, icon, tone)); setExpanded(false); return; }
         mode = 'merging';
         layer.classList.remove('panel-open', 'pinned');
         faceEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-in', fill: 'forwards' }).onfinish = function () { faceEl.style.opacity = '0'; this.cancel(); };
@@ -26941,6 +27017,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
           refresh(true);
           return;
         }
+        if (expanded && tasks.length === 1) { t.finishing = false; whenCollapsed(() => complete(t)); setExpanded(false); return; }
         // ring closes into ✓, holds ~0.5s, then merges home (or hands over to the next task)
         ringRun.style.strokeDashoffset = '0';
         valEl.textContent = t.kind === 'rec' ? fmt(t.elapsed) : '100%';
@@ -26961,7 +27038,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         refresh(true);
         if (mode === 'shown' || mode === 'splitting') {
           if (primary() === t) { paintFace(t); }
-          if (!reduce()) dropEl.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(2px)' }, { transform: 'translateX(0)' }], { duration: 380, easing: 'ease-out' });
+          if (!reduce() && !expanded) { const at = (dx) => ({ transform: `translate3d(${-OUT + dx}px, 0, 0) scale(1, 1)` }); posEl.animate([at(0), at(-4), at(4), at(-3), at(2), at(0)], { duration: 380, easing: 'ease-out' }); }
         }
       }
       function retry(t) {
@@ -26971,6 +27048,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       function remove(t) {
         const i = tasks.indexOf(t); if (i < 0) return;
         tasks.splice(i, 1);
+        if (!tasks.length && (expanded || ex.p > 0.01)) { tasks.push(t); whenCollapsed(() => remove(t)); setExpanded(false); return; }
         if (!tasks.length) {
           mode = 'leaving';
           layer.classList.remove('panel-open', 'pinned');
@@ -26981,25 +27059,68 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         shownId = null; refresh(true);
       }
 
-      /* ---------- pointer: hover opens the list; click pins it (a failure opens straight to its reason) ---------- */
-      let hoverT = 0;
-      const openPanel = (on) => { clearTimeout(hoverT); if (on && mode !== 'shown') return; layer.classList.toggle('panel-open', on); };
-      layer.addEventListener('pointerenter', () => { clearTimeout(hoverT); hoverT = setTimeout(() => openPanel(true), 120); });
-      layer.addEventListener('pointerleave', () => { clearTimeout(hoverT); if (!layer.classList.contains('pinned')) hoverT = setTimeout(() => openPanel(false), 220); });
-      dropEl.addEventListener('click', () => {
-        const pin = !layer.classList.contains('pinned');
-        layer.classList.toggle('pinned', pin); openPanel(pin);
-      });
+      /* ---------- expand / collapse (click the droplet; Esc; a desktop click — via the host's dock rules) ---------- */
+      function whenCollapsed(fn) { if (!expanded && ex.p <= 0.001 && !ex.active) fn(); else afterCollapse.push(fn); }
+      function collapsedSettled() {
+        if (expanded || ex.active) return;
+        layer.classList.remove('is-expanded');
+        setColumnYield(0); syncReserveNow();
+        afterCollapse.splice(0).forEach((fn) => fn());
+      }
+      const syncReserveNow = () => window.__centerLiveSync?.();
+      function panelRect() { // event-time read: where the open panel will sit (viewport)
+        const d = dropEl.getBoundingClientRect();
+        return { l: d.right - XW, t: d.top, r: d.right, b: d.top + hx };
+      }
+      function setColumnYield(px) { window.CardColumn?.setYield?.(px); }
+      function columnYieldFor() {
+        const c = window.CardColumn?.rect?.(); if (!c) return 0;
+        const p = panelRect();
+        return p.r > c.l - 8 && p.l < c.r ? Math.max(0, Math.ceil(p.b + 12 - c.t)) : 0; // 右上角: the card column steps down under the panel
+      }
+      function measure() { hx = Math.max(40, Math.ceil(xEl.offsetHeight)); layer.style.setProperty('--la-hx', `${hx}px`); return hx; }
+      function resize() { // tasks changed while open: the panel eases to its new height; the column follows
+        measure();
+        if (Math.abs(hs.target - hx) > 0.5) { H.kickSpring(hs, hx); }
+        setColumnYield(columnYieldFor());
+      }
+      function setExpanded(on) {
+        if (on === expanded) return;
+        if (on && (mode !== 'shown' || anim)) return;
+        expanded = on;
+        if (on) {
+          paintList(); measure();
+          hs.p = hs.target = hx; hs.v = 0; hs.active = false;
+          layer.classList.add('is-expanded');
+          H.notifyExpanded?.('live');
+          window.ZStack?.raise?.('center');
+          const vertical = !!H.topology?.getCenterMetrics?.()?.dockRight;
+          const yieldPx = columnYieldFor();
+          syncReserveNow(); setColumnYield(yieldPx); // neighbours start giving way first
+          setTimeout(() => { if (expanded) { H.kickSpring(ex, 1); } }, (vertical || yieldPx) && !reduce() ? 110 : 0);
+        } else {
+          layer.classList.remove('is-expanded');
+          H.kickSpring(ex, 0);
+        }
+        if (reduce()) { ex.p = ex.target; ex.v = 0; ex.active = false; morph(); if (!on) collapsedSettled(); }
+      }
+      dropEl.addEventListener('click', () => setExpanded(!expanded));
+      headEl.addEventListener('click', () => setExpanded(false));
       listEl.addEventListener('click', (e) => {
         const b = e.target.closest('[data-act]'); if (!b) return;
         const t = tasks.find((x) => String(x.id) === b.closest('.la-row').dataset.id); if (!t) return;
         if (b.dataset.act === 'retry') retry(t); else remove(t);
       });
-      document.addEventListener('pointerdown', (e) => { if (!layer.contains(e.target)) { layer.classList.remove('pinned'); openPanel(false); } }, true);
+      window.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || !expanded) return;
+        if (window.ZStack && !window.ZStack.isTop('center')) return;
+        e.preventDefault(); e.stopImmediatePropagation(); setExpanded(false);
+      }, true);
+      H.registerDock?.('live', { zone: 'top-center', anchorEl: layer, shellEls: [layer], isExpanded: () => expanded, collapse: () => setExpanded(false) });
 
       window.LiveActivity = {
         follow(x, y, vis) { follow.x = x; follow.y = y; follow.vis = vis; if (mode !== 'hidden') applyLayer(); },
-        reserve: () => (reserveOn() ? OUT + 16 : 0),
+        reserve: reserveW,
         start: add, complete: () => complete(), fail: () => fail(),
         more() { const have = new Set(tasks.map((t) => t.kind)); const k = ['copy', 'download', 'build'].find((x) => !have.has(x)) || 'copy'; return add(k); },
         state: () => ({ mode, tasks: tasks.map((t) => ({ id: t.id, kind: t.kind, failed: t.failed, p: t.total ? +(t.done / t.total).toFixed(3) : t.elapsed })) }),
