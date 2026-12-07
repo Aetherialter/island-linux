@@ -4484,7 +4484,7 @@
 
     #leftDrawer {
       position: fixed !important;
-      right: calc(var(--ld-gap) + var(--ld-edge, 0px));
+      right: var(--ld-gap);
       top: var(--ld-top);
       bottom: var(--ld-bottom);
       width: var(--ld-width, 20vw);
@@ -4507,7 +4507,7 @@
     /* Warm-up: rasterise the (still off-screen, invisible) drawer while the pointer dwells on the edge */
     #leftDrawer.is-warming { visibility: visible; transition: none !important; }
     #leftDrawer.is-open {
-      transform: translate3d(0, 0, 0);
+      transform: translate3d(calc(-1 * var(--ld-edge, 0px)), 0, 0);
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
@@ -5520,8 +5520,8 @@
       50% { transform: scale(1.08) translate(6px, -4px); }
     }
     #leftIsland { transition: border-color 0.8s ease, box-shadow 0.38s ease, opacity 0.35s ease; }
-    .xf-host { display: grid !important; grid-template-columns: minmax(0, 1fr); }
-    .xf-host > .xf-layer { grid-area: 1 / 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; will-change: transform, opacity, filter; }
+    .xf-text-host { display: grid !important; grid-template-columns: minmax(0, 1fr); align-items: center; justify-items: start; }
+    .xf-text-host > .xf-text-layer { grid-area: 1 / 1; display: block; width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; will-change: transform, opacity, filter; }
     .vinyl-xfade { position: absolute !important; inset: 0; z-index: 5; pointer-events: none; }
     .vinyl-xfade .vinyl-label-core > *, .vinyl-xfade .vinyl-label-core svg { visibility: hidden !important; }
     .pp-glyph, .pp-glyph-old { transform-box: fill-box; transform-origin: center; }
@@ -15186,26 +15186,26 @@ function initCenterIsland({ H, services, apis }) {
     function xfadeText(el, text, o) {
       if (!el) return;
       o = o || {};
-      const animating = el.classList.contains('xf-host');
+      const animating = el.classList.contains('xf-text-host');
       const cur = animating ? el._xfTarget : el.textContent;
       if (cur === text) return;
       const oldText = animating ? (el._xfTarget ?? '') : el.textContent;
       el._xfTarget = text;
       if (prefersReducedMotion || !el.getClientRects().length || !oldText) {
-        el.classList.remove('xf-host');
+        el.classList.remove('xf-text-host');
         el.textContent = text;
         return;
       }
       const d = o.dir || 1;
       const dx = o.axis === 'x' ? 14 * d : 0;
       const dy = o.axis === 'x' ? 0 : 7 * d;
-      el.classList.add('xf-host');
+      el.classList.add('xf-text-host');
       el.innerHTML = '';
       const nu = document.createElement('span');
-      nu.className = 'xf-layer';
+      nu.className = 'xf-text-layer';
       nu.textContent = text;
       const old = document.createElement('span');
-      old.className = 'xf-layer xf-old';
+      old.className = 'xf-text-layer xf-old';
       old.setAttribute('aria-hidden', 'true');
       old.textContent = oldText;
       el.append(nu, old);
@@ -15219,7 +15219,7 @@ function initCenterIsland({ H, services, apis }) {
       ], { duration: 460, delay: (o.delay || 0) + 50, easing: 'cubic-bezier(0.2, 0.85, 0.25, 1)', fill: 'both' });
       a.onfinish = () => {
         if (!el.contains(nu) || el._xfTarget !== text) return;
-        el.classList.remove('xf-host');
+        el.classList.remove('xf-text-host');
         el.textContent = text;
       };
     }
@@ -16535,10 +16535,14 @@ function initCenterIsland({ H, services, apis }) {
       if (meta.reason === 'lyric') {
         const full = formatMediaFallbackLine(snap);
         if ($('lyricLine')) {
+          $('lyricLine').classList.remove('xf-text-host');
+          $('lyricLine')._xfTarget = full;
           $('lyricLine').textContent = full;
           triggerLyricSwap($('lyricLine'));
         }
         if ($('fusionExpLyric')) {
+          $('fusionExpLyric').classList.remove('xf-text-host');
+          $('fusionExpLyric')._xfTarget = full;
           $('fusionExpLyric').textContent = full;
           if (state.fusionExpanded) triggerLyricSwap($('fusionExpLyric'));
         }
@@ -18170,15 +18174,19 @@ function initRightDock({ H, services, apis }) {
       const collapsedRestW = state.vertical
         ? LAYOUT_TOKENS.RIGHT_VERTICAL_W
         : Math.max(LAYOUT_TOKENS.RIGHT_MIN_COLLAPSED_W, lastHorizontalCollapsedW, collapsedWidth);
-      const effectiveW = state.activePanel
-        ? computeTargetBox(state.activePanel).w
-        : collapsedRestW;
+      const targetBox = state.activePanel ? computeTargetBox(state.activePanel) : { w: collapsedRestW, h: collapsedHeight };
+      const effectiveW = targetBox.w;
       return {
         vertical: state.vertical,
         activePanel: state.activePanel,
         rightFused: extMerge.fused,
         collapsedW: effectiveW,
         collapsedRestW,
+        collapsedH: collapsedHeight,
+        targetW: targetBox.w,
+        targetH: targetBox.h,
+        targetTop: state.vertical ? 70 : LAYOUT_TOKENS.TOP_Y,
+        targetRightEdge: state.vertical ? 14 : LAYOUT_TOKENS.RIGHT_EDGE_PAD,
         rightEdgeLeftX: winW - LAYOUT_TOKENS.RIGHT_EDGE_PAD - effectiveW
       };
     }
@@ -18404,6 +18412,7 @@ function initRightDock({ H, services, apis }) {
 
     function syncDockGeometry(immediate = false) {
       const cbox = measureCollapsedBox(false);
+      syncRightTopology();
       cwSpring.target = cbox.w;
       chSpring.target = cbox.h;
       crSpring.target = cbox.r;
@@ -18561,9 +18570,9 @@ function initRightDock({ H, services, apis }) {
           state.powerDrawerOpen = false;
         }
       }
+      syncRightTopology();
       updatePanelsDom(prevVisibleKey);
       syncDockGeometry(false);
-      syncRightTopology();
       H.emit(EVENTS.DOCK_LAYOUT, { source: 'right-panel', activePanel: state.activePanel });
       H.wakeIdle();
     }
@@ -24546,12 +24555,24 @@ window.TerminalIslandAPI = apiRegistry.terminal;
 
     /* ---------- where the deck sits: never over the open drawer / an open right panel ---------- */
     function place() {
-      const vw = window.innerWidth;
+      const vw = document.documentElement.clientWidth || window.innerWidth;
       let right = 16;
       const d = $('leftDrawer');
-      if (d && drawerOpen()) right = Math.max(right, vw - d.offsetLeft + 12); // layout position, ignores the slide transform
+      const ldEdge = Number(document.documentElement.dataset.ldEdge || 0);
+      if (d && drawerOpen()) right = Math.max(right, vw - d.offsetLeft + ldEdge + 12); // layout position + GPU edge shift, ignores open/close slide transform
       const rs = $('rightDockShell');
-      if (rs && rs.classList.contains('expanded')) { const r = rs.getBoundingClientRect(); if (r.bottom > 60) right = Math.max(right, vw - r.left + 12); }
+      if (rs && rs.classList.contains('expanded')) {
+        const rm = window.UnifiedHost?.topology?.getRightMetrics?.();
+        if (rm && rm.activePanel && rm.targetW > 0) {
+          const tTop = rm.targetTop ?? 14;
+          const tBottom = tTop + (rm.targetH ?? 0);
+          const rEdge = rm.targetRightEdge ?? (rm.vertical ? 14 : 16);
+          if (tBottom > 60) right = Math.max(right, rEdge + rm.targetW + 12);
+        } else {
+          const r = rs.getBoundingClientRect();
+          if (r.bottom > 60) right = Math.max(right, vw - r.left + 12);
+        }
+      }
       // Round 25: in the right-docked layout the bar owns the right edge (14px margin + 46px rail),
       // so the card deck starts left of it. The system pill already drops below the bar, so it keeps the panel-only offset.
       const hudNext = 0; // Round 26: the pill's top-row lane never meets the drawer or the card deck.
@@ -24586,7 +24607,8 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     let returnTimer2 = 0;
     let returnTimer = 0;
     const watch = new MutationObserver(() => place());
-    ['leftDrawer', 'rightDockShell', 'rightDockAnchor'].forEach((id) => { const el = $(id); if (el) watch.observe(el, { attributes: true, attributeFilter: ['class'] }); });
+    ['leftDrawer', 'rightDockShell', 'rightDockAnchor'].forEach((id) => { const el = $(id); if (el) watch.observe(el, { attributes: true, attributeFilter: ['class', 'data-mode'] }); });
+    window.addEventListener('leftdrawer:edge', () => place());
     window.addEventListener('resize', () => place());
 
     /* ---------- Round 28: pill lane ----------
@@ -24615,6 +24637,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       return { l: dR - deck.offsetWidth, t: deck.offsetTop, r: dR, b: deck.offsetTop + h };
     }
     function laneCompute() {
+      place();
       const hud = $('unifiedHudIsland');
       if (!hud || !hud.classList.contains('hud-follow')) return null;
       const w = hud.offsetWidth; const h = hud.offsetHeight;
@@ -24622,7 +24645,24 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       const baseX = parseFloat(hud.style.getPropertyValue('--hud-x')) || (vw - 16);
       const baseY = parseFloat(hud.style.getPropertyValue('--hud-y')) || deck.offsetTop;
       const hard = [];
-      document.querySelectorAll(LANE_HARD).forEach((el) => { if (el.id === 'evPreview') return; const r = visRect(el); if (r) hard.push(r); });
+      document.querySelectorAll(LANE_HARD).forEach((el) => {
+        if (el.id === 'evPreview') return;
+        if (el.id === 'rightDockShell') {
+          const rm = window.UnifiedHost?.topology?.getRightMetrics?.();
+          if (rm && !el.classList.contains('is-shell-hidden')) {
+            const tw = rm.activePanel ? (rm.targetW || rm.collapsedW) : (rm.collapsedRestW || rm.collapsedW);
+            const th = rm.activePanel ? (rm.targetH || 40) : (rm.collapsedH || 40);
+            const rEdge = rm.targetRightEdge ?? (rm.vertical ? 14 : 16);
+            const tTop = rm.targetTop ?? (rm.vertical ? 70 : 14);
+            if (tw > 4 && th > 4) {
+              hard.push({ l: vw - rEdge - tw, t: tTop, r: vw - rEdge, b: tTop + th });
+              return;
+            }
+          }
+        }
+        const r = visRect(el);
+        if (r) hard.push(r);
+      });
       const col = cardColumn(); if (col) hard.push(col);
       const soft = [];
       const dc = visRect($('demoCard')); if (dc) soft.push(dc);
@@ -24809,7 +24849,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
 
     const laneWatch = new MutationObserver(() => laneSoon(true));
     ['leftDrawer', 'rightDockShell', 'evSearch', 'evPreview', 'terminalIsland', 'leftIsland', 'proxyIsland', 'midFusedIsland', 'termLeftFusedIsland', 'rightFusedIsland', 'demoCard']
-      .forEach((id) => { const el = $(id); if (el) laneWatch.observe(el, { attributes: true, attributeFilter: ['class', 'aria-hidden', 'aria-expanded'] }); });
+      .forEach((id) => { const el = $(id); if (el) laneWatch.observe(el, { attributes: true, attributeFilter: ['class', 'data-mode', 'aria-hidden', 'aria-expanded'] }); });
     const twl = $('terminalWindowsLayer');
     if (twl) laneWatch.observe(twl, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
     window.addEventListener('resize', () => laneSoon(true));
@@ -25002,9 +25042,28 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       slot.style.transition = '';
 
       // Entrance: grow out of the island that raised it.
-      const from = reduce() ? null : PLACES[n.origin === 'center' ? 'center' : 'right']?.();
+      let from = reduce() ? null : PLACES[n.origin === 'center' ? 'center' : 'right']?.();
       const done = () => { startTimer(items[0]); it.onShown?.(); };
-      if (from) {
+      // Round 34: in 右上角 the right dock is a tall vertical rail beside the card column. Growing out of the whole rail
+      // started the card at ~90% height and swept it across the preview / pill below. Instead the card slides out of the
+      // rail while unfolding downwards from its own top edge, on the same spring (curve + duration) that pushes the
+      // preview and the pill down — so its bottom edge can never get ahead of what sits under it.
+      if (from && from.height > from.width * 1.5) {
+        const cs = getComputedStyle(document.documentElement);
+        const scale = parseFloat(cs.getPropertyValue('--spring-dur-scale')) || 1;
+        const ease = (cs.getPropertyValue('--spring-ease') || '').trim() || 'cubic-bezier(0.32, 1.18, 0.45, 1)';
+        const w = deck.offsetWidth;
+        const dx = from.left + from.width / 2 - (window.innerWidth - 16 + shift - w / 2);
+        const sx = Math.max(0.2, Math.min(0.9, from.width / w));
+        card.style.transformOrigin = '50% 0';
+        const a = card.animate([
+          { transform: `translate3d(${dx.toFixed(1)}px, 0, 0) scale(${sx.toFixed(3)}, 0.001)`, opacity: 0 },
+          { opacity: 1, offset: 0.3 },
+          { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 },
+        ], { duration: 520 * scale, delay: 16, fill: 'backwards', easing: ease }); // one frame behind: the push starts first
+        a.onfinish = () => { card.style.transformOrigin = ''; done(); };
+        a.oncancel = () => { card.style.transformOrigin = ''; };
+      } else if (from) {
         const w = deck.offsetWidth;
         const fx = from.left + from.width / 2;
         const fy = from.top + from.height / 2;
@@ -26180,32 +26239,46 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       }
     };
     // When the right island is parked as a vertical bar on the right edge (位置：右上角), the drawer
-    // slides out just to its left instead of covering it. Re-measured only when that layout changes.
+    // slides smoothly to its left via GPU transform (--ld-edge) in lockstep with the bar's morph.
     const rdAnchor = document.getElementById('rightDockAnchor');
     const rdShell = document.getElementById('rightDockShell');
+    const VERTICAL_RAIL_EDGE = 14 + 46;
     let lastEdge = -1;
-    const measureEdge = () => {
+    const setEdge = (edge) => {
+      if (edge === lastEdge) return;
+      lastEdge = edge;
+      docEl.dataset.ldEdge = String(edge);
+      docEl.style.setProperty('--ld-edge', `${edge}px`);
+      window.dispatchEvent(new CustomEvent('leftdrawer:edge', { detail: { edge } }));
+    };
+    const syncEdgeImmediate = () => {
+      const vertical = Boolean(rdAnchor && rdAnchor.classList.contains('is-vertical'));
+      setEdge(vertical ? VERTICAL_RAIL_EDGE : 0);
+    };
+    const measureEdgeSettled = () => {
       if (rdShell && rdShell.classList.contains('expanded')) return; // keep the resting value while a panel is open
-      let edge = 0;
-      if (rdAnchor && rdShell && rdAnchor.classList.contains('is-vertical')) {
+      if (!rdAnchor || !rdAnchor.classList.contains('is-vertical')) {
+        setEdge(0);
+        return;
+      }
+      let edge = VERTICAL_RAIL_EDGE;
+      if (rdShell) {
         const sb = rdShell.getBoundingClientRect();
         if (sb.width > 0) edge = Math.max(0, Math.round(window.innerWidth - sb.left));
       }
-      if (edge !== lastEdge) {
-        lastEdge = edge;
-        docEl.style.setProperty('--ld-edge', `${edge}px`);
-      }
+      setEdge(edge);
     };
     measureBars();
-    measureEdge();
-    window.addEventListener('resize', () => { measureBars(); measureEdge(); });
+    syncEdgeImmediate();
+    window.addEventListener('resize', () => { measureBars(); measureEdgeSettled(); });
     if (window.ResizeObserver && taskbar) new ResizeObserver(measureBars).observe(taskbar);
     if (rdAnchor) {
       let edgeTimer = 0;
       new MutationObserver(() => {
+        // Trigger the GPU transform glide immediately alongside #rightDockAnchor.is-vertical
+        syncEdgeImmediate();
         clearTimeout(edgeTimer);
-        // let the bar finish its own morph before measuring
-        edgeTimer = setTimeout(measureEdge, 700);
+        edgeTimer = setTimeout(measureEdgeSettled, 700);
       }).observe(rdAnchor, { attributes: true, attributeFilter: ['class'] });
     }
 
