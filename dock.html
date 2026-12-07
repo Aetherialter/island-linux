@@ -12954,6 +12954,7 @@ function computeEnvelopeGrowth({
 
 __exp["computeMergeHandoffAlpha"] = computeMergeHandoffAlpha;
 __exp["computeEnvelopeGrowth"] = computeEnvelopeGrowth;
+window.__fusedShell = Object.assign(window.__fusedShell || {}, { computeMergeHandoffAlpha, computeEnvelopeGrowth }); // Round 38: live-activity pair
   };
 
   __mods["modules/center-island.js"] = function(__req, __exp) {
@@ -12961,6 +12962,7 @@ const { EVENTS, FUSION_SPRING_TUNING, LAYOUT_TOKENS } = __req("core/constants.js
 const { createDragController, safeReleasePointerCapture, safeSetPointerCapture } = __req("core/drag-controller.js");
 const { computeMergeHandoffAlpha } = __req("core/fused-shell.js");
 const { computeFusionBoostV } = __req("core/physics.js");
+window.__fusedShell = Object.assign(window.__fusedShell || {}, { computeFusionBoostV, FUSION_SPRING_TUNING }); // Round 38
 const { formatMediaFallbackLine } = __req("services/media-service.js");
 
 function initCenterIsland({ H, services, apis }) {
@@ -13692,9 +13694,11 @@ function initCenterIsland({ H, services, apis }) {
       leftEl.style.width = `${drawLw.toFixed(2)}px`;
       leftEl.style.height = `${drawLh.toFixed(2)}px`;
       leftEl.style.borderRadius = `${drawLr.toFixed(2)}px`;
-      leftEl.style.opacity = effLeftOpacity.toFixed(3);
-      leftEl.classList.toggle('is-shell-hidden', effLeftOpacity <= 0.004 || (tlActive && extLeftMerge.hidden));
-      leftEl.style.pointerEvents = (effLeftOpacity > 0.25 && fpClamped < 0.6 && !(tlActive && extLeftMerge.hidden)) ? 'auto' : 'none';
+      const laUnder = window.LiveActivity?.hostUnder?.() ?? 1; // Round 38: under the droplet's fused capsule
+      const leftShown = effLeftOpacity * laUnder;
+      leftEl.style.opacity = leftShown.toFixed(3);
+      leftEl.classList.toggle('is-shell-hidden', leftShown <= 0.004 || (tlActive && extLeftMerge.hidden));
+      leftEl.style.pointerEvents = (leftShown > 0.25 && fpClamped < 0.6 && !(tlActive && extLeftMerge.hidden)) ? 'auto' : 'none';
       leftEl.style.transform = `translate3d(${drawLeftX.toFixed(2)}px, ${leftRubber.y.toFixed(2)}px, 0)`;
       leftEl.style.zIndex = (lp >= pp) ? '20' : '15';
       // Round 35/37: the droplet hangs off the left island — or off the fused 1+2 island while they are fused (follows the hand-off)
@@ -13702,7 +13706,10 @@ function initCenterIsland({ H, services, apis }) {
         drawLeftX + (clampedFusedDraw - drawLeftX) * fpClamped,
         leftRubber.y + (splitWaistPinch * 0.5 + fusionRubber.y * (1 - feClamped) + 1 - leftRubber.y) * fpClamped,
         Math.max(effLeftOpacity, fusedShellAlpha) * Math.max(0, 1 - Math.max(lp, feClamped) * 2),
-        { fused: fpClamped > 0.5, open: Math.max(lp, feClamped) });
+        { fused: fpClamped > 0.5, open: Math.max(lp, feClamped), host: { // the host's drawn rect (left island ↔ fused 1+2 bar)
+          x: drawLeftX + (clampedFusedDraw - drawLeftX) * fpClamped,
+          y: leftRubber.y + (splitWaistPinch * 0.5 + fusionRubber.y * (1 - feClamped) - leftRubber.y) * fpClamped,
+          w: drawLw + (fusedDrawW - drawLw) * fpClamped, h: drawLh + (fusedDrawH - drawLh) * fpClamped } });
 
       const midActive = !state.dockRight && extMidMerge.active && fpClamped < 0.01 && pp < 0.01;
       const drawPw = midActive ? Math.max(36, pw + extMidMerge.wDelta) : pw;
@@ -13726,9 +13733,10 @@ function initCenterIsland({ H, services, apis }) {
       fusedEl.style.height = `${fusedDrawH.toFixed(2)}px`;
       fusedEl.style.borderRadius = `${fusedDrawR.toFixed(2)}px`;
       fusedEl.style.transform = `translate3d(${clampedFusedDraw.toFixed(2)}px, ${(splitWaistPinch * 0.5 + fusionRubber.y * (1 - feClamped)).toFixed(2)}px, 0)`;
-      fusedEl.style.opacity = fusedShellAlpha.toFixed(3);
-      fusedEl.classList.toggle('is-shell-hidden', fusedShellAlpha <= 0.004);
-      fusedEl.style.pointerEvents = fusedShellAlpha > 0.55 ? 'auto' : 'none';
+      const fusedShown = fusedShellAlpha * laUnder; // Round 38
+      fusedEl.style.opacity = fusedShown.toFixed(3);
+      fusedEl.classList.toggle('is-shell-hidden', fusedShown <= 0.004);
+      fusedEl.style.pointerEvents = fusedShown > 0.55 ? 'auto' : 'none';
       fusedEl.classList.toggle('is-animating', fusionSpring.active || fusionExpandSpring.active || dragPhys.active);
 
       if (!state.dockRight) {
@@ -13997,6 +14005,7 @@ function initCenterIsland({ H, services, apis }) {
     window.__centerLiveHost = { // Round 37: the droplet welded to an island opens that island (music on top, tasks below)
       openLeft: () => { if (state.fusedMode) return; syncLeftHeight(state.openMode !== 'left'); setOpenMode('left'); },
       openFusion: () => { if (state.fusedMode) setFusionExpanded(true, 'left'); },
+      render: () => renderIslands(), // Round 38: the droplet's fusion spring redraws the host while it hands off
       syncHeights: (immediate) => { syncLeftHeight(immediate || state.openMode !== 'left'); if (state.fusionExpanded) syncFusionExpandedHeight(false); },
     };
 
@@ -26650,6 +26659,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     }
     #liveAct .la-count.on { opacity: 1; transform: scale(1); }
     #liveAct .la-count span { display: block; }
+    #liveAct .la-count span.out { pointer-events: none; }
     /* Round 36: click → the droplet morphs open like the islands (same normalized spring), anchored at its top-right
        corner, growing LEFT and DOWN. The fill is one pre-rendered shape revealed by a clip that follows the spring;
        edge + shadow are their own boxes scaled from the top-right (transform) and cross-faded (opacity). */
@@ -26700,15 +26710,35 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     :is(#liveAct, .la-isl) .la-list.can-more { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent); }
     /* Round 37: no click while the last task closes (✓ hold / merge) */
     #liveAct.is-closing .la-drop { pointer-events: none; cursor: default; }
-    /* Round 37: welded to its neighbour — one capsule. Once the droplet's end is tucked past the island's edge (cut by the
-       static clip box), its right corners square off, it takes the island's fill and sits just above the island's edge
-       (so the island's shadow falls under it), and the island's left corners square off: one outline, no seam. */
-    #liveAct.is-tucked { z-index: 21; }
-    #desktopRoot.glass-cream #liveAct.is-tucked { --la-fill: var(--cr-fill); }
-    #liveAct.is-tucked :is(.la-edge, .la-shadow, .la-shape) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-    #leftIsland.la-welded, #fusedIsland.la-welded { border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important; border-left-color: transparent !important; }
+    /* Round 38: fused with its neighbour = a real fused island (#laFusedIsland, .fused-super-island), drawn by the same
+       envelope / hand-off primitives as every other fused pair. Its first zone carries the task ring. */
+    #laFusedIsland { z-index: 22; }
+    #laFusedIsland .la-cap-task { position: relative; gap: 6px; }
+    #laFusedIsland .la-cap-ring { position: relative; width: 24px; height: 24px; flex: none; color: var(--la-tone, #c9714d); }
+    #laFusedIsland .la-cap-ring > svg { position: absolute; inset: 0; width: 24px; height: 24px; transform: rotate(-90deg); }
+    #laFusedIsland .la-cap-ring circle { fill: none; stroke-width: 2.6; }
+    #laFusedIsland .la-cap-ring .la-cap-track { stroke: rgba(255, 255, 255, 0.16); }
+    #desktopRoot.glass-cream #laFusedIsland .la-cap-ring .la-cap-track { stroke: rgba(92, 70, 40, 0.13); }
+    #laFusedIsland .la-cap-ring .la-cap-run { stroke: currentColor; stroke-linecap: round; transition: stroke-dashoffset 0.32s linear; }
+    #laFusedIsland .la-cap-ico { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+    #laFusedIsland .la-cap-ico svg { width: 12px; height: 12px; }
+    #laFusedIsland .la-cap-ico .la-rec-dot { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #e0483e; animation: laRecPulse 1.6s ease-in-out infinite; }
+    #laFusedIsland .la-cap-glyph, #laFusedIsland .la-cap-check { position: absolute; display: flex; transition: opacity 0.18s ease, transform 0.34s var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1)); }
+    #laFusedIsland .la-cap-check { opacity: 0; transform: scale(0.4); }
+    #laFusedIsland.is-done .la-cap-check { opacity: 1; transform: scale(1); }
+    #laFusedIsland.is-done .la-cap-glyph { opacity: 0; transform: scale(0.5); }
+    #laFusedIsland.is-done .la-cap-ring { color: #4f8a5f; }
+    #laFusedIsland[data-tone="err"] .la-cap-ring, #laFusedIsland[data-tone="err"] .la-cap-val { color: #c4493a; }
+    #laFusedIsland .la-cap-val { min-width: 30px; font-variant-numeric: tabular-nums; }
+    #laFusedIsland .la-cap-n { position: absolute; left: -7px; top: -5px; min-width: 15px; height: 13px; padding: 0 4px; border-radius: 7px; font-size: 9px; font-weight: 700; line-height: 13px; text-align: center;
+      background: var(--cr-text, #f2efe9); color: var(--cr-fill-solid, #16181e); opacity: 0; transform: scale(0.5); transition: opacity 0.18s ease, transform 0.36s var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1)); pointer-events: none; }
+    #laFusedIsland .la-cap-n.on { opacity: 1; transform: scale(1); }
+    #laFusedIsland .la-cap-host { gap: 8px; }
+    #laFusedIsland .la-cap-host .la-cap-proxy { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+    /* the expanded panel's shadow lives outside the droplet's clip box (that box ends 3px inside the island and used to cut it) */
+    #liveAct .la-xpos { position: absolute; top: 0; left: 0; width: 84px; height: 40px; transform-origin: 0 50%; pointer-events: none; will-change: transform, opacity; }
     #liveAct .la-drop { touch-action: none; }
-    #liveAct.is-dragging .la-drop { cursor: grabbing; }
+    #liveAct.is-dragging .la-drop, #laFusedIsland.is-dragging { cursor: grabbing; }
     /* the task list inside the island it is welded to (music player on top, tasks below) — pre-rendered, staggered */
     .la-isl { display: none; color: var(--la-text); }
     .la-isl.on { display: block; }
@@ -26740,6 +26770,48 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       const shapeEl = $q('.la-shape'); const xEl = $q('.la-x'); const xShEl = $q('.la-xshadow'); const xEdgeEl = $q('.la-xedge');
       const edgeEl = $q('.la-edge'); const headN = $q('.la-x-n'); const headEl = $q('.la-x-head');
       const fusedEl = document.getElementById('fusedIsland');
+      // Round 38: the expanded panel's shadow sits outside the static clip box (which ends 3px inside the island)
+      const xposEl = document.createElement('div'); xposEl.className = 'la-xpos';
+      layer.insertBefore(xposEl, layer.querySelector('.la-clip')); xposEl.appendChild(xShEl);
+      // Round 38: the fused capsule — a real fused island, built like #termLeftFusedIsland
+      const capEl = document.createElement('div');
+      capEl.id = 'laFusedIsland'; capEl.className = 'morph-island fused-super-island is-shell-hidden';
+      capEl.setAttribute('role', 'region'); capEl.setAttribute('aria-label', '实时活动与时间音乐联合条');
+      capEl.innerHTML = `<div class="grain-overlay"></div>
+        <div class="fusion-pill-content">
+          <span class="fusion-pill-zone la-cap-task inline-flex items-center shrink-0" title="点击展开 · 向左拽开分离">
+            <span class="la-cap-ring"><svg viewBox="0 0 30 30" aria-hidden="true"><circle class="la-cap-track" cx="15" cy="15" r="13"/><circle class="la-cap-run" cx="15" cy="15" r="13"/></svg>
+              <span class="la-cap-ico"><span class="la-cap-glyph"></span><span class="la-cap-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12.5 4 4 8-9"/></svg></span></span></span>
+            <span class="la-cap-val mono text-[11px] font-semibold text-white">0%</span>
+            <span class="la-cap-n mono">+1</span>
+          </span>
+          <span class="w-[1px] h-4 bg-white/15 shrink-0"></span>
+          <div class="fusion-pill-zone la-cap-host inline-flex items-center min-w-0 flex-1"></div>
+        </div>`;
+      layer.parentElement.insertBefore(capEl, layer.nextSibling);
+      const capRun = capEl.querySelector('.la-cap-run'); const capVal = capEl.querySelector('.la-cap-val');
+      const capGlyph = capEl.querySelector('.la-cap-glyph'); const capN = capEl.querySelector('.la-cap-n'); const capHost = capEl.querySelector('.la-cap-host');
+      capRun.style.strokeDasharray = (2 * Math.PI * 13).toFixed(2);
+      // the host zone mirrors the island it fused with: music badge or clock + time + date (and the proxy chip on the 1+2 bar)
+      const CLOCK = '<span class="w-5 h-5 rounded-full bg-sky-500/20 border border-sky-400/35 flex items-center justify-center text-sky-300 shrink-0"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></span>';
+      const NOTE = '<span class="w-5 h-5 rounded-md bg-gradient-to-br from-rose-500/60 to-amber-600/60 border border-white/20 flex items-center justify-center text-white shrink-0"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>';
+      const txt = (id) => document.getElementById(id)?.textContent?.trim() || '';
+      let capKey = '';
+      function paintCapHost() {
+        const music = leftEl.classList.contains('has-music');
+        const pt = document.getElementById('btnFusionProxyToggle'); const pd = document.getElementById('fusionDot');
+        const proxy = hostFused && pt ? `${txt('fusionNodeText')}|${pt.className}|${pd?.className || ''}` : '';
+        const key = [music, txt('pillTimeClock'), txt('pillTimeDate'), proxy].join('|');
+        if (key === capKey) return; capKey = key;
+        capHost.innerHTML = `${music ? NOTE : CLOCK}<span class="mono text-xs font-semibold text-white shrink-0">${txt('pillTimeClock')}</span><span class="text-[11px] text-slate-400 truncate">${txt('pillTimeDate')}</span>`
+          + (proxy ? `<span class="la-cap-proxy ${pt.className}" style="margin-left:auto"><span class="${pd?.className || 'fusion-proxy-dot'}"></span><span class="fusion-proxy-text mono text-[10px] font-medium text-emerald-200">${txt('fusionNodeText')}</span></span>` : '');
+      }
+      let capTimer = 0;
+      function paintCap() { // event-time (and once a second while fused)
+        paintCapHost();
+        clearInterval(capTimer);
+        capTimer = setInterval(() => { if (welded || fz.p > 0) paintCapHost(); else { clearInterval(capTimer); capTimer = 0; } }, 1000);
+      }
       let hostFused = false; let hostOpen = 0;              // Round 37: which island the droplet hangs off (left or the 1+2 fused one)
       const hostEl = () => (hostFused && fusedEl ? fusedEl : leftEl);
       let welded = false;                                   // Round 37: fused with its neighbour into one capsule
@@ -26780,7 +26852,8 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       const pick = (kind) => {
         const used = new Set(tasks.filter((t) => t.kind === kind).map((t) => t.name));
         const list = V[kind]; const k = pickAt[kind] = ((pickAt[kind] ?? -1) + 1) % list.length;
-        const v = [...list.slice(k), ...list.slice(0, k)].find((x) => !used.has(x.name)) || list[k];
+        const v = [...list.slice(k), ...list.slice(0, k)].find((x) => !used.has(x.name));
+        if (!v) return null;
         return { name: v.name, total: v.total, rate: () => v.r[0] + Math.random() * v.r[1] };
       };
       const pickAt = {};
@@ -26807,40 +26880,23 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       function applyLayer() {
         layer.style.transform = `translate3d(${follow.x.toFixed(2)}px, ${follow.y.toFixed(2)}px, 0)`;
         const on = mode !== 'hidden';
-        layer.style.opacity = on ? follow.vis.toFixed(3) : '0';
-        layer.classList.toggle('is-live', on && follow.vis > 0.5 && (mode === 'shown'));
-        syncSeam();
+        const v = follow.vis * dropUnder(); // Round 38: under the fused capsule the droplet fades out (solid-first hand-off)
+        layer.style.opacity = on ? v.toFixed(3) : '0';
+        layer.classList.toggle('is-live', on && v > 0.5 && (mode === 'shown'));
       }
-      // Round 37: the host island's left corners square off only while the droplet's body covers them (collapsed host).
-      let seamWant = false;
-      let seamShown = false;
-      function syncSeam() {
-        const want = mode !== 'hidden' && seamWant && hostOpen < 0.02;
-        leftEl.classList.toggle('la-welded', want && !hostFused);
-        fusedEl?.classList.toggle('la-welded', want && hostFused);
-        if (want !== seamShown) {
-          seamShown = want;
-          layer.classList.toggle('is-tucked', want);
-          if (!expanded && ex.p <= 0.001) shapeEl.style.clipPath = `inset(0px 0px ${XSH - 40}px ${XW - DW}px round ${want ? '20px 0px 0px 20px' : '20px'})`;
-        }
-      }
-      const setSeam = (on) => { if (seamWant !== on) { seamWant = on; syncSeam(); } };
 
       /* ---------- the droplet's pose (all transform / opacity) ---------- */
       // dl: droplet left edge (px, relative to the island's left edge); sx/sy: scale; op: opacity
       // neck: { op, sy } spans from the droplet's right end (minus 14) to 12px inside the island.
       let lastNudgeEl = null;
-      function pose(dl, sx, sy, op, neckOp, neckSy, nudge, tallK = 0) {
-        // tallK: 0..1 → the droplet grows to the fused island's 42px height (welded); the face keeps its proportions
-        const ty = 1 + (hostFused ? 0.05 : 0) * tallK;
-        posEl.style.transform = `translate3d(${dl.toFixed(2)}px, 0, 0) scale(${sx.toFixed(4)}, ${(sy * ty).toFixed(4)})`;
-        faceEl.style.scale = ty !== 1 ? `1 ${(1 / ty).toFixed(4)}` : '';
+      function pose(dl, sx, sy, op, neckOp, neckSy, nudge) {
+        const tf = `translate3d(${dl.toFixed(2)}px, 0, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+        posEl.style.transform = tf; xposEl.style.transform = tf;
         pose.dl = dl; pose.sx = sx;
-        posEl.style.opacity = op.toFixed(3);
+        posEl.style.opacity = op.toFixed(3); xposEl.style.opacity = op.toFixed(3);
         const dropRight = dl + DW * sx;
         const nl = dropRight - 14; const nr = 4; // ends at the island's edge: near contact it fills the rounded corner (meniscus)
-        shEl.style.opacity = (seamWant ? 1 : clamp01((-dropRight + 2) / 12)).toFixed(3);
-        pose.right = dropRight;
+        shEl.style.opacity = clamp01((-dropRight + 2) / 12).toFixed(3);
         const w = Math.max(0, nr - nl);
         neckEl.style.transform = `translate3d(${(nr - 36).toFixed(2)}px, 0, 0) scale(${(w / 36).toFixed(4)}, ${Math.max(0.02, neckSy).toFixed(4)})`;
         neckEl.style.opacity = (w > 1 ? neckOp : 0).toFixed(3);
@@ -26958,78 +27014,120 @@ window.TerminalIslandAPI = apiRegistry.terminal;
           anim = null; finishHide();
           return false;
         }
-        /* ---------- Round 37: fusing with the neighbour (mirrors the 1+2 islands: pull close → collide → one capsule) ---------- */
-        if (anim.kind === 'back') { // released short of fusing / tearing: springs back to where it rests
+        if (anim.kind === 'back') { // released short of fusing: springs back to where it rests
           const a = stepSpr(anim.sp, dt); const b = stepSpr(anim.sx, dt); const c = stepSpr(anim.nu, dt);
           const dl = anim.sp.p; const gap = -(dl + DW * anim.sx.p);
-          const k = anim.toWeld ? 1 : 0;
-          pose(dl, anim.sx.p, 1, 1, anim.toWeld ? 0 : clamp01((12 - gap) / 12), lerp(0.9, 0.3, clamp01(gap / 12)), anim.nu.p, k);
-          if (anim.toWeld) setSeam(dl + DW * anim.sx.p >= TUCK);
+          pose(dl, anim.sx.p, 1, 1, clamp01((12 - gap) / 12), lerp(0.9, 0.3, clamp01(gap / 12)), anim.nu.p);
           if (a || b || c) return true;
           anim = null; restPose(); return false;
         }
-        if (anim.kind === 'weld') { // collide: a quick squeeze into the island, a bump, then it settles flush as one capsule
-          if (!anim.sp) {
-            anim.sp = spr(anim.from, -WD, Math.max(60, anim.v || 0), 330, 24);
-            anim.sx = spr(anim.sx0 ?? 1, 1, -1.6, 420, 16);
-            anim.nu = spr(anim.nu0 ?? 0, 0, -70, 520, 17);
-            anim.tk = 0;
-          }
-          const a = stepSpr(anim.sp, dt); const b = stepSpr(anim.sx, dt); const c = stepSpr(anim.nu, dt);
-          anim.tk = Math.min(1, anim.tk + dt / 0.22);
-          const dl = anim.sp.p;
-          setSeam(dl + DW * anim.sx.p >= TUCK);
-          pose(dl, anim.sx.p, 1, 1, clamp01((6 - Math.max(0, -(dl + DW))) / 6) * (1 - anim.tk), 0.9, anim.nu.p, easeOut(anim.tk));
-          if (a || b || c || anim.tk < 1) return true;
-          anim = null; restPose(); syncReserve(); return false;
-        }
-        if (anim.kind === 'tear') { // pulled past the tear point: snaps back out to its own droplet with a thinning neck
-          if (!anim.sp) {
-            anim.sp = spr(anim.gap0, GAP, Math.max(40, anim.v || 0), 340, 20);
-            anim.sx = spr(anim.sx0 ?? 1.05, 1, 0, 520, 15);
-            anim.nu = spr(anim.nu0 ?? 3, 0, 60, 540, 19);
-            anim.at = ms;
-          }
-          const a = stepSpr(anim.sp, dt); const b = stepSpr(anim.sx, dt); const c = stepSpr(anim.nu, dt);
-          const k = clamp01((ms - anim.at) / 120);
-          const gap = anim.sp.p; const sx = anim.sx.p;
-          pose(-(gap + DW * sx), sx, 1, 1, 1 - k, lerp(0.35, 0.04, k), anim.nu.p, 1 - k);
-          if (a || b || c || k < 1) return true;
-          anim = null; restPose(); syncReserve(); return false;
-        }
-        if (anim.kind === 'absorb') { // welded and the last task is done: the ✓ part retracts into the capsule
-          // slides right into the island's edge: the clip box eats it from the right, so the capsule just gets shorter;
-          // at dl = 0 its round end lies exactly on the island's, so the island's corners can round off without a pop.
-          const e = easeInOut(ms / 380);
-          const dl = lerp(-WD, 0, e);
-          if (!anim.nu) anim.nu = spr(0, 0, -40, 520, 17);
-          const moving = stepSpr(anim.nu, dt);
-          if (ms >= 380) setSeam(false);
-          pose(dl, 1, 1, ms >= 380 ? 1 - clamp01((ms - 380) / 80) : 1, 0, 0.5, anim.nu.p, 1);
-          if (ms < 460 || moving) return true;
-          anim = null; welded = false; layer.classList.remove('is-welded'); finishHide();
-          return false;
-        }
         anim = null; return false;
       }
-      const WD = DW - 6; // welded: the droplet's end tucks 6px past the island's edge (cut there by the clip box)
-      const TUCK = 4;    // its end is past the clip edge (3px inside the island) → it may square off
-      function restPose() { // write the resting pose for the current state (no motion)
-        if (welded) { setSeam(true); pose(-WD, 1, 1, 1, 0, 0.04, 0, 1); }
-        else { setSeam(false); pose(-OUT, 1, 1, 1, 0, 0.04, 0, 0); }
+      function restPose() { pose(-OUT, 1, 1, 1, 0, 0.04, 0); }
+
+      /* ---------- Round 38: fused with the neighbour — the same path as every other fused pair ----------
+         A fusion spring (FUSION_SPRING_TUNING, boost from the release impulse) drives the solid-first hand-off
+         (computeMergeHandoffAlpha) and the shell's envelope (computeEnvelopeGrowth: collision squeeze, overshoot,
+         tear stretch + pinch). The shell is a real fused island: one background, outline and shadow. */
+      const FS = window.__fusedShell || {};
+      const TUNE = FS.FUSION_SPRING_TUNING || { speed: 0.64, mergeStiffnessMul: 0.78, mergeDampingMul: 0.7 };
+      const fz = { p: 0, v: 0, target: 0, active: false, speed: TUNE.speed }; // fusion progress
+      const sd = { p: 0, v: 0, target: 0, active: false };                      // tear drag (splitDx)
+      const ZW = 86;            // the task zone's width inside the capsule
+      let fzFrom = -OUT;        // where the droplet was when the fusion started
+      let absorbing = false;    // last task done while fused: the task zone retracts into the island
+      let host = { x: 0, y: 0, w: 222, h: 40 };
+      const smooth01 = (u) => { u = clamp01(u); return u * u * (3 - 2 * u); };
+      function handoff() {
+        const c = clamp01(fz.p);
+        return FS.computeMergeHandoffAlpha ? FS.computeMergeHandoffAlpha(c, fz.target === 1) : { shellAlpha: c, pairUnderAlpha: 1 - c };
       }
+      const fuseIdle = () => fz.p <= 0.0005 && !fz.active && fz.target === 0;
+      function dropUnder() { return absorbing ? 0 : fuseIdle() ? 1 : handoff().pairUnderAlpha; }
+      // the host island fades under the capsule the same way; while the host opens, the capsule hands back to it
+      function hostUnder() { return fuseIdle() ? 1 : Math.max(handoff().pairUnderAlpha, smooth01(hostOpen / 0.3)); }
+      let capShown = false;
+      function renderCapsule() {
+        if (fuseIdle() && !sd.active && Math.abs(sd.p) < 0.1) {
+          if (capShown) { capShown = false; capEl.style.opacity = '0'; capEl.classList.add('is-shell-hidden'); capEl.style.pointerEvents = 'none'; }
+          return;
+        }
+        capShown = true;
+        const fp = fz.p; const c = clamp01(fp);
+        const dropL = absorbing ? host.x : host.x + (pose.dl ?? -OUT);
+        const outerL = Math.min(dropL, host.x); const outerR = host.x + host.w;
+        const targetW = host.w + ZW;
+        const env = FS.computeEnvelopeGrowth
+          ? FS.computeEnvelopeGrowth({ isMerging: fz.target === 1, fpClamped: c, fpOver: fp - c, feVal: 0, feClamped: 0, splitDx: sd.p,
+              outerLeft: outerL, outerW: Math.max(40, outerR - outerL), targetLeft: outerR - targetW, targetW, targetExpH: 42 })
+          : { w: targetW, h: 42, l: outerR - targetW, r: 21, pinchY: 0 };
+        const k = smooth01(hostOpen / 0.3); // host opening: the shell eases onto the island's shape and fades
+        const w = env.w + (host.w - env.w) * k; const l = env.l + (host.x - env.l) * k; const h = env.h + (host.h - env.h) * k;
+        const a = handoff().shellAlpha * (1 - k) * (mode === 'hidden' ? 0 : 1);
+        capEl.style.width = `${w.toFixed(2)}px`;
+        capEl.style.height = `${h.toFixed(2)}px`;
+        capEl.style.borderRadius = `${env.r.toFixed(2)}px`;
+        capEl.style.transform = `translate3d(${l.toFixed(2)}px, ${(host.y + env.pinchY).toFixed(2)}px, 0)`;
+        capEl.style.opacity = a.toFixed(3);
+        capEl.classList.toggle('is-shell-hidden', a <= 0.004);
+        capEl.style.pointerEvents = a > 0.55 ? 'auto' : 'none';
+        capEl.classList.toggle('is-animating', fz.active || sd.active);
+      }
+      function poseFused() { // the droplet travels into / out of the task zone with the collision squeeze
+        const c = clamp01(fz.p);
+        const sq = fz.target === 1 && c > 0 && c < 1 ? Math.sin(c * Math.PI) : 0;
+        const rest = -(ZW - 2);
+        const dl = fz.target === 1 ? lerp(fzFrom, rest, easeOut(c)) : lerp(-OUT, rest, c) + Math.min(0, sd.p) * 0.5;
+        pose(dl, 1 - 0.06 * sq, 1 + 0.05 * sq, 1, 0, 0.04, 2.5 * sq);
+      }
+      function stepFuse(dt) {
+        if (!fz.active && !sd.active) return false;
+        const a = H.stepNormalizedSpring(fz, dt, { stiffnessMul: fz.target === 1 ? TUNE.mergeStiffnessMul : 1, dampingMul: fz.target === 1 ? TUNE.mergeDampingMul : 1 });
+        const b = sd.active ? H.stepScalarSpring(sd, dt, 420, 26, 0.3, 1) : false;
+        if (!absorbing && !drag.on) poseFused();
+        // the centre renderer draws the host island (its hand-off opacity) and calls follow() → capsule + droplet
+        if (window.__centerLiveHost?.render) window.__centerLiveHost.render(); else { renderCapsule(); applyLayer(); }
+        if (!a && !b) setTimeout(fuseSettled, 0);
+        return a || b;
+      }
+      function fuseSettled() {
+        if (fz.active || sd.active) return;
+        if (fz.target === 0) {
+          if (absorbing) { absorbing = false; finishHide(); }
+          else if (mode === 'shown') restPose();
+          renderCapsule();
+        }
+        syncReserve();
+        H.kickPhysics(); // one more centre frame so the host island picks up its final opacity
+      }
+      function setFused(on, impulse = 0) {
+        if (on === welded) return false;
+        welded = on;
+        layer.classList.toggle('is-welded', on);
+        if (on) {
+          fzFrom = pose.dl ?? -OUT;
+          fz.v = Math.max(fz.v, FS.computeFusionBoostV ? FS.computeFusionBoostV(impulse) : 0.85);
+          paintCap(); paintList();
+        } else { islSync(); }
+        H.kickSpring(fz, on ? 1 : 0);
+        syncReserve();
+        return true;
+      }
+
       H.registerPhysicsStepper('live-activity', step); // named, so check-smooth scans its body
+      H.registerPhysicsStepper('live-activity-fuse', stepFuse);
       const kick = () => { if (reduce()) { while (anim) step(0.05); return; } H.kickPhysics(); };
 
       /* ---------- layout reserve (右上角: the terminal island slides left to make room) ---------- */
       const reserveOn = () => mode !== 'hidden';
-      const reserveW = () => (!reserveOn() ? 0 : (expanded || ex.p > 0.02) ? XW + GAP + 16 : (welded && !(anim && anim.kind === 'tear') ? WD : OUT) + 16);
+      const reserveW = () => (!reserveOn() ? 0 : (expanded || ex.p > 0.02) ? XW + GAP + 16 : (welded ? ZW : OUT) + 16);
       // Outside the spring frame: kicking the terminal's spring from inside a step could land after the loop decided to stop.
       const syncReserve = () => setTimeout(() => window.__centerLiveSync?.(), 0);
 
       function finishHide() {
-        mode = 'hidden'; shownId = null; welded = false; seamWant = false; closing = false;
+        mode = 'hidden'; shownId = null; welded = false; closing = false;
         layer.classList.remove('panel-open', 'is-done', 'pinned', 'is-welded', 'is-closing');
+        capEl.classList.remove('is-done'); capEl.removeAttribute('data-tone');
         islSync();
         layer.removeAttribute('data-tone');
         faceEl.style.opacity = '0';
@@ -27053,28 +27151,35 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         layer.toggleAttribute('data-tone', false);
         if (t.failed) layer.setAttribute('data-tone', 'err');
         glyphEl.innerHTML = `<span class="la-glyph" style="display:flex">${t.failed ? I.err : (t.kind === 'rec' ? '<span class="la-rec-dot"></span>' : I[t.kind])}</span>`;
+        capGlyph.innerHTML = t.failed ? I.err : (t.kind === 'rec' ? '<span class="la-rec-dot"></span>' : I[t.kind]);
+        capEl.style.setProperty('--la-tone', t.failed ? '#c4493a' : k.tone);
+        capEl.toggleAttribute('data-tone', false); if (t.failed) capEl.setAttribute('data-tone', 'err');
         shownId = t.id;
         paintValue(t);
       }
       function paintValue(t) {
-        if (t.failed) { valEl.textContent = '失败'; ringRun.style.strokeDashoffset = '0'; return; }
-        if (t.kind === 'rec') { valEl.textContent = fmt(t.elapsed); ringRun.style.strokeDashoffset = (RING * (1 - ((t.elapsed % 60) / 60))).toFixed(2); return; }
-        const p = t.total ? t.done / t.total : 0;
-        valEl.textContent = `${Math.floor(p * 100)}%`;
-        ringRun.style.strokeDashoffset = (RING * (1 - p)).toFixed(2);
+        let v; let off;
+        if (t.failed) { v = '失败'; off = 0; }
+        else if (t.kind === 'rec') { v = fmt(t.elapsed); off = RING * (1 - ((t.elapsed % 60) / 60)); }
+        else { const p = t.total ? t.done / t.total : 0; v = `${Math.floor(p * 100)}%`; off = RING * (1 - p); }
+        valEl.textContent = v; capVal.textContent = v;
+        ringRun.style.strokeDashoffset = off.toFixed(2); capRun.style.strokeDashoffset = off.toFixed(2);
       }
       let countShown = 0;
       function paintCount() {
         const n = Math.max(0, tasks.length - 1);
         countEl.classList.toggle('on', n > 0 && mode !== 'hidden');
         if (n === countShown) return;
+        countEl.querySelectorAll('span.out').forEach((x) => x.remove());
         const old = countEl.querySelector('span');
         const up = n > countShown; countShown = n;
         const nu = document.createElement('span'); nu.textContent = `+${n || 1}`;
+        capN.textContent = `+${n || 1}`; capN.classList.toggle('on', n > 0);
         if (!old || reduce() || !countEl.classList.contains('on')) { countEl.replaceChildren(nu); return; }
         countEl.appendChild(nu);
-        old.style.position = 'absolute';
+        old.classList.add('out'); old.style.position = 'absolute';
         old.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${up ? -9 : 9}px)`, opacity: 0 }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).onfinish = () => old.remove();
+        setTimeout(() => old.remove(), 260); // never leave a stale number beside the new one
         nu.animate([{ transform: `translateY(${up ? 9 : -9}px)`, opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
       }
       function subLine(t) {
@@ -27166,12 +27271,12 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         kick();
       }
 
-      function absorb(pill) {
-        mode = 'merging'; countEl.classList.remove('on');
-        faceEl.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(0.86)' }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).onfinish = function () { faceEl.style.opacity = '0'; this.cancel(); };
-        applyLayer();
+      function absorb(pill) { // fused + last task done: the task zone retracts into the island (fusion spring back to 0)
+        mode = 'merging'; absorbing = true; countEl.classList.remove('on');
+        welded = false; layer.classList.remove('is-welded');
         if (pill) window.SysFX?.show({ owner: 'right', kind: 'live', icon: pill.icon, title: pill.label, sub: pill.sub, tone: pill.tone });
-        anim = { kind: 'absorb', t: 0 }; kick();
+        H.kickSpring(fz, 0);
+        islSync();
       }
 
       /* ---------- tasks ---------- */
@@ -27196,9 +27301,14 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       }
       function add(kind) {
         const k = KINDS[kind]; if (!k) return null;
+        if (kind === 'rec' && tasks.some((t) => t.kind === 'rec')) { // only one screen recording at a time
+          window.SysFX?.show({ owner: 'right', kind: 'live-rec', icon: `<span style="color:#e0483e;display:flex">${I.rec}</span>`, title: '已在录制', sub: '同一时间只能录制一个屏幕', tone: 'warn' });
+          return null;
+        }
         if (tasks.length >= MAX_TASKS) { window.SysFX?.show({ owner: 'right', kind: 'live-cap', icon: I.err, title: '任务已满', sub: `最多同时显示 ${MAX_TASKS} 个实时活动`, tone: 'warn' }); return null; }
         closing = false; layer.classList.remove('is-closing');
-        const t = { id: ++seq, kind, ...k.make(), done: 0, cur: 0, elapsed: 0, failed: false };
+        const made = k.make(); if (!made) return null; // that kind is already running every variant
+        const t = { id: ++seq, kind, ...made, done: 0, cur: 0, elapsed: 0, failed: false };
         t.cur = t.rate();
         tasks.unshift(t);
         ensureTicker();
@@ -27234,18 +27344,18 @@ window.TerminalIslandAPI = apiRegistry.terminal;
           return;
         }
         // ring closes into ✓, holds ~0.5s, then merges home (or hands over to the next task)
-        ringRun.style.strokeDashoffset = '0';
-        valEl.textContent = t.kind === 'rec' ? fmt(t.elapsed) : '100%';
-        layer.classList.add('is-done');
+        ringRun.style.strokeDashoffset = '0'; capRun.style.strokeDashoffset = '0';
+        valEl.textContent = t.kind === 'rec' ? fmt(t.elapsed) : '100%'; capVal.textContent = valEl.textContent;
+        layer.classList.add('is-done'); capEl.classList.add('is-done');
         setTimeout(() => {
           tasks.splice(tasks.indexOf(t), 1);
           if (tasks.length) {
             closing = false; layer.classList.remove('is-closing');
             window.SysFX?.show({ owner: 'right', kind: 'live', icon: pill.icon, title: pill.label, sub: pill.sub, tone: pill.tone });
-            faceSwap(() => { layer.classList.remove('is-done'); shownId = null; refresh(true); });
+            faceSwap(() => { layer.classList.remove('is-done'); capEl.classList.remove('is-done'); shownId = null; refresh(true); });
             return;
           }
-          if (welded) { absorb(pill); return; } // Round 37: fused — the ✓ part retracts into the capsule
+          if (welded) { absorb(pill); return; } // fused — the ✓ zone retracts into the island
           merge(pill.label, pill.sub, pill.icon, pill.tone);
         }, reduce() ? 200 : 650);
       }
@@ -27255,7 +27365,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         refresh(true);
         if (mode === 'shown' || mode === 'splitting') {
           if (primary() === t) { paintFace(t); }
-          if (!reduce() && !expanded && !anim) { const b = welded ? -WD : -OUT; const ty = welded && hostFused ? 1.05 : 1; const at = (dx) => ({ transform: `translate3d(${b + dx}px, 0, 0) scale(1, ${ty})` }); posEl.animate([at(0), at(-4), at(4), at(-3), at(2), at(0)], { duration: 380, easing: 'ease-out' }); }
+          if (!reduce() && !expanded && !anim && !welded) { const at = (dx) => ({ transform: `translate3d(${-OUT + dx}px, 0, 0) scale(1, 1)` }); posEl.animate([at(0), at(-4), at(4), at(-3), at(2), at(0)], { duration: 380, easing: 'ease-out' }); }
         }
       }
       function retry(t) {
@@ -27325,10 +27435,10 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         }
         if (reduce()) { ex.p = ex.target; ex.v = 0; ex.active = false; morph(); if (!on) collapsedSettled(); }
       }
-      /* ---------- Round 37: drag the droplet into its neighbour to fuse (pull close → it snaps in), drag it out to tear ---------- */
-      const drag = { on: false, moved: false, x0: 0, dx: 0, lastX: 0, lastT: 0, v: 0, blockClick: false, id: 0 };
+      /* ---------- Round 38: drag the droplet into its neighbour to fuse; drag the fused capsule outward to tear ---------- */
+      const drag = { on: false, moved: false, x0: 0, dx: 0, lastX: 0, lastT: 0, v: 0, blockClick: false, id: 0, el: null };
       const soft = (x, c, k) => (x <= c ? x : c + (x - c) * k);
-      const FUSE_AT = 28; const FUSE_REL = 12; const TEAR_AT = 44; const TEAR_REL = 26; // px (mirrors the 1+2 islands: auto past the far point, decide on release)
+      const FUSE_AT = 28; const FUSE_REL = 12; const TEAR_AT = 96; const TEAR_REL = 56; // px
       function dragPose(dx) {
         if (!welded) {
           const dl = dx >= 0 ? -OUT + soft(dx, OUT - DW + 30, 0.25) : -OUT - soft(-dx, 0, 0.3);
@@ -27336,58 +27446,47 @@ window.TerminalIslandAPI = apiRegistry.terminal;
           const sx = 1 - Math.min(0.06, overlap / 500);
           const gap = -(dl + DW * sx);
           const nudge = gap > 0 ? -1.5 * clamp01((12 - gap) / 12) : Math.min(3, overlap * 0.12);
-          pose(dl, sx, 1 - Math.min(0.03, overlap / 900), 1, clamp01((12 - gap) / 12), lerp(0.95, 0.3, clamp01(gap / 12)), nudge, 0);
+          pose(dl, sx, 1 - Math.min(0.03, overlap / 900), 1, clamp01((12 - gap) / 12), lerp(0.95, 0.3, clamp01(gap / 12)), nudge);
           pose.nu = nudge;
           return overlap;
         }
-        const pulled = dx < 0 ? -dx * 0.6 : 0;
-        const dl = -WD - pulled + (dx > 0 ? Math.min(4, dx * 0.1) : 0);
-        const sx = 1 + Math.min(0.06, pulled / 700);
-        const right = dl + DW * sx;
-        setSeam(right >= TUCK);
-        const nudge = -Math.min(3, pulled * 0.07);
-        pose(dl, sx, 1, 1, right < 18 ? 1 : 0, lerp(0.95, 0.35, clamp01(-right / 30)), nudge, 1 - clamp01(pulled / TEAR_AT));
-        pose.nu = nudge;
-        return pulled;
-      }
-      function doWeld(v) {
-        welded = true; layer.classList.add('is-welded');
-        anim = { kind: 'weld', t: 0, from: pose.dl ?? -OUT, v: Math.max(60, (v || 0) * 0.3), sx0: pose.sx ?? 1, nu0: pose.nu ?? 0 };
-        paintList(); kick();
-      }
-      function doTear(v) {
-        welded = false; layer.classList.remove('is-welded');
-        setSeam(false); islSync(); syncReserve();
-        anim = { kind: 'tear', t: 0, gap0: -((pose.dl ?? -WD) + DW * (pose.sx ?? 1)), v: Math.max(40, -(v || 0) * 0.3), sx0: pose.sx ?? 1, nu0: pose.nu ?? 0 };
-        kick();
+        // fused: pulling the capsule outward stretches + pinches its envelope (splitDx), like tearing the 1+2 bar
+        sd.active = false; sd.v = 0;
+        sd.p = dx < 0 ? -soft(-dx, 40, 0.7) : Math.min(8, dx * 0.15);
+        renderCapsule();
+        return dx < 0 ? -dx : 0;
       }
       function springBack(v) {
-        const to = welded ? -WD : -OUT;
-        anim = { kind: 'back', t: 0, toWeld: welded, sp: spr(pose.dl ?? to, to, (v || 0) * 0.2, 380, 24), sx: spr(pose.sx ?? 1, 1, 0, 520, 16), nu: spr(pose.nu ?? 0, 0, 0, 520, 17) };
+        if (welded) { sd.v = (v || 0) * 0.2; H.kickSpring(sd, 0); return; }
+        anim = { kind: 'back', t: 0, sp: spr(pose.dl ?? -OUT, -OUT, (v || 0) * 0.2, 380, 24), sx: spr(pose.sx ?? 1, 1, 0, 520, 16), nu: spr(pose.nu ?? 0, 0, 0, 520, 17) };
         kick();
       }
-      dropEl.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0 || mode !== 'shown' || anim || expanded || ex.p > 0.01 || closing) return;
-        e.stopPropagation();
-        Object.assign(drag, { on: true, moved: false, x0: e.clientX, dx: 0, lastX: e.clientX, lastT: e.timeStamp, v: 0, id: e.pointerId });
-        try { dropEl.setPointerCapture(e.pointerId); } catch (_) {}
-      });
-      dropEl.addEventListener('pointermove', (e) => {
+      function tear(v) { setFused(false, v); sd.v = -Math.abs(v || 0) * 0.15; H.kickSpring(sd, 0); }
+      function startDrag(e, el) {
+        Object.assign(drag, { on: true, moved: false, x0: e.clientX, dx: 0, lastX: e.clientX, lastT: e.timeStamp, v: 0, id: e.pointerId, el });
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      function moveDrag(e) {
         if (!drag.on || e.pointerId !== drag.id) return;
         const dx = e.clientX - drag.x0;
         if (!drag.moved && Math.abs(dx) < 5) return;
-        if (!drag.moved) { drag.moved = true; layer.classList.add('is-dragging'); }
+        if (!drag.moved) { drag.moved = true; layer.classList.add('is-dragging'); capEl.classList.add('is-dragging'); }
         const dtm = Math.max(1, e.timeStamp - drag.lastT);
         drag.v = drag.v * 0.4 + ((e.clientX - drag.lastX) / dtm) * 1000 * 0.6; drag.lastX = e.clientX; drag.lastT = e.timeStamp;
         drag.dx = dx;
         const amt = dragPose(dx);
-        if (!welded && amt >= FUSE_AT) { endDrag(null); doWeld(drag.v); }       // pulled far enough in: fuses on its own
-        else if (welded && amt >= TEAR_AT) { endDrag(null); doTear(drag.v); }   // pulled far enough out: tears on its own
+        if (!welded && amt >= FUSE_AT) { endDrag(null); setFused(true, drag.v); }   // pulled far enough in: fuses on its own
+        else if (welded && amt >= TEAR_AT) { endDrag(null); tear(drag.v); }        // pulled far enough out: tears on its own
+      }
+      dropEl.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || mode !== 'shown' || anim || expanded || ex.p > 0.01 || closing || welded || (fz.active && fz.p > 0.15)) return;
+        e.stopPropagation(); startDrag(e, dropEl);
       });
+      dropEl.addEventListener('pointermove', moveDrag);
       function endDrag(e) {
         if (!drag.on) return false;
-        drag.on = false; layer.classList.remove('is-dragging');
-        try { dropEl.releasePointerCapture(drag.id); } catch (_) {}
+        drag.on = false; layer.classList.remove('is-dragging'); capEl.classList.remove('is-dragging');
+        try { drag.el?.releasePointerCapture(drag.id); } catch (_) {}
         if (!drag.moved) return false;
         drag.blockClick = true; setTimeout(() => { drag.blockClick = false; }, 0);
         return true;
@@ -27396,15 +27495,27 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         if (!drag.on || (e && e.pointerId !== drag.id)) return;
         const moved = drag.moved; const dx = drag.dx; const v = drag.v;
         if (!endDrag(e) || !moved) return;
-        if (!welded) { const overlap = (pose.dl ?? -OUT) + DW; if (overlap >= FUSE_REL) doWeld(v); else springBack(v); }
-        else { const pulled = dx < 0 ? -dx * 0.6 : 0; if (pulled >= TEAR_REL) doTear(v); else springBack(v); }
+        if (!welded) { const overlap = (pose.dl ?? -OUT) + DW; if (overlap >= FUSE_REL) setFused(true, v); else springBack(v); }
+        else { if (-dx >= TEAR_REL) tear(v); else springBack(v); }
       };
       dropEl.addEventListener('pointerup', release);
       dropEl.addEventListener('pointercancel', release);
+      capEl.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || !welded || fz.target !== 1 || fz.p < 0.8 || closing || absorbing) return; // grabbable while the weld still wobbles
+        e.stopPropagation(); startDrag(e, capEl);
+      });
+      capEl.addEventListener('pointermove', moveDrag);
+      capEl.addEventListener('pointerup', release);
+      capEl.addEventListener('pointercancel', release);
+      capEl.addEventListener('click', (e) => { // the fused capsule opens like the islands do: player on top, tasks below
+        e.stopPropagation();
+        if (drag.blockClick || !welded || fz.p < 0.8 || closing) return;
+        openHost();
+      });
       function openHost() { const h = window.__centerLiveHost; if (!h) return; paintList(); if (hostFused) h.openFusion(); else h.openLeft(); }
       dropEl.addEventListener('click', (e) => {
         if (drag.blockClick) return;
-        if (welded) { if (mode === 'shown' && !anim && !closing) { e.stopPropagation(); openHost(); } return; } // fused: opens like the islands do
+        if (welded) return;
         setExpanded(!expanded);
       });
       headEl.addEventListener('click', () => setExpanded(false));
@@ -27423,23 +27534,34 @@ window.TerminalIslandAPI = apiRegistry.terminal;
 
       let moreAt = 0;
       window.LiveActivity = {
-        // Round 37: info = { fused: host is the 1+2 fused island, open: how far the host is expanded (0..1) }. Write-only.
+        // info = { fused: host is the 1+2 fused island, open: host expansion 0..1, host: {x,y,w,h} (anchor-local) }. Write-only.
         follow(x, y, vis, info) {
           follow.x = x; follow.y = y; follow.vis = vis;
           const f = !!info?.fused; hostOpen = info?.open || 0;
+          if (info?.host) host = info.host;
           if (f !== hostFused) {
             if (lastNudgeEl) { lastNudgeEl.style.translate = ''; lastNudgeEl = null; }
             hostFused = f;
-            if (welded) { if (!anim) restPose(); setTimeout(islSync, 0); } // the task section moves to the new host (outside the frame)
+            if (welded) setTimeout(() => { islSync(); paintCap(); }, 0); // the task section moves to the new host (outside the frame)
           }
-          if (mode !== 'hidden') applyLayer(); else syncSeam();
+          renderCapsule();
+          if (mode !== 'hidden') applyLayer();
         },
+        hostUnder: () => hostUnder(),
         islandExtra: (host) => (host === 'left' && welded && !hostFused && mode !== 'hidden' ? islH : 0),
-        toggleFuse() { if (mode !== 'shown' || anim || closing || expanded) return false; pose.dl = welded ? -WD : -OUT; pose.sx = 1; pose.nu = 0; if (welded) doTear(0); else doWeld(0); return true; },
+        toggleFuse() { if (mode !== 'shown' || anim || closing || expanded || (fz.active && (welded ? fz.p < 0.8 : fz.p > 0.15))) return false; if (welded) tear(0); else { pose.dl = -OUT; setFused(true, 0); } return true; },
         reserve: reserveW,
         start: add, complete: () => complete(), fail: () => fail(),
-        more() { const order = ['download', 'build', 'copy']; const k = order[(moreAt++) % order.length]; return add(k); }, // Round 37: a believable mix, capped at 6
-        state: () => ({ mode, welded, hostFused, tasks: tasks.map((t) => ({ id: t.id, kind: t.kind, failed: t.failed, p: t.total ? +(t.done / t.total).toFixed(3) : t.elapsed })) }),
+        more() { // a believable mix (never a recording, never a duplicate), capped at 6
+          const order = ['download', 'build', 'copy'];
+          for (let i = 0; i < order.length; i++) {
+            const kind = order[(moreAt++) % order.length];
+            const used = new Set(tasks.filter((t) => t.kind === kind).map((t) => t.name));
+            if (V[kind].some((x) => !used.has(x.name))) return add(kind);
+          }
+          return null;
+        },
+        state: () => ({ mode, welded, hostFused, fz: { p: +fz.p.toFixed(3), active: fz.active }, tasks: tasks.map((t) => ({ id: t.id, kind: t.kind, failed: t.failed, p: t.total ? +(t.done / t.total).toFixed(3) : t.elapsed })) }),
       };
       applyLayer();
     };
