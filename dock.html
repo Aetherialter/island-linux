@@ -6927,6 +6927,7 @@
       </div>
       <!-- Round 41: the split-off's neck — same fill and edge as the islands, no shadow; drawn over the seam so host + neck + droplet read as one body -->
       <div id="taskNeck" class="task-neck is-shell-hidden" aria-hidden="true"><svg width="1" height="1"><defs><linearGradient id="tnHi" gradientUnits="userSpaceOnUse" x1="0" y1="-20" x2="0" y2="20"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.38" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path class="tn-body" d=""/><path class="tn-hi" d="" fill="url(#tnHi)"/><path class="tn-edge" d=""/></svg></div>
+      <div id="pairNeck12" class="task-neck pair-neck is-shell-hidden" aria-hidden="true"><svg width="1" height="1"><path class="tn-body" d=""/><path class="tn-hi" d="" fill="url(#tnHi)"/><path class="tn-edge" d=""/></svg></div>
       <div id="taskFusedIsland" class="morph-island fused-super-island is-shell-hidden" role="region" aria-label="实时活动与时间音乐联合条" title="点击展开 · 向外拽开分离">
         <div class="grain-overlay"></div>
         <div class="fusion-pill-content">
@@ -7408,6 +7409,7 @@
 
 
     <!-- Persistent Top-Right-Outer Terminal Island (Alt + ` Spawns Blank Terminal; Click Whole Island to Expand Preset & Favorite Commands) -->
+    <div id="termNeck" class="pair-neck is-shell-hidden" aria-hidden="true"><svg width="1" height="1"><path class="tn-body" d=""/><path class="tn-hi" d="" fill="url(#tnHi)"/><path class="tn-edge" d=""/></svg></div>
     <div id="terminalIsland" class="morph-island terminal-island" role="region" aria-label="终端指令中心" aria-expanded="false" title="点击展开常用与收藏指令 · Alt + ` 呼出新空白终端 · 左右拖拽可与相邻岛结合">
       <div class="grain-overlay"></div>
 
@@ -12955,7 +12957,7 @@ const { smoothstep } = __req("core/physics.js");
  * Shared fused super-island outer-envelope growth & solid-first handoff alpha primitives.
  * Used uniformly across #fusedIsland, #midFusedIsland, #termLeftFusedIsland, and #rightFusedIsland.
  */
-const HANDOFF_SPLIT_AT = 0.78;
+const HANDOFF_SPLIT_AT = 0.985;
 const APPROACH_MIN_GAP = 2;
 // how far the leading edge (aRight) has gone past the other island's facing edge (bLeft) + the gap; 0 when clear
 function approachContact(aRight, bLeft, minGap = APPROACH_MIN_GAP) { return Math.max(0, aRight + minGap - bLeft); }
@@ -13013,6 +13015,81 @@ function computeEnvelopeGrowth({
 
 __exp["computeMergeHandoffAlpha"] = computeMergeHandoffAlpha;
 __exp["HANDOFF_SPLIT_AT"] = HANDOFF_SPLIT_AT;
+
+// Round 49 — the liquid tear, shared by every pair: the separating islands are thrown apart on a small underdamped
+// spring (overshoot past the rest gap, settle back); between their facing edges a neck (the task split-off's own shape)
+// thins as they part and snaps at snapGap.
+function liquidNeckPath(dl, dw, dh, rh, waist, ox, oy, snapGap = 22) {
+  const k = 0.8; const f = (v) => v.toFixed(2);
+  const ra = dh / 2 - k; const rb = rh - k; const chx = rh;
+  const right = dl + dw; const Rc = right - dh / 2;          // droplet: right edge, right round-end centre
+  const gapK = Math.max(0, Math.min(1, -right / snapGap));
+  const wh = Math.max(0.6, 0.9 * Math.min(ra, rb) * (1 - 0.86 * Math.pow(gapK, 0.8)) * waist);
+  const hostX = (y) => chx - Math.sqrt(Math.max(0, rb * rb - y * y));           // host's left boundary at height |y|
+  const tanHost = (x, y) => { const rx = x - chx; return [-y / rb, rx / rb]; };   // tangent at (x, -|y|) going up-right... (unit)
+  const yB = (lo) => Math.min(rb * 0.97, Math.max(lo + 0.8, Math.min(1.6 * wh, rb * 0.97)));
+  let body = ''; let edge = '';
+  const xhs = ra <= rb ? hostX(ra) : -1e9;                   // where a straight top edge at height ra meets the host
+  const D = chx - Rc;
+  const capCross = right > k && D < ra + rb && D > Math.abs(ra - rb);
+  const band = (yi) => { // a thin strip over the host's edge between the two crossings (hides its outline line)
+    const phi = Math.atan2(-yi, hostX(yi) - chx); const bo = rb + 2; const bi = rb - 0.4;
+    const Pt = (r, s) => `${f(chx + r * Math.cos(phi))} ${f(s * r * Math.sin(phi))}`;
+    return ` M${Pt(bo, 1)} A${f(bo)} ${f(bo)} 0 0 0 ${Pt(bo, -1)} L${Pt(bi, -1)} A${f(bi)} ${f(bi)} 0 0 1 ${Pt(bi, 1)} Z`;
+  };
+  if (right > k && Rc >= xhs) { // deep in: straight edge ↔ host round end
+    const xi = xhs; const yi = ra; const s = Math.max(3, Math.min(9, (xi - (dl + dh / 2)) * 0.8));
+    const by = yB(yi); const bx = hostX(by); const t = s * 0.55;
+    const [tx, ty] = [by / rb, (bx - chx) / rb]; // unit tangent at (bx, -by) pointing up-right
+    for (const sg of [-1, 1]) {
+      const curve = `M${f(xi - s)} ${f(sg * yi)} C${f(xi - s + t)} ${f(sg * yi)} ${f(bx - t * tx)} ${f(sg * by - sg * t * ty)} ${f(bx)} ${f(sg * by)}`;
+      body += `${curve} A${f(rb)} ${f(rb)} 0 0 ${sg < 0 ? 0 : 1} ${f(xi)} ${f(sg * yi)} Z `;
+      edge += `${curve} `;
+    }
+    body += band(yi);
+  } else {
+    // round end ↔ round end (crossing or apart)
+    const yCross = capCross ? Math.sqrt(Math.max(0, ra * ra - Math.pow((ra * ra - rb * rb + chx * chx - Rc * Rc) / (2 * D) - Rc, 2))) : 0;
+    const ya = Math.min(ra * 0.97, Math.max(yCross + 0.8, wh, Math.min(1.6 * wh, ra * 0.97)));
+    const yb = yB(Math.max(yCross, wh - 0.8));
+    const sa = ya / ra; const ca = Math.sqrt(1 - sa * sa); const sb = yb / rb; const cb = Math.sqrt(1 - sb * sb);
+    const Ax = Rc + ra * ca; const Bx = chx - rb * cb;
+    const xm = Math.max(Math.min(Ax, Bx) + 0.5, Math.min(Math.max(Ax, Bx) - 0.5, right / 2));
+    const ta = Math.max(1.5, Math.abs(xm - Ax) * 0.55); const tb = Math.max(1.5, Math.abs(Bx - xm) * 0.55);
+    const half = (sg) => `M${f(Ax)} ${f(sg * ya)} C${f(Ax + ta * sa)} ${f(sg * (ya - ta * ca))} ${f(xm - ta * 0.6)} ${f(sg * wh)} ${f(xm)} ${f(sg * wh)} C${f(xm + tb * 0.6)} ${f(sg * wh)} ${f(Bx - tb * sb)} ${f(sg * (yb - tb * cb))} ${f(Bx)} ${f(sg * yb)}`;
+    edge = `${half(-1)} ${half(1)}`;
+    if (capCross) {
+      const xi = (ra * ra - rb * rb + chx * chx - Rc * Rc) / (2 * D);
+      body = `${half(-1)} A${f(rb)} ${f(rb)} 0 0 0 ${f(xi)} ${f(-yCross)} A${f(ra)} ${f(ra)} 0 0 0 ${f(Ax)} ${f(-ya)} Z `
+        + `${half(1)} A${f(rb)} ${f(rb)} 0 0 1 ${f(xi)} ${f(yCross)} A${f(ra)} ${f(ra)} 0 0 1 ${f(Ax)} ${f(ya)} Z` + band(yCross);
+    } else {
+      body = `${half(-1)} A${f(rb)} ${f(rb)} 0 0 0 ${f(Bx)} ${f(yb)} `
+        + `C${f(Bx - tb * sb)} ${f(yb - tb * cb)} ${f(xm + tb * 0.6)} ${f(wh)} ${f(xm)} ${f(wh)} C${f(xm - ta * 0.6)} ${f(wh)} ${f(Ax + ta * sa)} ${f(ya - ta * ca)} ${f(Ax)} ${f(ya)} `
+        + `A${f(ra)} ${f(ra)} 0 0 0 ${f(Ax)} ${f(-ya)} Z`;
+    }
+  }
+  return { x: ox, y: oy, body, edge };
+}
+
+function createTearKick() { return { x: 0, v: 0, on: false, t: 0, snapAt: -1 }; }
+function kickTear(k, v0, x0 = 0) { k.on = true; k.dir = Math.sign(v0) || 1; k.v = v0; k.x = x0; k.t = 0; k.snapAt = -1; }
+function stepTearKick(k, dt) {
+  if (!k.on) return false;
+  const h = Math.min(0.034, Math.max(0, dt)); k.t += h;
+  const a = -300 * k.x - 13 * k.v; k.v += a * h; k.x += k.v * h;
+  if (k.t > 0.2 && Math.abs(k.x) < 0.15 && Math.abs(k.v) < 3) { k.x = 0; k.v = 0; k.on = false; }
+  return true;
+}
+function tearWaist(k, gap, snapGap) { // 1 while the neck holds, then 1 → 0 over 70ms once it snaps
+  if (!k.on) return 0;
+  if (k.snapAt < 0 && (gap >= snapGap || (k.t > 0.04 && k.v * k.dir < 0))) k.snapAt = k.t;
+  return k.snapAt < 0 ? 1 : Math.max(0, 1 - (k.t - k.snapAt) / 0.07);
+}
+__exp["liquidNeckPath"] = liquidNeckPath;
+__exp["createTearKick"] = createTearKick;
+__exp["kickTear"] = kickTear;
+__exp["stepTearKick"] = stepTearKick;
+__exp["tearWaist"] = tearWaist;
 __exp["approachContact"] = approachContact;
 __exp["computeEnvelopeGrowth"] = computeEnvelopeGrowth;
   };
@@ -13020,7 +13097,7 @@ __exp["computeEnvelopeGrowth"] = computeEnvelopeGrowth;
   __mods["modules/center-island.js"] = function(__req, __exp) {
 const { EVENTS, FUSION_SPRING_TUNING, LAYOUT_TOKENS } = __req("core/constants.js");
 const { createDragController, safeReleasePointerCapture, safeSetPointerCapture } = __req("core/drag-controller.js");
-const { computeMergeHandoffAlpha, computeEnvelopeGrowth, HANDOFF_SPLIT_AT, approachContact } = __req("core/fused-shell.js");
+const { computeMergeHandoffAlpha, computeEnvelopeGrowth, HANDOFF_SPLIT_AT, approachContact, liquidNeckPath, createTearKick, kickTear, stepTearKick, tearWaist } = __req("core/fused-shell.js");
 const { computeFusionBoostV } = __req("core/physics.js");
 const { formatMediaFallbackLine } = __req("services/media-service.js");
 
@@ -13130,6 +13207,7 @@ function initCenterIsland({ H, services, apis }) {
     const proxySpring = { p: 0, v: 0, target: 0, active: false, speed: 0.85 };
     const leftSpring = { p: 0, v: 0, target: 0, active: false, speed: 1.0 };
     const fusionSpring = { p: 0, v: 0, target: 0, active: false, speed: FUSION_SPRING_TUNING.speed };
+    const tear12 = createTearKick(); // Round 49: the 1+2 liquid tear
     const fusionExpandSpring = { p: 0, v: 0, target: 0, active: false, speed: FUSION_SPRING_TUNING.expandSpeed };
     const leftHeightSpring = { p: LAYOUT_TOKENS.LEFT_HEIGHT_HEATMAP, v: 0, target: LAYOUT_TOKENS.LEFT_HEIGHT_HEATMAP, active: false };
     const fusionHeightSpring = { p: LAYOUT_TOKENS.FUSED_EXPANDED_MIN_H, v: 0, target: LAYOUT_TOKENS.FUSED_EXPANDED_MIN_H, active: false };
@@ -13217,6 +13295,7 @@ function initCenterIsland({ H, services, apis }) {
         }
       })) anyActive = true;
 
+      proxySpring.speed = state.dockRight ? 0.85 * 0.86 : 0.85;
       if (H.stepNormalizedSpring(proxySpring, dt)) anyActive = true;
       if (H.stepNormalizedSpring(fusionSpring, dt, {
         stiffnessMul: fusionSpring.target === 1 ? FUSION_SPRING_TUNING.mergeStiffnessMul : 1,
@@ -13225,6 +13304,7 @@ function initCenterIsland({ H, services, apis }) {
       if (H.stepNormalizedSpring(fusionExpandSpring, dt)) anyActive = true;
       if (H.stepNormalizedSpring(taskShowSpring, dt, { onDone: onTaskShowSettled })) anyActive = true;
       if (stepTaskEnter(dt)) anyActive = true;
+      if (stepTearKick(tear12, dt)) anyActive = true;
       if (H.stepNormalizedSpring(taskSpring, dt)) anyActive = true;
       if (H.stepNormalizedSpring(taskFusionSpring, dt, {
         stiffnessMul: taskFusionSpring.target === 1 ? FUSION_SPRING_TUNING.mergeStiffnessMul : 1,
@@ -13684,7 +13764,7 @@ function initCenterIsland({ H, services, apis }) {
 
       let pw = pwCollapsed + (pwExpanded - pwCollapsed) * pp;
       pw = pw * (1 - fpClamped) + pwFusedHalf * fpClamped + proxyStretch * (1 - pp) * (1 - fpClamped) - 6 * mergeSqueeze;
-      const ppH = state.dockRight ? Math.max(0, (pp - 0.12) / 0.88) : pp; // 右上角: slide out of the rail's column first
+      const ppH = state.dockRight ? Math.max(0, (pp - 0.14) / 0.86) : pp; // 右上角: slide out of the rail's column first
       const ph = (40 - proxySquashY * (1 - pp) + (482 - 40 + proxySquashY) * ppH) * (1 - fpClamped) + (42 + 3.4 * mergeSqueeze) * fpClamped;
       const pr = 20 + (24 - 20) * pp * (1 - fpClamped);
 
@@ -13711,8 +13791,8 @@ function initCenterIsland({ H, services, apis }) {
 
       // Split tear impulse shifts both halves outward smoothly right from fp=1
       const splitPull = fpClamped > 0 ? Math.abs(dSplit) * 0.42 : 0;
-      let leftPos = lxCenter - lw / 2 - splitPull * 0.55;
-      let proxyLeft = pxCenter - pw / 2 + splitPull * 0.55;
+      let leftPos = lxCenter - lw / 2 - splitPull * 0.55 - tear12.x * 0.5;
+      let proxyLeft = pxCenter - pw / 2 + splitPull * 0.55 + tear12.x * 0.5;
       if (fpClamped < 0.05 && (pp > 0.001 || lp > 0.001)) {
         const giveOver = approachContact(leftPos + lw, proxyLeft, (state.dockRight && lp > pp) ? 11 : 8);
         if (giveOver > 0) { if (pp >= lp || state.dockRight) leftPos -= giveOver; else proxyLeft += giveOver; }
@@ -13763,7 +13843,7 @@ function initCenterIsland({ H, services, apis }) {
       const pairRestRight = Math.max(lxRestRight, pxRestRight);
       const fusedRestRight = baseFusedW / 2;
       const groupRestRight = pairRestRight * (1 - fpClamped) + fusedRestRight * fpClamped;
-      const yieldK = state.dockRight ? Math.max(0, Math.min(1, Math.max(pp, fe) / 0.12)) : 0;
+      const yieldK = state.dockRight ? smoothstep(0, 0.16, Math.max(pp, fe)) : 0;
       const dockShiftX = state.dockRight ? -groupRestRight - (LAYOUT_TOKENS.DOCK_RIGHT_YIELD_EDGE - LAYOUT_TOKENS.DOCK_RIGHT_EDGE) * yieldK : 0;
 
       const dockTight = state.dockRight && (lw + 8 + pw > cachedWinW - 36);
@@ -13824,6 +13904,17 @@ function initCenterIsland({ H, services, apis }) {
       proxyEl.classList.toggle('is-animating', proxySpring.active || fusionSpring.active || dragPhys.active || (midActive && extMidMerge.animating));
       leftEl.classList.toggle('is-animating', leftSpring.active || leftHeightSpring.active || fusionSpring.active || taskFusionSpring.active || dragPhys.active || (tlActive && extLeftMerge.animating));
       proxyEl.style.zIndex = pp > lp ? '20' : '15';
+      { // Round 49: the 1+2 tear's neck (time island → island 2), anchor-local like the task's
+        const nk = $('pairNeck12');
+        const g12 = drawProxyX - (drawLeftX + drawLw);
+        const w12 = (tear12.on && fusedShellAlpha < 0.5 && proxyOpacity > 0.5 && leftOpacity > 0.5) ? tearWaist(tear12, g12, 26) : 0;
+        if (w12 > 0.02) {
+          const n = liquidNeckPath(drawLeftX - drawProxyX, drawLw, drawLh, Math.min(drawPr, drawPh / 2), w12, drawProxyX, drawPh / 2, 26);
+          nk.style.transform = 'translate3d(' + n.x.toFixed(2) + 'px, ' + n.y.toFixed(2) + 'px, 0)';
+          const ps = nk.querySelectorAll('path'); ps[0].setAttribute('d', n.body); ps[1].setAttribute('d', n.body); ps[2].setAttribute('d', n.edge);
+          nk.classList.remove('is-shell-hidden');
+        } else if (!nk.classList.contains('is-shell-hidden')) nk.classList.add('is-shell-hidden');
+      }
       $('capsuleNode').style.display = (lp > 0.35 && pp < 0.2) ? 'none' : 'inline';
 
       const tkFused = tk.patchOn && fpClamped > 0.99;
@@ -14192,7 +14283,7 @@ function initCenterIsland({ H, services, apis }) {
       const exS = exiting ? 0.55 + 0.45 * exE : 1;
       let sw = w0 * exS;
       let sh = h0 * exS;
-      const right0 = hX - TASK_GAP + dTask + hostPull * 0.34; // + magnetic lean toward a pulled host
+      const right0 = hX - TASK_GAP + dTask + hostPull * 0.34 + tearTask.x; // + magnetic lean toward a pulled host; + the tear throw
       let x0 = Math.max(g.minLocalX, right0 - sw);
       let y0 = g.leftY + (h0 - sh) / 2;
       // Approach (shared with left ↔ proxy): whichever island is dragged stops at contact, a small gap short of the other
@@ -14235,6 +14326,10 @@ function initCenterIsland({ H, services, apis }) {
       const hostDL = hX + (patchOn ? px : 0);
       const hostDW = hW + (patchOn ? pw : 0);
       taskState.gap = hostDL - (x + w); // contact gap for the next frame's hand-off
+      if (!neck && tearTask.on && shellAlpha < 0.5 && alpha > 0.5) { // Round 49: the tear's neck (task ↔ its host)
+        const wst = tearWaist(tearTask, hostDL - (x + w), TEAR_SNAP);
+        if (wst > 0.02) neck = liquidNeckPath(x - hostDL, w, h, Math.min(hR, hH / 2), wst, hostDL, hY + hH / 2, TEAR_SNAP);
+      }
       // One surface per region: the islands are translucent, so wherever the task island reaches into the host
       // (the split-off's first moments, the exit) it is cut along the host's rounded edge instead of being drawn under it
       let cut = null;
@@ -14284,7 +14379,10 @@ function initCenterIsland({ H, services, apis }) {
         taskEl.style.pointerEvents = (tk.alpha > 0.5 && tk.tfpC < 0.5 && taskState.shown) ? 'auto' : 'none';
         if (tk.cut) { // keep everything left of the host's left semicircle (margins keep the shadow)
           const { hx, ht, hh, r } = tk.cut; const R = hx + r; const B = 400;
-          taskEl.style.clipPath = `path('M ${-B} ${-B} L ${R.toFixed(2)} ${-B} L ${R.toFixed(2)} ${ht.toFixed(2)} A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 0 ${R.toFixed(2)} ${(ht + hh).toFixed(2)} L ${R.toFixed(2)} ${B} L ${-B} ${B} Z')`;
+          // Round 49: cut out only the host's own pill shape (was a half-plane: its straight edge also cut through this
+          // island's soft shadow, leaving a rectangular shadow block with a hard vertical edge under the islands)
+          const X = R + 3000; const T = ht.toFixed(2); const Bt = (ht + hh).toFixed(2); const Rs = R.toFixed(2); const rs = r.toFixed(2);
+          taskEl.style.clipPath = `path(evenodd, 'M ${-B} ${-B} L ${X} ${-B} L ${X} ${B} L ${-B} ${B} Z M ${Rs} ${T} L ${X} ${T} L ${X} ${Bt} L ${Rs} ${Bt} A ${rs} ${rs} 0 0 1 ${Rs} ${T} Z')`;
         } else if (taskEl.style.clipPath) taskEl.style.clipPath = '';
         taskEl.style.zIndex = tk.tpC > 0.01 ? '21' : ((taskEnter.on || (taskShowSpring.target === 1 && taskShowSpring.p < 0.995)) ? '14' : '20'); // at rest: same layer as the other islands (14 only while it slides out from / back behind the host)
         // the time island's own content curve: the card fades with the open spring, never ahead of the shape
@@ -14350,12 +14448,14 @@ function initCenterIsland({ H, services, apis }) {
     const tkLerp = (a, b, u) => a + (b - a) * u;
     const tkSpr = (p, target, v, k, c) => ({ p, target, v, k, c });
     const tkStepSpr = (s, dt) => { const a = -s.k * (s.p - s.target) - s.c * s.v; s.v += a * dt; s.p += s.v * dt; return Math.abs(s.p - s.target) > 0.02 || Math.abs(s.v) > 0.2; };
+    const tearTask = createTearKick(); const TEAR_SNAP = 16;
     function startTaskEnter() {
       Object.assign(taskEnter, { on: true, t: 0, delay: state.dockRight ? 260 : 0, snapGap: state.dockRight ? 13 : 22, sp: null, sx: null, nu: null, snapAt: 0 });
       taskShowSpring.p = 1; taskShowSpring.v = 0; taskShowSpring.target = 1; taskShowSpring.active = false;
     }
     function stepTaskEnter(dt) { // advances the clock; springs of the snap phase
-      if (!taskEnter.on) return false;
+      const tearOn = stepTearKick(tearTask, dt);
+      if (!taskEnter.on) return tearOn;
       taskEnter.t += dt * 1000;
       const t = taskEnter.t - taskEnter.delay;
       if (t >= 480) {
@@ -14490,7 +14590,8 @@ function initCenterIsland({ H, services, apis }) {
       if (on) {
         taskFusionSpring.v = Math.max(taskFusionSpring.v, computeFusionBoostV(impulse));
       } else {
-        dragPhys.task.v -= 240; // the split throws it back out, like the 1+2 tear
+        kickTear(tearTask, -330);
+        taskFusionSpring.v = Math.min(taskFusionSpring.v, -2.5); // the tear starts on the first frame (no hold) // Round 49: the liquid tear — thrown out on a thinning neck that snaps, overshoot, settle
         ensureDragPhysLoop();
       }
       kickSpring(taskFusionSpring, on ? 1 : 0);
@@ -14636,7 +14737,8 @@ function initCenterIsland({ H, services, apis }) {
         const boostV = computeFusionBoostV(releaseImpulse);
         fusionSpring.v = Math.max(fusionSpring.v, boostV);
       } else {
-        triggerElasticBump(18 + Math.min(18, Math.abs(releaseImpulse) * 0.04));
+        kickTear(tear12, 330 + Math.min(160, Math.abs(releaseImpulse) * 0.12));
+        fusionSpring.v = Math.min(fusionSpring.v, -2.5); // the tear starts on the first frame (no hold)
       }
       kickSpring(fusionSpring, fused ? 1 : 0);
       syncCenterTopology();
@@ -22254,6 +22356,7 @@ function initRightDock({ H, services, apis }) {
         applyGeometry();
       },
       getPillStripEl: () => pillStripEl,
+      getLiveBox: () => liveRightBox, // Round 49: the drawn right island, for the 3+4 tear neck
       getCanStartDrag: () => !state.vertical && !state.activePanel && !extMerge.fused,
       openControlFromFusion() { setActivePanel('control'); },
       openMailFromFusion() { openMailInDrawer(); },
@@ -22330,7 +22433,8 @@ __exp["initRightDock"] = initRightDock;
   __mods["modules/terminal-island.js"] = function(__req, __exp) {
 const { EVENTS, FUSION_SPRING_TUNING, LAYOUT_TOKENS } = __req("core/constants.js");
 const { createDragController, safeSetPointerCapture } = __req("core/drag-controller.js");
-const { computeEnvelopeGrowth, computeMergeHandoffAlpha, approachContact } = __req("core/fused-shell.js");
+const { computeEnvelopeGrowth, computeMergeHandoffAlpha, approachContact, liquidNeckPath, createTearKick, kickTear, stepTearKick, tearWaist } = __req("core/fused-shell.js");
+const termTear = createTearKick(); // Round 49
 const { computeFusionBoostV } = __req("core/physics.js");
 
 function initTerminalIsland({ H, services, apis }) {
@@ -23280,6 +23384,7 @@ function initTerminalIsland({ H, services, apis }) {
       const slotStiffness = curSpring.stiffness * FUSION_SPRING_TUNING.slotStiffnessMul;
       const slotDamping = curSpring.damping * FUSION_SPRING_TUNING.slotDampingMul;
       if (H.stepScalarSpring(termRightXSpring, dt, slotStiffness, slotDamping, 0.3, 1.0)) anyActive = true;
+      if (stepTearKick(termTear, dt)) anyActive = true;
       termRightXSpring._dt = dt;
       if (H.stepScalarSpring(termWidthSpring, dt, slotStiffness, slotDamping, 0.3, 1.0)) anyActive = true;
 
@@ -23502,7 +23607,7 @@ function initTerminalIsland({ H, services, apis }) {
       const centerLeftLive = centerMetrics.dockRight ? liveBounds.centerLeftX : null;
       const termContactOver = (Number.isFinite(centerLeftLive) && dpClamped < 0.05 && Math.max(rfpClamped, mfpClamped, tlfpClamped) < 0.05)
         ? approachContact(termTargetFinalLRaw + Math.max(38, termTargetFinalW), centerLeftLive, Math.abs(dTerm) > 0.1 ? 2 : 6) : 0;
-      const termTargetFinalL = termTargetFinalLRaw - termContactOver; // 右上角: never drawn over the task / time island
+      const termTargetFinalL = termTargetFinalLRaw - termContactOver + termTear.x; // 右上角: never drawn over the task / time island; + the tear throw
       const wallPrev = termRightXSpring._wall;
       termRightXSpring._wall = Number.isFinite(centerLeftLive) ? centerLeftLive : null;
       if (termContactOver > 0.05 && Math.abs(dTerm) <= 0.1) { // pushed: the push becomes the spring's own position
@@ -23741,6 +23846,26 @@ function initTerminalIsland({ H, services, apis }) {
       rightFusedEl.classList.toggle('is-shell-hidden', rightShellAlpha <= 0.004);
       rightFusedEl.style.pointerEvents = rightShellAlpha > 0.55 ? 'auto' : 'none';
       rightFusedEl.classList.toggle('is-animating', rightFusionSpring.active || rightExpandSpring.active || dragPhys.active);
+      { // Round 49: the terminal pair's tear neck (droplet = the left island of the pair, host = the right one)
+        const nk = document.getElementById('termNeck');
+        let n = null;
+        if (termTear.on) {
+          const TW = clampedTermW, TL = termTargetFinalL;
+          let A = null, Bx = 0, shellA = 1;
+          if (termTear.pair === 'mid') { A = [proxyDrawnLeft, proxyDrawnW]; Bx = TL; shellA = midShellAlpha; }
+          else if (termTear.pair === 'tl') { A = [TL, TW]; Bx = leftDrawnLeft; shellA = tlShellAlpha; }
+          else if (termTear.pair === 'right') { A = [TL, TW]; Bx = apis.right?.getLiveBox?.().x ?? (rightDrawnLeft - rightWDelta); shellA = rightShellAlpha; }
+          if (A && shellA < 0.5) {
+            const wst = tearWaist(termTear, Bx - (A[0] + A[1]), 26);
+            if (wst > 0.02) n = liquidNeckPath(A[0] - Bx, A[1], 42, 21, wst, Bx, LAYOUT_TOKENS.TOP_Y + 21, 26);
+          }
+        }
+        if (n) {
+          nk.style.transform = 'translate3d(' + n.x.toFixed(2) + 'px, ' + n.y.toFixed(2) + 'px, 0)';
+          const ps = nk.querySelectorAll('path'); ps[0].setAttribute('d', n.body); ps[1].setAttribute('d', n.body); ps[2].setAttribute('d', n.edge);
+          nk.classList.remove('is-shell-hidden');
+        } else if (!nk.classList.contains('is-shell-hidden')) nk.classList.add('is-shell-hidden');
+      }
 
       stateListeners.forEach((cb) => {
         try {
@@ -24268,7 +24393,8 @@ function initTerminalIsland({ H, services, apis }) {
         if (state.midExpanded) setMidExpanded(false);
         if (state.activeMerge === 'proxy+terminal') state.activeMerge = null;
         H.releaseMerge('proxy+terminal');
-        triggerRightElasticBump(16 + Math.min(16, Math.abs(releaseImpulse) * 0.04));
+        kickTear(termTear, 330 + Math.min(160, Math.abs(releaseImpulse) * 0.12)); termTear.pair = 'mid';
+        midFusionSpring.v = Math.min(midFusionSpring.v, -2.5);
       }
       dragPhys.term.target = 0;
       dragPhys.proxyExt.target = 0;
@@ -24294,7 +24420,8 @@ function initTerminalIsland({ H, services, apis }) {
         if (state.termLeftExpanded) setTermLeftExpanded(false);
         if (state.activeMerge === 'term+left') state.activeMerge = null;
         H.releaseMerge('term+left');
-        triggerRightElasticBump(-16 - Math.min(16, Math.abs(releaseImpulse) * 0.04));
+        kickTear(termTear, -330 - Math.min(160, Math.abs(releaseImpulse) * 0.12)); termTear.pair = 'tl';
+        termLeftFusionSpring.v = Math.min(termLeftFusionSpring.v, -2.5);
       }
       dragPhys.term.target = 0;
       dragPhys.leftExt.target = 0;
@@ -24319,7 +24446,8 @@ function initTerminalIsland({ H, services, apis }) {
         if (state.rightExpanded) setRightExpanded(false);
         if (state.activeMerge === 'terminal+right') state.activeMerge = null;
         H.releaseMerge('terminal+right');
-        triggerRightElasticBump(18 + Math.min(18, Math.abs(releaseImpulse) * 0.04));
+        kickTear(termTear, -330 - Math.min(160, Math.abs(releaseImpulse) * 0.12)); termTear.pair = 'right';
+        rightFusionSpring.v = Math.min(rightFusionSpring.v, -2.5);
       }
       dragPhys.term.target = 0;
       dragPhys.right.target = 0;
@@ -24975,6 +25103,7 @@ function initTerminalIsland({ H, services, apis }) {
         termEl.classList.toggle('idle-dim', dim);
         midFusedEl.classList.toggle('idle-dim', dim);
         termLeftFusedEl.classList.toggle('idle-dim', dim);
+        document.getElementById('termNeck')?.classList.toggle('idle-dim', dim);
       },
       onResize: (winW, winH) => {
         cachedWinW = winW;
@@ -27265,6 +27394,12 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     #taskIsland .task-n-badge.on { opacity: calc(1 - var(--tpk, 0)); transform: scale(calc(1 - 0.5 * var(--tpk, 0))); }
     :is(#taskIsland, #taskFusedIsland) .task-n-badge span { display: block; }
     /* the split-off neck: transform / opacity only; over both islands (z 21), no shadow */
+    .pair-neck { position: absolute; left: 0; top: 0; width: 1px; height: 1px; pointer-events: none; z-index: 21; will-change: transform; }
+    .island-anchor.idle-dim .pair-neck, .pair-neck.idle-dim { opacity: 0.72; filter: saturate(0.85); }
+    .pair-neck.is-shell-hidden { opacity: 0 !important; visibility: hidden; }
+    .pair-neck svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .pair-neck .tn-body { fill: var(--cr-fill, rgba(250, 246, 238, 0.94)); }
+    .pair-neck .tn-edge { fill: none; stroke: var(--cr-line, rgba(92, 70, 40, 0.13)); stroke-width: 1; vector-effect: non-scaling-stroke; }
     #taskNeck { position: absolute; left: 0; top: 0; width: 1px; height: 1px; pointer-events: none; z-index: 21; will-change: transform; }
     .island-anchor.idle-dim #taskNeck { opacity: 0.72; filter: saturate(0.85); } /* the islands' idle dim, so the neck matches them */
     #taskNeck.is-shell-hidden { opacity: 0 !important; visibility: hidden; }
