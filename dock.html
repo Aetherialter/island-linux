@@ -13714,8 +13714,8 @@ function initCenterIsland({ H, services, apis }) {
       let leftPos = lxCenter - lw / 2 - splitPull * 0.55;
       let proxyLeft = pxCenter - pw / 2 + splitPull * 0.55;
       if (fpClamped < 0.05 && (pp > 0.001 || lp > 0.001)) {
-        const giveOver = approachContact(leftPos + lw, proxyLeft, 8);
-        if (giveOver > 0) { if (pp >= lp) leftPos -= giveOver; else proxyLeft += giveOver; }
+        const giveOver = approachContact(leftPos + lw, proxyLeft, (state.dockRight && lp > pp) ? 11 : 8);
+        if (giveOver > 0) { if (pp >= lp || state.dockRight) leftPos -= giveOver; else proxyLeft += giveOver; }
       }
 
       // Prevent crossing past seam while dragging in normal separated mode
@@ -13763,7 +13763,7 @@ function initCenterIsland({ H, services, apis }) {
       const pairRestRight = Math.max(lxRestRight, pxRestRight);
       const fusedRestRight = baseFusedW / 2;
       const groupRestRight = pairRestRight * (1 - fpClamped) + fusedRestRight * fpClamped;
-      const yieldK = state.dockRight ? Math.max(0, Math.min(1, Math.max(lp, pp, fe, state.__taskOpenK || 0) / 0.12)) : 0;
+      const yieldK = state.dockRight ? Math.max(0, Math.min(1, Math.max(pp, fe) / 0.12)) : 0;
       const dockShiftX = state.dockRight ? -groupRestRight - (LAYOUT_TOKENS.DOCK_RIGHT_YIELD_EDGE - LAYOUT_TOKENS.DOCK_RIGHT_EDGE) * yieldK : 0;
 
       const dockTight = state.dockRight && (lw + 8 + pw > cachedWinW - 36);
@@ -14114,7 +14114,7 @@ function initCenterIsland({ H, services, apis }) {
             ? (Math.min(LAYOUT_TOKENS.LEFT_EXPANDED_W, winW - 24) + 48)
             : (state.fusedMode ? fusedHalf * 2 : 274);
       const centerTakenW = expandedCenterW + taskReserveW(); // Round 39: room for the task island on the left
-      const anchorRightEdge = state.dockRight && (state.openMode !== 'none' || state.fusionExpanded)
+      const anchorRightEdge = state.dockRight && (state.openMode === 'proxy' || state.fusionExpanded)
         ? LAYOUT_TOKENS.DOCK_RIGHT_YIELD_EDGE
         : LAYOUT_TOKENS.DOCK_RIGHT_EDGE;
       const centerLeftWhenDockRight = winW - anchorRightEdge - centerTakenW;
@@ -14188,12 +14188,13 @@ function initCenterIsland({ H, services, apis }) {
       const w0 = TASK_W + (xw - TASK_W) * tp + tStretch * (1 - tpC);
       const h0 = 40 - tSquashY * (1 - tpC) + (taskHeightSpring.p - 40 + tSquashY) * tp;
       const r0 = 20 + (24 - 20) * tpC;
-      // Exit: slides back behind the host's edge while it fades (the normal hide)
-      let sw = w0 * (0.82 + 0.18 * tsC);
-      let sh = h0 - 6 * (1 - tsC);
-      const right0 = hX - TASK_GAP + 22 * (1 - tsC) + dTask + hostPull * 0.34; // + magnetic lean toward a pulled host
+      // Exit (Round 46): on its own collapse spring it shrinks toward the host's edge (right edge stays put, never
+      // behind the host) while it fades; its content goes first. Neighbours close the gap on the same motion.
+      let sw = w0 * (0.42 + 0.58 * tsC);
+      let sh = h0 * (0.84 + 0.16 * tsC);
+      const right0 = hX - TASK_GAP + dTask + hostPull * 0.34; // + magnetic lean toward a pulled host
       let x0 = Math.max(g.minLocalX, right0 - sw);
-      let y0 = g.leftY + 3 * (1 - tsC);
+      let y0 = g.leftY + (h0 - sh) / 2;
       // Approach (shared with left ↔ proxy): whichever island is dragged stops at contact, a small gap short of the other
       let hostPush = 0;
       if (tfpC < 0.05 && tpC < 0.05 && hostOpenK < 0.02 && !taskEnter.on) {
@@ -14202,7 +14203,7 @@ function initCenterIsland({ H, services, apis }) {
         if (over > 0) { if (hostPull > pullIn) hostPush = over; else x0 -= over; }
       }
       // Appear: the liquid split-off (bulge out of the host's left edge → stretch, neck thins → snap, overshoot, settle)
-      let enterAlpha = null; let nudge = 0; let neck = null; let face = 1;
+      let enterAlpha = null; let nudge = 0; let neck = null; let face = taskShowSpring.target === 0 ? smoothstep(0.66, 0.95, tsC) : 1;
       if (taskEnter.on) {
         const P = taskEnterPose();
         if (!P) { enterAlpha = 0; face = 0; } else {
@@ -14221,7 +14222,7 @@ function initCenterIsland({ H, services, apis }) {
       const r = r0 * (1 - tfpC) + 21 * tfpC;
       const { shellAlpha, pairUnderAlpha } = computeMergeHandoffAlpha(tfpC, isMerging, taskState.gap ?? null);
       const fuseIdle = tfpC <= 0.0005 && !taskFusionSpring.active;
-      const alpha = (enterAlpha ?? smoothstep(0.08, 0.62, tsC)) * (fuseIdle ? 1 : pairUnderAlpha);
+      const alpha = (enterAlpha ?? (taskShowSpring.target === 0 ? smoothstep(0.32, 0.88, tsC) : smoothstep(0.08, 0.62, tsC))) * (fuseIdle ? 1 : pairUnderAlpha);
 
       // The host's share (applied by renderIslands to the left island or the 1+2 bar)
       const patchOn = (tfpC > 0.001 || pullIn > 0.1 || hostPull > 0.1 || hostPush > 0 || nudge !== 0) && hostOpenK < 0.02;
@@ -14278,7 +14279,7 @@ function initCenterIsland({ H, services, apis }) {
           const { hx, ht, hh, r } = tk.cut; const R = hx + r; const B = 400;
           taskEl.style.clipPath = `path('M ${-B} ${-B} L ${R.toFixed(2)} ${-B} L ${R.toFixed(2)} ${ht.toFixed(2)} A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 0 ${R.toFixed(2)} ${(ht + hh).toFixed(2)} L ${R.toFixed(2)} ${B} L ${-B} ${B} Z')`;
         } else if (taskEl.style.clipPath) taskEl.style.clipPath = '';
-        taskEl.style.zIndex = tk.tpC > 0.01 ? '21' : '14'; // closed: under the host, so it slides out from behind it
+        taskEl.style.zIndex = tk.tpC > 0.01 ? '21' : ((taskEnter.on || (taskShowSpring.target === 1 && taskShowSpring.p < 0.995)) ? '14' : '20'); // at rest: same layer as the other islands (14 only while it slides out from / back behind the host)
         // the time island's own content curve: the card fades with the open spring, never ahead of the shape
         taskBodyEl.style.opacity = (Math.max(0, Math.min(1, (tk.tpC - 0.18) / 0.82)) * (1 - tk.tfpC)).toFixed(3);
         taskEl.style.setProperty('--tpk', smoothstep(0, 0.25, tk.tpC).toFixed(3));
@@ -14311,7 +14312,7 @@ function initCenterIsland({ H, services, apis }) {
 
     function taskReserveW() {
       if (!taskState.shown && !taskState.leaving) return 0; // leaving: neighbours close the gap once it has gone
-      if (state.openMode === 'task' || taskState.opening) return Math.min(TASK_EXPANDED_W, cachedWinW - 24) + TASK_GAP + 16;
+      if (state.openMode === 'task' || taskState.opening) return Math.min(TASK_EXPANDED_W, cachedWinW - 24) + TASK_GAP; // Round 46: the terminal's own 14px gap, nothing extra
       return (taskState.fused ? TASK_ZONE : TASK_W + TASK_GAP); // the terminal adds its own 14px gap (DOCK_RIGHT_TERM_GAP)
     }
     function syncTaskLayout(source) {
@@ -14454,8 +14455,9 @@ function initCenterIsland({ H, services, apis }) {
         const exit = () => {
           if (taskState.shown) return;
           taskEnter.on = false;
+          taskShowSpring.speed = 1.2;
           kickSpring(taskShowSpring, 0);
-          setTimeout(() => { if (!taskState.shown && taskState.leaving) { taskState.leaving = false; syncTaskLayout('task-island'); } }, prefersReducedMotion ? 0 : 160);
+          taskState.leaving = false; // Round 46: neighbours start closing the gap now, held off the shrinking edge by contact
           syncTaskLayout('task-island');
         };
         // fused: tear apart first (the normal tear), then the island's normal exit
@@ -14501,11 +14503,7 @@ function initCenterIsland({ H, services, apis }) {
         if (on) {
           if (!taskState.shown || taskState.fused || taskState.opening) return false;
           syncTaskHeight(true);
-          if (state.dockRight && !prefersReducedMotion) { // 右上角: the terminal starts giving way first
-            taskState.opening = true;
-            syncTaskLayout('task-open');
-            setTimeout(() => { taskState.opening = false; if (taskState.shown && !taskState.fused) setOpenMode('task'); else syncTaskLayout('task-open'); }, 120);
-          } else setOpenMode('task');
+          setOpenMode('task'); // Round 46: 右上角 too — the panel and the terminal's give-way start together (one motion)
           return true;
         }
         if (state.openMode === 'task') setOpenMode('none');
@@ -16632,6 +16630,7 @@ function initCenterIsland({ H, services, apis }) {
     taskFusedEl.addEventListener('click', (e) => { // the capsule opens like the islands do: player on top, tasks below
       e.stopPropagation();
       if (centerDrag?.isClickBlocked() || !taskState.fused || !taskState.shown || taskFusionSpring.p < 0.8) return;
+      if (window.TaskActivity?.isDone?.() && e.target.closest('.task-cap-zone')) { window.TaskActivity.dismiss(); return; }
       openTaskHost();
     });
 
@@ -23274,6 +23273,7 @@ function initTerminalIsland({ H, services, apis }) {
       const slotStiffness = curSpring.stiffness * FUSION_SPRING_TUNING.slotStiffnessMul;
       const slotDamping = curSpring.damping * FUSION_SPRING_TUNING.slotDampingMul;
       if (H.stepScalarSpring(termRightXSpring, dt, slotStiffness, slotDamping, 0.3, 1.0)) anyActive = true;
+      termRightXSpring._dt = dt;
       if (H.stepScalarSpring(termWidthSpring, dt, slotStiffness, slotDamping, 0.3, 1.0)) anyActive = true;
 
       if (rightBumpSpring.active) {
@@ -23496,6 +23496,14 @@ function initTerminalIsland({ H, services, apis }) {
       const termContactOver = (Number.isFinite(centerLeftLive) && dpClamped < 0.05 && Math.max(rfpClamped, mfpClamped, tlfpClamped) < 0.05)
         ? approachContact(termTargetFinalLRaw + Math.max(38, termTargetFinalW), centerLeftLive, Math.abs(dTerm) > 0.1 ? 2 : 6) : 0;
       const termTargetFinalL = termTargetFinalLRaw - termContactOver; // 右上角: never drawn over the task / time island
+      const wallPrev = termRightXSpring._wall;
+      termRightXSpring._wall = Number.isFinite(centerLeftLive) ? centerLeftLive : null;
+      if (termContactOver > 0.05 && Math.abs(dTerm) <= 0.1) { // pushed: the push becomes the spring's own position
+        termRightXSpring.p -= termContactOver;
+        const wallV = (Number.isFinite(wallPrev) && termRightXSpring._dt > 0) ? (centerLeftLive - wallPrev) / termRightXSpring._dt : 0;
+        termRightXSpring.v = Math.min(termRightXSpring.v, wallV); // moves with the edge
+        if (Math.abs(termRightXSpring.target - termRightXSpring.p) > 0.3) kickSpring(termRightXSpring, termRightXSpring.target);
+      }
 
       // Exact Center-Island height & radius curve (preserves global 3 spring presets' natural overshoot)
       const curH = (40 - termSquashY * (1 - dpClamped) + (expDropH - 40 + termSquashY) * dp) * (1 - rfpClamped) * (1 - mfpClamped) * (1 - tlfpClamped)
@@ -27354,6 +27362,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
 
       const tasks = []; // newest first
       let seq = 0; let shownId = null; let closing = false;
+      let doneWait = null; // Round 46: the last task finished — the island stays on its ✓ until it is clicked
       const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
       const primary = () => tasks.find((t) => t.failed) || tasks[0] || null;
       const liveCount = () => tasks.filter((t) => !t.finishing).length;
@@ -27520,11 +27529,14 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         const made = pick(kind); if (!made) return null; // that kind is already running every variant
         const t = { id: ++seq, kind, ...made, done: 0, cur: 0, elapsed: 0, failed: false };
         t.cur = t.rate();
-        const wasEmpty = !tasks.length || closing;
+        const wasEmpty = (!tasks.length && !doneWait) || closing;
         if (closing) { closing = false; faces.forEach((f) => f.root.classList.remove('is-done')); shownId = null; }
+        const fromDone = Boolean(doneWait);
+        if (fromDone) { doneWait = null; holdId = 0; } // back to progress in place, no exit / re-enter
         tasks.unshift(t);
         ensureTicker();
-        refresh(true);
+        if (fromDone) faceSwap(() => { faces.forEach((f) => f.root.classList.remove('is-done')); shownId = null; refresh(true); });
+        else refresh(true);
         if (wasEmpty) CT.show(true);
         return t.id;
       }
@@ -27554,7 +27566,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
             faces.forEach((f) => { f.run.style.strokeDashoffset = '0'; f.val.textContent = t.kind === 'rec' ? fmt(t.elapsed) : '100%'; f.root.classList.add('is-done'); });
             setTimeout(() => {
               drop(t); pillMsg(p);
-              if (!tasks.length) { leave(); return; }
+              if (!tasks.length) { if (!doneWait) leave(); return; }
               if (!liveCount()) return; // the remaining one is finishing itself: it owns the face now
               faceSwap(() => { if (holdId) return; faces.forEach((f) => f.root.classList.remove('is-done')); shownId = null; refresh(true); });
             }, reduce() ? 150 : 500);
@@ -27563,17 +27575,21 @@ window.TerminalIslandAPI = apiRegistry.terminal;
           drop(t); pillMsg(p); refresh(true);
           return;
         }
-        afterClose(() => { // the last one: ring closes into ✓, holds, then the island exits (fused: tears apart first) + the usual pill
+        afterClose(() => { // the last one: ring closes into ✓ and stays (「完成」) until the island is clicked; the usual pill now
           holdId = t.id;
           if (t.id !== shownId) paintFace(t);
-          faces.forEach((f) => { f.run.style.strokeDashoffset = '0'; f.val.textContent = t.kind === 'rec' ? fmt(t.elapsed) : '100%'; f.root.classList.add('is-done'); });
-          setTimeout(() => {
-            holdId = 0;
-            drop(t); pillMsg(p);
-            if (liveCount()) { faces.forEach((f) => f.root.classList.remove('is-done')); shownId = null; refresh(true); return; } // a new task arrived meanwhile
-            if (!tasks.length) leave(); // else another task is still in its ✓ hold: it calls leave() when it drops
-          }, reduce() ? 200 : 650);
+          shownId = t.id;
+          faces.forEach((f) => { f.run.style.strokeDashoffset = '0'; f.val.textContent = '完成'; f.root.classList.add('is-done'); });
+          drop(t); pillMsg(p);
+          if (liveCount()) { holdId = 0; faces.forEach((f) => f.root.classList.remove('is-done')); shownId = null; refresh(true); return; } // a new task arrived meanwhile
+          if (!tasks.length) doneWait = t; // else another task is still in its ✓ hold: it drops right after
         });
+      }
+      function dismiss() { // Round 46: a click on the finished island — it leaves (fused: tears off first)
+        if (!doneWait || closing) return false;
+        doneWait = null; holdId = 0;
+        leave();
+        return true;
       }
       function fail(t = primary()) {
         if (!t || t.failed || closing) return;
@@ -27595,6 +27611,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       pill.addEventListener('click', (e) => {
         e.stopPropagation();
         if (CT.clickBlocked() || closing) return;
+        if (doneWait && !CT.isOpen()) { dismiss(); return; }
         if (CT.isOpen()) { CT.open(false); return; }
         if (!liveCount()) return; // never opens onto "0 项"
         paintList(); CT.open(true);
@@ -27616,13 +27633,13 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         onHostChange() { capKey = ''; if (CT.isFused()) { paintCapHost(); islSync(); } },
         onHidden() { // the island has gone: reset its face for the next task
           if (tasks.length && !closing) return;
-          closing = false; shownId = null; countShown = 0;
+          closing = false; doneWait = null; holdId = 0; shownId = null; countShown = 0;
           faces.forEach((f) => { f.root.classList.remove('is-done'); f.badge.classList.remove('on'); f.badge.replaceChildren(Object.assign(document.createElement('span'), { textContent: '+1' })); });
           listEl.innerHTML = ''; islList.innerHTML = ''; islSync();
           if (tasks.length) { refresh(true); CT.show(true); }
         },
         // demo / tests
-        start: add, complete: () => complete(), fail: () => fail(),
+        start: add, complete: () => complete(), fail: () => fail(), dismiss: () => dismiss(), isDone: () => Boolean(doneWait),
         more() { // a believable mix (never a recording, never a duplicate), capped at 6
           const order = ['download', 'build', 'copy'];
           for (let i = 0; i < order.length; i++) {
