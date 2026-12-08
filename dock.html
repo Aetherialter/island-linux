@@ -4710,6 +4710,9 @@
     #leftIsland.has-music #leftMiniPill .mini-dot { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
     #leftIsland.has-music #leftMiniPill .mini-badge { opacity: 1; transform: translate(-50%, -50%) scale(1); }
     #leftIsland.has-music #leftMiniText { transform: translate(calc(-50% + 11px), -50%); }
+    #leftMiniPill > .mini-dot-w { top: 0; left: 0; right: 0; bottom: 0; }
+    #leftMiniPill .mini-dot { position: absolute; top: 50%; left: 50%; }
+    #leftMiniPill:not(.live) .mini-badge, #leftMiniPill:not(.live) #leftMiniText { visibility: hidden; }
     @media (prefers-reduced-motion: reduce) {
       #leftMiniPill .mini-dot, #leftMiniPill .mini-badge, #leftMiniText { transition: opacity 0.12s linear !important; }
     }
@@ -6954,7 +6957,7 @@
 
         <!-- Compact Mini Pill (shown when Right Proxy Island is expanded) -->
         <div id="leftMiniPill" class="absolute inset-0 opacity-0 pointer-events-none cursor-pointer z-10" title="点击切回左侧岛屿">
-          <span class="mini-dot w-2 h-2 rounded-full bg-sky-400"></span>
+          <span class="mini-dot-w"><span class="mini-dot w-2 h-2 rounded-full bg-sky-400"></span></span>
           <span class="mini-badge"><span class="mini-art on" data-l="a"></span><span class="mini-art" data-l="b"></span><svg class="mini-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
           <span id="leftMiniText" class="mono text-[11px] font-semibold text-white">08:03</span>
         </div>
@@ -13915,7 +13918,38 @@ function initCenterIsland({ H, services, apis }) {
         ? 1 - smoothstep(0.06, 0.38, fpClamped)
         : 1 - smoothstep(0.45, 0.80, fpClamped);
 
-      const pillFade = Math.max(0, 1 - lp * 3.5) * Math.max(0, 1 - pp * 3.2) * mergeTextFade * (fpClamped < 0.5 ? tk.hostText : 1); // Round 39
+      // Round 44: shrink k (proxy expanded); the moving content hands over to the shrunk capsule at k >= MINI_SWAP
+      const MINI_SWAP = 0.985;
+      const flipOk = fpClamped < 0.01 && !tkLeft;
+      const kMini = Math.max(0, Math.min(1, pp));
+      let miniDotDx = 0; // the shrunk-only dot rides with the time (keeps its spacing while both move)
+      const fullPart = flipOk ? (kMini < MINI_SWAP ? 1 : 0) : Math.max(0, 1 - pp * 3.2);
+      {
+        const clk = $('pillTimeClock'), grp = clk.parentElement, date = $('pillTimeDate'), ind = $('pillMusicIndicator'), eq = ind.querySelector('.pill-music-eq');
+        if (flipOk && kMini > 0.001) {
+          const k = kMini, mus = leftEl.classList.contains('has-music');
+          const W = drawLw, tW = clk._w || 33, dW = date._w || 52;
+          const clkNat = mus ? (W - 12 - dW - 8 - tW / 2) : (W / 2 - (8 + dW) / 2);
+          const clkT = W / 2 + (mus ? 11 : 7);
+          const bs = 1 - 0.2 * k, bc = 22 + k * (W / 2 - 19.5 - 22);
+          const cs = 1 - k / 12;
+          let clkCur = clkNat + (clkT - clkNat) * k;
+          if (mus) clkCur = Math.max(clkCur, bc + 10 * bs + 6 + tW * cs / 2); // never closer than the pill's 6px gap to the badge
+          grp.style.translate = `${(clkCur - clkNat).toFixed(2)}px 0`;
+          clk.style.scale = cs.toFixed(4);
+          if (!mus) miniDotDx = (clkNat - clkT) * (1 - k);
+          date.style.transition = 'none';
+          date.style.opacity = ((1 - smoothstep(0, 0.45, k)) * ($('islandAnchor').classList.contains('idle-dim') ? 0.45 : 1)).toFixed(3);
+          ind.style.translate = `${(bc - 12 - 10 * bs).toFixed(2)}px ${(-(1 - bs) * 10).toFixed(2)}px`;
+          ind.style.scale = bs.toFixed(4);
+          eq.style.transition = 'none';
+          eq.style.opacity = (1 - smoothstep(0, 0.4, k)).toFixed(3);
+        } else if (grp.style.translate || clk.style.scale || ind.style.scale) {
+          grp.style.translate = ''; clk.style.scale = ''; date.style.transition = ''; date.style.opacity = '';
+          ind.style.translate = ''; ind.style.scale = ''; eq.style.transition = ''; eq.style.opacity = '';
+        }
+      }
+      const pillFade = Math.max(0, 1 - lp * 3.5) * fullPart * mergeTextFade * (fpClamped < 0.5 ? tk.hostText : 1); // Round 39
       leftPillBar.style.opacity = pillFade.toFixed(3);
       leftPillBar.style.transform = fpClamped > 0 ? `scale(${(0.92 + 0.08 * mergeTextFade).toFixed(3)})` : 'none';
       leftPillBar.style.pointerEvents = (lp < 0.15 && fpClamped < 0.35 && pp < 0.2) ? 'auto' : 'none';
@@ -13925,8 +13959,11 @@ function initCenterIsland({ H, services, apis }) {
       leftExpandedInner.style.pointerEvents = (lp > 0.5 && fpClamped < 0.2) ? 'auto' : 'none';
 
       const leftMini = $('leftMiniPill');
-      const miniFade = Math.max(0, Math.min(1, (pp - 0.31) / 0.5)) * (1 - fpClamped);
+      const miniFade = flipOk ? (kMini > 0.001 ? 1 : 0) : Math.max(0, Math.min(1, (pp - 0.31) / 0.5)) * (1 - fpClamped);
       leftMini.style.opacity = miniFade.toFixed(3);
+      leftMini.classList.toggle('live', !flipOk || kMini >= MINI_SWAP);
+      leftMini.firstElementChild.style.opacity = flipOk ? smoothstep(0.55, 1, kMini).toFixed(3) : '';
+      leftMini.firstElementChild.style.translate = flipOk && miniDotDx ? miniDotDx.toFixed(2) + 'px 0' : '';
       leftMini.style.pointerEvents = pp > 0.5 ? 'auto' : 'none';
 
       // Right island: Minimal orb when collapsed (pp < 0.28); full header appears on expand
@@ -17189,6 +17226,10 @@ function initCenterIsland({ H, services, apis }) {
       $('fusionDateText').textContent = `${now.getMonth() + 1}/${now.getDate()} ${wd}`;
       if ($('leftMiniText').textContent !== hm) $('leftMiniText').textContent = hm;
       $('pillTimeDate').textContent = `${now.getMonth() + 1}/${now.getDate()} ${wd}`;
+      { // one-shot measure when the text changes (once a minute), used by the full ⇄ shrunk move
+        const c = $('pillTimeClock'), d = $('pillTimeDate');
+        if (c._t !== c.textContent || d._t !== d.textContent) { c._t = c.textContent; d._t = d.textContent; c._w = c.offsetWidth; d._w = d.offsetWidth; }
+      }
       const shortDate = `${now.getMonth() + 1}/${now.getDate()} ${wd}`;
       ['musicCardClock', 'fusionMusicClock'].forEach((id) => { const el = $(id); if (el && el.textContent !== hm) el.textContent = hm; });
       ['musicCardDate', 'fusionMusicDate'].forEach((id) => { const el = $(id); if (el && el.textContent !== shortDate) el.textContent = shortDate; });
