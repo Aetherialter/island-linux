@@ -4683,6 +4683,36 @@
     .pill-music-eq .eq-bar { height: 11px; }
     #leftIsland.music-paused .pill-music-eq { opacity: 0.4; }
     .island-anchor.idle-dim #leftIsland.has-music .pill-music-ind { opacity: 1; }
+    /* Round 43: shrunk island (proxy expanded) — same play/stop motion as the pill. Group = icon · 6px · time, centred:
+       the dot (8px) and the badge (16px) share one centre, so the time only slides 4px when the badge comes in. */
+    #leftMiniPill > * { position: absolute; top: 50%; left: 50%; }
+    #leftMiniPill .mini-dot, #leftMiniPill .mini-badge { margin-left: -19.5px; }
+    #leftMiniPill .mini-dot {
+      transform: translate(-50%, -50%) scale(1); opacity: 1;
+      transition: opacity calc(0.26s * var(--spring-dur-scale)) ease, transform calc(0.46s * var(--spring-dur-scale)) var(--spring-ease);
+    }
+    #leftMiniPill .mini-badge {
+      width: 16px; height: 16px; border-radius: 5px; overflow: hidden;
+      transform: translate(-50%, -50%) scale(0.5); opacity: 0;
+      transition: opacity calc(0.26s * var(--spring-dur-scale)) ease, transform calc(0.46s * var(--spring-dur-scale)) var(--spring-ease);
+    }
+    #leftMiniPill .mini-art {
+      position: absolute; inset: 0; border-radius: inherit; background-size: cover; background-position: center;
+      opacity: 0; transition: opacity calc(0.34s * var(--spring-dur-scale)) ease;
+    }
+    #leftMiniPill .mini-art.on { opacity: 1; }
+    #leftMiniPill .mini-note { position: absolute; left: 3px; top: 3px; width: 10px; height: 10px; color: #fff; }
+    #leftMiniText {
+      white-space: nowrap; line-height: 1;
+      transform: translate(calc(-50% + 7px), -50%);
+      transition: transform calc(0.52s * var(--spring-dur-scale)) var(--spring-ease);
+    }
+    #leftIsland.has-music #leftMiniPill .mini-dot { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+    #leftIsland.has-music #leftMiniPill .mini-badge { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    #leftIsland.has-music #leftMiniText { transform: translate(calc(-50% + 11px), -50%); }
+    @media (prefers-reduced-motion: reduce) {
+      #leftMiniPill .mini-dot, #leftMiniPill .mini-badge, #leftMiniText { transition: opacity 0.12s linear !important; }
+    }
     @media (prefers-reduced-motion: reduce) {
       #leftIsland .pill-time-group, #leftIsland .pill-music-ind { transition: opacity 0.12s linear !important; }
     }
@@ -6923,9 +6953,10 @@
         </div>
 
         <!-- Compact Mini Pill (shown when Right Proxy Island is expanded) -->
-        <div id="leftMiniPill" class="absolute inset-0 px-2.5 flex items-center justify-center gap-1.5 opacity-0 pointer-events-none transition-opacity duration-200 cursor-pointer z-10" title="点击切回左侧岛屿">
-          <span class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
-          <span id="leftMiniText" class="mono text-[11px] font-semibold text-white truncate">08:03</span>
+        <div id="leftMiniPill" class="absolute inset-0 opacity-0 pointer-events-none cursor-pointer z-10" title="点击切回左侧岛屿">
+          <span class="mini-dot w-2 h-2 rounded-full bg-sky-400"></span>
+          <span class="mini-badge"><span class="mini-art on" data-l="a"></span><span class="mini-art" data-l="b"></span><svg class="mini-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+          <span id="leftMiniText" class="mono text-[11px] font-semibold text-white">08:03</span>
         </div>
 
         <!-- Collapsed Left Pill (222x40) -->
@@ -13894,7 +13925,7 @@ function initCenterIsland({ H, services, apis }) {
       leftExpandedInner.style.pointerEvents = (lp > 0.5 && fpClamped < 0.2) ? 'auto' : 'none';
 
       const leftMini = $('leftMiniPill');
-      const miniFade = Math.max(0, Math.min(1, (pp - 0.35) / 0.55)) * (1 - fpClamped);
+      const miniFade = Math.max(0, Math.min(1, (pp - 0.31) / 0.5)) * (1 - fpClamped);
       leftMini.style.opacity = miniFade.toFixed(3);
       leftMini.style.pointerEvents = pp > 0.5 ? 'auto' : 'none';
 
@@ -16097,6 +16128,18 @@ function initCenterIsland({ H, services, apis }) {
           snap.artwork,
           false
         );
+        {
+          const key = (snap.artwork?.url || '') + '|' + (snap.artwork?.dotClass || '');
+          const arts = document.querySelectorAll('#leftMiniPill .mini-art');
+          if (arts.length === 2 && key !== window.__r43MiniArt) {
+            const first = window.__r43MiniArt === undefined;
+            window.__r43MiniArt = key;
+            const cur = arts[0].classList.contains('on') ? 0 : 1;
+            const nxt = first ? cur : 1 - cur;
+            applyArtworkVisual(arts[nxt], 'mini-art' + (first ? ' on' : ''), snap.artwork, false);
+            if (!first) { arts[nxt].classList.add('on'); arts[cur].classList.remove('on'); }
+          }
+        }
         applyArtworkVisual($('sharedAlbumPlatter'), 'shared-vinyl-platter', snap.artwork, true);
         applyArtworkVisual($('fusionExpVinyl'), 'vinyl-disc', snap.artwork, true);
         applyArtworkVisual($('fusedAlbumPlatter'), 'shared-vinyl-platter', snap.artwork, true);
@@ -17144,7 +17187,7 @@ function initCenterIsland({ H, services, apis }) {
       $('pillTimeClock').textContent = hm;
       $('fusionClockText').textContent = hm;
       $('fusionDateText').textContent = `${now.getMonth() + 1}/${now.getDate()} ${wd}`;
-      $('leftMiniText').textContent = state.musicActive ? '♪' : hm;
+      if ($('leftMiniText').textContent !== hm) $('leftMiniText').textContent = hm;
       $('pillTimeDate').textContent = `${now.getMonth() + 1}/${now.getDate()} ${wd}`;
       const shortDate = `${now.getMonth() + 1}/${now.getDate()} ${wd}`;
       ['musicCardClock', 'fusionMusicClock'].forEach((id) => { const el = $(id); if (el && el.textContent !== hm) el.textContent = hm; });
