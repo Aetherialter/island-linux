@@ -8740,6 +8740,9 @@ const SPRING_PROFILES = Object.freeze({
     collapsedDamping: 22,
     rubberStiffness: 280,
     rubberDamping: 16.5,
+    jellyStiffness: 430,
+    jellyDamping: 11.5,
+    jellyAmp: 0.095,
     heightStiffness: 240,
     heightDampingRatio: 1.03,
     speedScale: 1.0,
@@ -8756,6 +8759,9 @@ const SPRING_PROFILES = Object.freeze({
     collapsedDamping: 17.5,
     rubberStiffness: 190,
     rubberDamping: 14,
+    jellyStiffness: 250,
+    jellyDamping: 8.6,
+    jellyAmp: 0.115,
     heightStiffness: 175,
     heightDampingRatio: 0.96,
     speedScale: 0.94,
@@ -8772,6 +8778,9 @@ const SPRING_PROFILES = Object.freeze({
     collapsedDamping: 33,
     rubberStiffness: 440,
     rubberDamping: 27,
+    jellyStiffness: 780,
+    jellyDamping: 20,
+    jellyAmp: 0.08,
     heightStiffness: 390,
     heightDampingRatio: 1.06,
     speedScale: 1.08,
@@ -13073,6 +13082,7 @@ __exp["HANDOFF_SPLIT_AT"] = HANDOFF_SPLIT_AT;
 // involved drop their own material (.lq-skinned: content only) and ONE canvas draws the whole silhouette with the
 // same fill, rim, top highlight, grain and shadows — so there is never a second surface or a flat frame.
 function createLiquidField() {
+  const NECK = 0.16; const TIP = 0.27; const FILLET_MIN = 0.3; // waist / tip / smallest crease radius, × island radius
   const joints = new Map();
   const specs = new Map();
   let canvas = null; let ctx = null; let probe = null; let mat = null; let queued = false;
@@ -13081,7 +13091,7 @@ function createLiquidField() {
   const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
   const J = (key) => {
     let j = joints.get(key);
-    if (!j) { j = { phase: 'off', q: 0, qt: 0, tau: 0, tv: 0, L0: 0, gSnap: 22, gPeak: -1e9, gap: 0 }; joints.set(key, j); }
+    if (!j) { j = { phase: 'off', q: 0, qt: 0, tau: 0, tv: 0, L0: 0, gSnap: 22, gPeak: -1e9, gap: 0, jx: 0, jv: 0, flick: 0 }; joints.set(key, j); }
     return j;
   };
 
@@ -13152,8 +13162,10 @@ function createLiquidField() {
   }
 
   /* ---- joint life cycle ---- */
-  function tear(key, { gSnap = 22 } = {}) {
+  function tear(key, { gSnap = 22, flick = 0 } = {}) {
     const j = J(key);
+    j.flick = clamp01((Math.abs(flick) - 250) / 900); // a drag-release flick rebounds harder
+    j.jx = 0; j.jv = 0; j.small = null;
     j.q = j.phase === 'drag' || j.phase === 'joined' ? j.q : 0;
     j.qt = j.q; j.phase = 'joined'; j.tau = 1; j.tv = 0; j.gSnap = gSnap; j.gPeak = -1e9;
     readMaterial();
@@ -13168,20 +13180,25 @@ function createLiquidField() {
   const active = (key) => Boolean(joints.get(key) && joints.get(key).phase !== 'off');
   const merging = (key) => Boolean(joints.get(key) && joints.get(key).phase === 'merge');
 
-  // time-driven parts: the neck thins no faster than ~70ms for the whole width, and after the pinch the tips round
-  // back on the selected preset's spring (item: every motion follows the console's spring preset)
+  // time-driven parts: the neck thins no faster than ~70ms for the whole width; after the pinch the tips retract on the
+  // preset's rubber spring while a second, looser spring of the same preset rings the two bodies like jelly
   function step(key, dt, profile) {
     const j = joints.get(key);
     if (!j || j.phase === 'off' || j.phase === 'drag' || j.phase === 'merge') return false;
     const h = Math.min(0.032, Math.max(0, dt));
     if (j.phase === 'joined') {
       j.q = Math.min(j.qt, j.q + h * 13 * profile.speedScale);
-      if (j.q >= 0.999) { j.phase = 'split'; j.L0 = Math.max(3, j.gap / 2); j.tau = 1; j.tv = -1.5; }
+      if (j.q >= 0.999) {
+        j.phase = 'split'; j.L0 = Math.min(10, Math.max(3, j.gap / 2)); // longer tails would read as pegs j.tau = 1; j.tv = -1.5;
+        j.jx = 0; j.jv = profile.jellyAmp * (1 + 0.55 * j.flick) * Math.sqrt(profile.jellyStiffness) * 1.35;
+      }
     } else {
       const k = profile.rubberStiffness * 1.1; const c = profile.rubberDamping * 1.15;
       j.tv += (-k * j.tau - c * j.tv) * h;
       j.tau += j.tv * h;
-      if (Math.abs(j.tau) < 0.012 && Math.abs(j.tv) < 0.2) { end(key); return false; }
+      j.jv += (-profile.jellyStiffness * j.jx - profile.jellyDamping * j.jv) * h;
+      j.jx += j.jv * h;
+      if (Math.abs(j.tau) < 0.012 && Math.abs(j.tv) < 0.2 && Math.abs(j.jx) < 0.007 && Math.abs(j.jv) < 0.13) { end(key); return false; }
     }
     return true;
   }
@@ -13203,18 +13220,31 @@ function createLiquidField() {
       want = Math.max(want, smooth(0.6, 0.985, prog));
       if (g > 4 && g < j.gPeak - 0.8) want = 1; // the pieces have started back: let go
       j.qt = Math.max(j.qt, want);
-      spec.floor = (1 - j.q) * Rm;
+      spec.floor = Rm * (NECK + (1 - NECK) * (1 - j.q));
     } else if (j.phase === 'drag') {
       j.gap = g;
       j.q = 0.74 * Math.pow(clamp01(g / 30), 0.85); j.qt = j.q;
-      spec.floor = (1 - j.q) * Rm;
+      spec.floor = Rm * (NECK + (1 - NECK) * (1 - j.q));
     } else if (j.phase === 'merge') {
       const reach = smooth(0, 0.22, prog) * (1 - smooth(30, 52, g));
-      if (reach >= 0.999) spec.floor = smooth(0.2, 0.86, prog) * Rm;
+      if (reach >= 0.999) spec.floor = Rm * (NECK + (1 - NECK) * smooth(0.2, 0.86, prog));
       else { spec.conn = false; spec.tau = reach; spec.lenA = A.h / 2 + reach * Math.max(0, g / 2); spec.lenB = B.h / 2 + reach * Math.max(0, g / 2); }
     } else {
-      spec.conn = false; spec.tau = Math.max(-0.18, j.tau);
-      spec.lenA = A.h / 2 + j.tau * j.L0; spec.lenB = B.h / 2 + j.tau * j.L0;
+      spec.conn = false; spec.tau = clamp01(j.tau);
+      spec.lenA = A.h / 2 + spec.tau * j.L0; spec.lenB = B.h / 2 + spec.tau * j.L0;
+      // jelly: the smaller body squashes along the pull and stretches past round; the bigger one only wobbles its end
+      const jx = Math.max(-0.13, Math.min(0.13, j.jx));
+      if (!j.small) j.small = A.w <= B.w ? A.name : B.name; // decided at the snap, never swaps mid-wobble
+      const small = A.name === j.small ? A : B; const big = small === A ? B : A;
+      const dw = jx * Math.min(100, Math.max(48, small.w));
+      let face = dw * 0.72; let far = dw * 0.28; let e = -jx * 24;
+      const out = Math.max(0, -face) + Math.max(0, e); // never closer than 4px to the partner
+      const room = Math.max(0, g - 4);
+      if (out > room) { const k = room / out; if (face < 0) face *= k; if (e > 0) e *= k; }
+      spec.wob = {
+        body: { name: small.name, side: small === A ? 1 : -1, face, far, sy: 1 + 0.6 * jx },
+        end: { name: big.name, side: big === A ? 1 : -1, e },
+      };
     }
     // a piece may carry its own rim tint (the music island's album colour): it follows the split, so nothing pops at hand-back
     spec.rimA = j.phase === 'split' ? 1 : (j.phase === 'merge' ? 1 - prog : j.q);
@@ -13224,28 +13254,76 @@ function createLiquidField() {
   }
 
   /* ---- shape ---- */
+  // half-height of a joined neck at distance X past the end-cap centre: the cap circle runs tangentially into a concave
+  // arc that is level at the waist (X = len), so the two sides never meet at an angle
+  function neckProfile(R, len, waist) {
+    const f = Math.min(R, waist);
+    if (f >= R - 0.05) return () => R;
+    const F = (len * len + f * f - R * R) / (2 * (R - f));
+    const t1 = len * R / (R + F);
+    return (X) => (X <= t1 ? Math.sqrt(Math.max(0, R * R - X * X)) : f + F - Math.sqrt(Math.max(0, F * F - (X - len) * (X - len))));
+  }
+  const waistFor = (R, len) => { const m = R * (FILLET_MIN + 0.9 * Math.max(0, 1 - len / R)); return Math.sqrt(Math.max(0, (R + m) ** 2 - len * len)) - m; }; // the seam heals broad and shallow, no nick
+  // a free tail after the snap: cap circle → concave arc → a ROUND tip whose radius grows back to the cap's as it retracts
+  function tipProfile(R, len, tau) {
+    const rho = R - R * (1 - TIP) * Math.pow(clamp01(tau), 2.6);
+    const F = R * (0.4 + 0.45 * clamp01(tau)); // the crease softens as the tail goes home
+    const d = Math.min(len - rho, R + rho + 2 * F - 0.5);
+    if (d <= R - rho + 0.05) return (X) => Math.sqrt(Math.max(0, R * R - (X * R / len) ** 2) );
+    const xf = ((R + F) ** 2 - (rho + F) ** 2 + d * d) / (2 * d);
+    const yf = Math.sqrt(Math.max(0, (R + F) ** 2 - xf * xf));
+    const t1 = xf * R / (R + F); const t2 = d + (xf - d) * rho / (rho + F);
+    return (X) => {
+      if (X <= t1) return Math.sqrt(Math.max(0, R * R - X * X));
+      if (X < t2) return Math.max(rho, yf - Math.sqrt(Math.max(0, F * F - (X - xf) * (X - xf))));
+      return Math.sqrt(Math.max(0, rho * rho - (X - d) * (X - d)));
+    };
+  }
   function build() {
-    const pieces = new Map(); const links = [];
+    const pieces = new Map(); const links = []; const wobs = [];
     specs.forEach((s) => {
       for (const p of [s.A, s.B]) {
         if (!pieces.has(p.name)) {
           const rr = Math.max(1, Math.min(p.r ?? p.h / 2, p.h / 2, p.w / 2));
-          pieces.set(p.name, { x: p.x, w: p.w, cy: p.y + p.h / 2, R: p.h / 2, rr, l: p.x + rr, r: p.x + p.w - rr, left: null, right: null, rim: p.rim || null, rimA: s.rimA });
+          pieces.set(p.name, { x: p.x, w: p.w, cy: p.y + p.h / 2, R: p.h / 2, R0: p.h / 2, sy: 1, rr, rr0: rr, ell: p.w < p.h - 0.4 && (p.r ?? p.h / 2) >= p.w / 2 - 0.5, extL: 0, extR: 0, left: null, right: null, rim: p.rim || null, rimA: s.rimA });
         }
       }
       links.push(s);
+      if (s.wob) wobs.push(s.wob);
     });
+    for (const { body, end } of wobs) {
+      const p = pieces.get(body.name);
+      if (p && p.sy === 1) {
+        const dl = body.side > 0 ? body.far : body.face; const dr = body.side > 0 ? body.face : body.far; // side 1: partner on the right
+        p.x += dl; p.w -= dl + dr; p.sy = body.sy; p.R = p.R0 * p.sy;
+        const full = p.ell || p.rr >= p.R0 - 0.5;
+        p.rr = Math.max(1, Math.min(full ? p.R : p.rr, p.w / 2));
+        p.ell = full;
+      }
+      const q = pieces.get(end.name);
+      if (q) { if (end.side > 0) q.extR = end.e; else q.extL = end.e; }
+    }
+    for (const q of pieces.values()) { q.l = q.x + q.rr; q.r = q.x + q.w - q.rr; }
     const fillets = [];
     for (const s of links) {
       const a = pieces.get(s.A.name); const b = pieces.get(s.B.name);
       const D = b.l - a.r;
       if (D <= 0.5) { fillets.push([a, b]); continue; }
       if (s.conn) {
-        const mid = (a.r + b.l) / 2; const floor = Math.min(s.floor, a.R, b.R);
-        a.right = { len: mid - a.r, floor, tau: 1 }; b.left = { len: b.l - mid, floor, tau: 1 };
+        const lenA = D / 2; const lenB = D / 2;
+        const waist = Math.min(a.R, b.R, Math.max(s.floor, waistFor(a.R, lenA), waistFor(b.R, lenB)));
+        a.right = { len: lenA, base: lenA, sy: 1, f: neckProfile(a.R, lenA, waist) };
+        b.left = { len: lenB, base: lenB, sy: 1, f: neckProfile(b.R, lenB, waist) };
       } else {
-        a.right = { len: Math.max(1, Math.min(s.lenA, D / 2 + a.R)), floor: 0, tau: s.tau };
-        b.left = { len: Math.max(1, Math.min(s.lenB, D / 2 + b.R)), floor: 0, tau: s.tau };
+        const tail = (p, want, ext) => {
+          const base = Math.max(1, Math.min(want, D / 2 + p.R0));
+          const len = Math.max(p.R0 * 0.6, base - p.rr0 + p.rr + ext); // the tail rides the (squashed) cap
+          const drop = tipProfile(p.R0, base, s.tau); const m = smooth(0.8, 1, s.tau); // nub → egg → round
+          const R0 = p.R0;
+          return { len, base, sy: p.sy, f: (X) => { const egg = R0 * Math.sqrt(Math.max(0, 1 - (X / base) ** 2)); return egg + (drop(X) - egg) * m; } };
+        };
+        a.right = tail(a, s.lenA, a.extR);
+        b.left = tail(b, s.lenB, b.extL);
       }
     }
     return { pieces: [...pieces.values()], fillets };
@@ -13257,11 +13335,11 @@ function createLiquidField() {
     else return p.R;
     if (u > 1.0005) return -1;
     u = Math.min(1, u);
-    const circ = Math.sqrt(Math.max(0, 1 - u * u));
-    if (!end) return p.R - p.rr + p.rr * circ;
-    const c = Math.cos(u * Math.PI / 2);
-    const s = circ + (c * c - circ) * end.tau;
-    return end.floor + (p.R - end.floor) * Math.max(0, s);
+    if (!end) {
+      const circ = Math.sqrt(Math.max(0, 1 - u * u));
+      return p.ell ? p.R * circ : p.R - p.rr + p.rr * circ;
+    }
+    return Math.max(0, end.f(u * end.base)) * end.sy;
   }
   function outline({ pieces, fillets }) {
     const xs = []; const spans = [];
@@ -13269,6 +13347,7 @@ function createLiquidField() {
     for (const p of pieces) {
       const lenL = p.left ? p.left.len : p.rr; const lenR = p.right ? p.right.len : p.rr;
       for (let i = 0; i <= N; i++) { const s = Math.sin((i / N) * Math.PI / 2); xs.push(p.l - lenL * s, p.r + lenR * s); }
+      for (let k = 1; k <= 12; k++) { if (p.left) xs.push(p.l - Math.max(0, lenL - k * 0.7)); if (p.right) xs.push(p.r + Math.max(0, lenR - k * 0.7)); }
       spans.push([p.l - lenL, p.r + lenR]);
     }
     for (const [a, b] of fillets) {
@@ -13410,7 +13489,7 @@ function createLiquidField() {
 
   if (typeof window !== 'undefined') {
     setTimeout(readMaterial, 0);
-    window.__liquid = { state: () => [...specs.keys()], shapes: () => [...specs.entries()].map(([k, s]) => ({ k, A: s.A, B: s.B, floor: s.floor, conn: s.conn, tau: s.tau })) }; // read by the recording scripts
+    window.__liquid = { state: () => [...specs.keys()], shapes: () => [...specs.entries()].map(([k, s]) => ({ k, A: s.A, B: s.B, floor: s.floor, conn: s.conn, tau: s.tau, wob: s.wob })) }; // read by the recording scripts
   }
   return { tear, merge, end, endAll, step, show, active, merging };
 }
@@ -14841,7 +14920,7 @@ function initCenterIsland({ H, services, apis }) {
         liquid.merge('task');
         armMerge(taskFusionSpring, FUSION_SPRING_TUNING.speed);
       } else {
-        liquid.tear('task', { gSnap: 15 });
+        liquid.tear('task', { gSnap: 15, flick: impulse });
         armTear(taskFusionSpring, impulse);
         ensureDragPhysLoop();
       }
@@ -14990,7 +15069,7 @@ function initCenterIsland({ H, services, apis }) {
         liquid.merge('p12');
         armMerge(fusionSpring, FUSION_SPRING_TUNING.speed);
       } else {
-        liquid.tear('p12', { gSnap: 19 });
+        liquid.tear('p12', { gSnap: 19, flick: releaseImpulse });
         armTear(fusionSpring, releaseImpulse);
       }
       kickSpring(fusionSpring, fused ? 1 : 0);
@@ -24677,7 +24756,7 @@ function initTerminalIsland({ H, services, apis }) {
         if (state.midExpanded) setMidExpanded(false);
         if (state.activeMerge === 'proxy+terminal') state.activeMerge = null;
         H.releaseMerge('proxy+terminal');
-        liquid.tear('mid');
+        liquid.tear('mid', { flick: releaseImpulse });
         softenSwap(H, termEl, document.getElementById('proxyIsland'));
         armTear(midFusionSpring, releaseImpulse);
       }
@@ -24707,7 +24786,7 @@ function initTerminalIsland({ H, services, apis }) {
         if (state.termLeftExpanded) setTermLeftExpanded(false);
         if (state.activeMerge === 'term+left') state.activeMerge = null;
         H.releaseMerge('term+left');
-        liquid.tear('tl');
+        liquid.tear('tl', { flick: releaseImpulse });
         softenSwap(H, termEl, document.getElementById('leftIsland'));
         armTear(termLeftFusionSpring, releaseImpulse);
       }
@@ -24736,7 +24815,7 @@ function initTerminalIsland({ H, services, apis }) {
         if (state.rightExpanded) setRightExpanded(false);
         if (state.activeMerge === 'terminal+right') state.activeMerge = null;
         H.releaseMerge('terminal+right');
-        liquid.tear('right');
+        liquid.tear('right', { flick: releaseImpulse });
         softenSwap(H, termEl, document.getElementById('rightDockShell'));
         armTear(rightFusionSpring, releaseImpulse);
       }
