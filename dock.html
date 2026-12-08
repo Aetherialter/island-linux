@@ -3691,9 +3691,7 @@
     }
     #leftIsland { transform-origin: 22% 14%; }
     #proxyIsland { transform-origin: 78% 14%; touch-action: none; }
-    #islandAnchor.dock-right.center-yield {
-      left: calc(100% - 76px);
-    }
+    /* Round 45: #islandAnchor.dock-right.center-yield no longer slides the anchor (the yield is per-frame geometry) */
     #islandAnchor.dock-right.peeking {
       transform: translateX(-50%) translateY(-56px);
     }
@@ -13686,7 +13684,8 @@ function initCenterIsland({ H, services, apis }) {
 
       let pw = pwCollapsed + (pwExpanded - pwCollapsed) * pp;
       pw = pw * (1 - fpClamped) + pwFusedHalf * fpClamped + proxyStretch * (1 - pp) * (1 - fpClamped) - 6 * mergeSqueeze;
-      const ph = (40 - proxySquashY * (1 - pp) + (482 - 40 + proxySquashY) * pp) * (1 - fpClamped) + (42 + 3.4 * mergeSqueeze) * fpClamped;
+      const ppH = state.dockRight ? Math.max(0, (pp - 0.12) / 0.88) : pp; // 右上角: slide out of the rail's column first
+      const ph = (40 - proxySquashY * (1 - pp) + (482 - 40 + proxySquashY) * ppH) * (1 - fpClamped) + (42 + 3.4 * mergeSqueeze) * fpClamped;
       const pr = 20 + (24 - 20) * pp * (1 - fpClamped);
 
       // 3. Unified Centers & Collision-free Positioning (dockRight + narrow-viewport collision protection)
@@ -13712,8 +13711,12 @@ function initCenterIsland({ H, services, apis }) {
 
       // Split tear impulse shifts both halves outward smoothly right from fp=1
       const splitPull = fpClamped > 0 ? Math.abs(dSplit) * 0.42 : 0;
-      const leftPos = lxCenter - lw / 2 - splitPull * 0.55;
-      const proxyLeft = pxCenter - pw / 2 + splitPull * 0.55;
+      let leftPos = lxCenter - lw / 2 - splitPull * 0.55;
+      let proxyLeft = pxCenter - pw / 2 + splitPull * 0.55;
+      if (fpClamped < 0.05 && (pp > 0.001 || lp > 0.001)) {
+        const giveOver = approachContact(leftPos + lw, proxyLeft, 8);
+        if (giveOver > 0) { if (pp >= lp) leftPos -= giveOver; else proxyLeft += giveOver; }
+      }
 
       // Prevent crossing past seam while dragging in normal separated mode
       const contactOver = (fpClamped < 0.05 && lp < 0.05 && pp < 0.05) ? approachContact(leftPos + lw, proxyLeft) : 0;
@@ -13760,7 +13763,8 @@ function initCenterIsland({ H, services, apis }) {
       const pairRestRight = Math.max(lxRestRight, pxRestRight);
       const fusedRestRight = baseFusedW / 2;
       const groupRestRight = pairRestRight * (1 - fpClamped) + fusedRestRight * fpClamped;
-      const dockShiftX = state.dockRight ? -groupRestRight : 0;
+      const yieldK = state.dockRight ? Math.max(0, Math.min(1, Math.max(lp, pp, fe, state.__taskOpenK || 0) / 0.12)) : 0;
+      const dockShiftX = state.dockRight ? -groupRestRight - (LAYOUT_TOKENS.DOCK_RIGHT_YIELD_EDGE - LAYOUT_TOKENS.DOCK_RIGHT_EDGE) * yieldK : 0;
 
       const dockTight = state.dockRight && (lw + 8 + pw > cachedWinW - 36);
       const dockTightHideLeft = dockTight && pp > lp;
@@ -13770,8 +13774,7 @@ function initCenterIsland({ H, services, apis }) {
       const leftOpacity = (dockTightHideLeft ? Math.max(0, 1 - pp * 2.5) : 1) * pairUnderFusedAlpha;
 
       // Narrow-viewport edge clamp so dockRight or narrow screens never clip left of x=12px (leftOpacity initialized above; zero TDZ)
-      const isCenterYield = state.dockRight && $('islandAnchor').classList.contains('center-yield');
-      const anchorViewportX = state.dockRight ? (cachedWinW - (isCenterYield ? 76 : 17)) : (cachedWinW / 2);
+      const anchorViewportX = state.dockRight ? (cachedWinW - LAYOUT_TOKENS.DOCK_RIGHT_EDGE) : (cachedWinW / 2);
       const minLocalX = 12 - anchorViewportX;
       const rawLeftDraw = safeLeftPos + dockShiftX;
       const rawProxyDraw = safeProxyLeft + dockShiftX;
@@ -13794,6 +13797,7 @@ function initCenterIsland({ H, services, apis }) {
         fpClamped, feClamped, lp, lwCollapsed, fusedW, minLocalX
       });
       const tkLeft = tk.patchOn && fpClamped < 0.01;
+      state.__taskOpenK = Math.max(0, Math.min(1, tk.tpC || 0));
       leftEl.style.width = `${(drawLw + (tkLeft ? tk.pw : 0)).toFixed(2)}px`;
       leftEl.style.height = `${(drawLh + (tkLeft ? tk.ph : 0)).toFixed(2)}px`;
       leftEl.style.borderRadius = `${(drawLr + (tkLeft ? tk.pr : 0)).toFixed(2)}px`;
@@ -14194,7 +14198,7 @@ function initCenterIsland({ H, services, apis }) {
       let hostPush = 0;
       if (tfpC < 0.05 && tpC < 0.05 && hostOpenK < 0.02 && !taskEnter.on) {
         const hostLeftNow = hX + hostAttract;
-        const over = approachContact(x0 + sw, hostLeftNow);
+        const over = approachContact(x0 + sw, hostLeftNow, (Math.abs(dTask) > 0.1 || hostPull > 0.1) ? 2 : 6); // drag: stop at contact; give-way: 6px
         if (over > 0) { if (hostPull > pullIn) hostPush = over; else x0 -= over; }
       }
       // Appear: the liquid split-off (bulge out of the host's left edge → stretch, neck thins → snap, overshoot, settle)
@@ -23490,7 +23494,7 @@ function initTerminalIsland({ H, services, apis }) {
       const termTargetFinalLRaw = termTargetWithTlL * (1 - rfpClamped) + (cachedWinW - 16 - rightFusedW + 10 * rightSqueeze) * rfpClamped;
       const centerLeftLive = centerMetrics.dockRight ? liveBounds.centerLeftX : null;
       const termContactOver = (Number.isFinite(centerLeftLive) && dpClamped < 0.05 && Math.max(rfpClamped, mfpClamped, tlfpClamped) < 0.05)
-        ? approachContact(termTargetFinalLRaw + Math.max(38, termTargetFinalW), centerLeftLive) : 0;
+        ? approachContact(termTargetFinalLRaw + Math.max(38, termTargetFinalW), centerLeftLive, Math.abs(dTerm) > 0.1 ? 2 : 6) : 0;
       const termTargetFinalL = termTargetFinalLRaw - termContactOver; // 右上角: never drawn over the task / time island
 
       // Exact Center-Island height & radius curve (preserves global 3 spring presets' natural overshoot)
