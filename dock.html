@@ -2931,6 +2931,24 @@
       animation: faultPulse 1.8s ease-in-out infinite;
     }
 
+    /* Console · 外观 · 光晕开关 (classes on #desktopRoot; each restores the island's plain edge) */
+    #desktopRoot.no-glow-music .music-ambient-mesh { display: none !important; }
+    #desktopRoot.no-glow-play #leftIsland.has-music:not(.node-timeout) { border-color: var(--glass-border) !important; --halo-tint: rgba(148, 163, 184, 0.34) !important; }
+    #desktopRoot.glass-cream.no-glow-play #leftIsland.has-music:not(.node-timeout) { border-color: var(--cr-line) !important; --halo-tint: rgba(201, 113, 77, 0.22) !important; }
+    #desktopRoot.no-glow-timeout #proxyIsland.fault-pulse { animation: none !important; }
+    #desktopRoot.no-glow-timeout .node-timeout { --halo-tint: rgba(148, 163, 184, 0.34) !important; }
+    #desktopRoot.glass-cream.no-glow-timeout .node-timeout { --halo-tint: rgba(201, 113, 77, 0.22) !important; }
+    #desktopRoot.no-glow-timeout .node-timeout .proxy-ambient-mesh,
+    #desktopRoot.no-glow-timeout .node-timeout #fusionProxyMesh { opacity: 0 !important; }
+    #desktopRoot.no-glow-timeout #leftIsland.node-timeout {
+      border-color: var(--glass-border) !important;
+      box-shadow: 0 28px 68px rgba(0, 0, 0, 0.72), 0 8px 22px rgba(0, 0, 0, 0.52), inset 0 1px 0 var(--glass-highlight), inset 0 -1px 0 rgba(255, 255, 255, 0.05) !important;
+    }
+    #desktopRoot.glass-cream.no-glow-timeout #leftIsland.node-timeout {
+      border-color: var(--cr-line) !important;
+      box-shadow: 0 1px 2px rgba(80, 60, 30, 0.06), 0 8px 24px rgba(80, 60, 30, 0.10), 0 22px 48px rgba(80, 60, 30, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+    }
+
     /* Independent Fused Super-Island Shell (Unified Obsidian Contrast) */
     #fusedIsland {
       position: absolute;
@@ -8336,6 +8354,12 @@
             <label for="ldWidthInput" class="text-slate-400">侧边抽屉宽度：</label>
             <input id="ldWidthInput" class="ld-width-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="1/5" aria-describedby="ldWidthHint" />
             <span id="ldWidthHint" class="ld-width-hint">屏宽 20%</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-400">光晕：</span>
+            <button type="button" data-glow="music" aria-pressed="true" class="glow-btn demo-ctrl-btn px-2 py-1 rounded-lg bg-white/8 hover:bg-white/15 border border-white/10 text-slate-200 cursor-pointer" title="音乐岛展开后卡片后面的彩色光晕">音乐展开：<span class="glow-state">开</span></button>
+            <button type="button" data-glow="play" aria-pressed="true" class="glow-btn demo-ctrl-btn px-2 py-1 rounded-lg bg-white/8 hover:bg-white/15 border border-white/10 text-slate-200 cursor-pointer" title="放歌时时间/音乐岛边缘的彩色描边与光晕">放歌边缘：<span class="glow-state">开</span></button>
+            <button type="button" data-glow="timeout" aria-pressed="true" class="glow-btn demo-ctrl-btn px-2 py-1 rounded-lg bg-white/8 hover:bg-white/15 border border-white/10 text-slate-200 cursor-pointer" title="节点超时时代理岛（及时间岛）的红色光晕；红点与“超时”文字保留">超时红光：<span class="glow-state">开</span></button>
           </div>
         </div>
             <div id="clearGlassControls" class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[10.5px] text-slate-200">
@@ -17380,6 +17404,7 @@ function initCenterIsland({ H, services, apis }) {
       }
 
       proxyEl.classList.toggle('fault-pulse', state.nodeTimeout);
+      ['leftIsland', 'proxyIsland', 'fusedIsland'].forEach((id) => $(id)?.classList.toggle('node-timeout', !!state.nodeTimeout));
       if (state.nodeTimeout) {
         leftEl.style.borderColor = 'rgba(251, 113, 133, 0.58)';
         leftEl.style.boxShadow = '0 1px 2px rgba(80, 60, 30, 0.06), 0 8px 24px rgba(80, 60, 30, 0.10), 0 22px 48px rgba(80, 60, 30, 0.08), 0 0 20px rgba(244, 63, 94, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.85)';
@@ -28956,6 +28981,34 @@ window.TerminalIslandAPI = apiRegistry.terminal;
   [['laDl', () => window.TaskActivity?.start('download')], ['laBuild', () => window.TaskActivity?.start('build')], ['laRec', () => window.TaskActivity?.start('rec')],
    ['laDone', () => window.TaskActivity?.complete()], ['laFail', () => window.TaskActivity?.fail()], ['laMore', () => window.TaskActivity?.more()], ['laFuse', () => window.TaskActivity?.toggleFuse()]]
     .forEach(([id, fn]) => document.getElementById(id)?.addEventListener('click', fn));
+  </script>
+  <script>
+    /* Console · 外观 · 光晕开关: three on/off switches, remembered per browser */
+    (() => {
+      const root = document.getElementById('desktopRoot');
+      if (!root) return;
+      const KEY = 'dock.glowOff';
+      let off = {};
+      try { off = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { off = {}; }
+      const btns = document.querySelectorAll('#demoCard .glow-btn');
+      const apply = () => {
+        btns.forEach((b) => {
+          const k = b.dataset.glow;
+          const isOff = !!off[k];
+          root.classList.toggle(`no-glow-${k}`, isOff);
+          b.setAttribute('aria-pressed', String(!isOff));
+          const s = b.querySelector('.glow-state');
+          if (s) s.textContent = isOff ? '关' : '开';
+          b.style.opacity = isOff ? '0.72' : '';
+        });
+      };
+      btns.forEach((b) => b.addEventListener('click', () => {
+        off[b.dataset.glow] = !off[b.dataset.glow];
+        try { localStorage.setItem(KEY, JSON.stringify(off)); } catch (e) { /* storage unavailable */ }
+        apply();
+      }));
+      apply();
+    })();
   </script>
 </body>
 </html>
