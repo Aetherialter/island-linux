@@ -4527,6 +4527,64 @@
       #proxyIsland .header-extra, #terminalIsland .header-extra, #fusedIsland .fusion-expanded-body, .fused-super-island .fusion-expanded-body { transition: none !important; }
     }
 
+    /* ===== Round 55 — time card = month calendar + the day's todos ===== */
+    #leftIsland .cal-card {
+      --cal-text: #f1f5f9; --cal-dim: rgba(148, 163, 184, 0.9); --cal-line: rgba(255, 255, 255, 0.10); --cal-hover: rgba(255, 255, 255, 0.08); --cal-acc: #e0795a;
+      height: 274px; padding: 14px; gap: 10px; color: var(--cal-text); box-sizing: border-box;
+    }
+    #desktopRoot.glass-cream #leftIsland .cal-card {
+      --cal-text: var(--cr-text); --cal-dim: var(--cr-text-3); --cal-line: var(--cr-line); --cal-hover: rgba(92, 70, 40, 0.07); --cal-acc: #c9714d;
+    }
+    #leftIsland .cal-card.flex { display: flex; }
+    #leftIsland .cal-item {
+      --dx: 0px; --dy: 10px;
+      opacity: var(--rv, 0) !important;
+      transform: translate3d(calc(var(--dx) * (1 - var(--rt, 0))), calc(var(--dy) * (1 - var(--rt, 0))), 0) !important;
+      transition: none !important;
+    }
+    #leftIsland .cal-head { display: flex; align-items: center; justify-content: space-between; height: 30px; flex: none; }
+    #leftIsland .cal-headline { display: flex; align-items: baseline; gap: 7px; min-width: 0; white-space: nowrap; }
+    #leftIsland .cal-clock { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+    #leftIsland .cal-dot-sep { color: var(--cal-dim); }
+    #leftIsland .cal-date { font-size: 12px; color: var(--cal-dim); }
+    #leftIsland .cal-close { width: 24px; height: 24px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--cal-dim); background: var(--cal-hover); border: 1px solid var(--cal-line); flex: none; transition: background-color calc(0.12s * var(--spring-dur-scale)) var(--smooth-ease), color calc(0.12s * var(--spring-dur-scale)) var(--smooth-ease); }
+    #leftIsland .cal-close:hover { color: var(--cal-text); }
+    #leftIsland .cal-body { display: flex; gap: 14px; flex: 1; min-height: 0; }
+    #leftIsland .cal-left { width: 196px; flex: none; display: flex; flex-direction: column; }
+    #leftIsland .cal-nav { display: flex; align-items: center; justify-content: space-between; height: 22px; margin-bottom: 4px; }
+    #leftIsland .cal-month { font-size: 12.5px; font-weight: 600; display: inline-block; }
+    #leftIsland .cal-nav-btn { width: 22px; height: 22px; border-radius: 7px; display: flex; align-items: center; justify-content: center; color: var(--cal-dim); transition: background-color calc(0.12s * var(--spring-dur-scale)) var(--smooth-ease), color calc(0.12s * var(--spring-dur-scale)) var(--smooth-ease); }
+    #leftIsland .cal-nav-btn:hover { background: var(--cal-hover); color: var(--cal-text); }
+    #leftIsland .cal-nav-btn svg { width: 13px; height: 13px; }
+    #leftIsland .cal-weekdays { display: grid; grid-template-columns: repeat(7, 28px); height: 18px; font-size: 10.5px; color: var(--cal-dim); text-align: center; line-height: 18px; }
+    #leftIsland .cal-viewport { position: relative; width: 196px; height: 162px; overflow: hidden; touch-action: none; }
+    #leftIsland .cal-grid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(7, 28px); grid-template-rows: repeat(6, 27px); will-change: transform, opacity; }
+    #leftIsland .cal-day { position: relative; padding-bottom: 3px; display: flex; align-items: center; justify-content: center; font-size: 11.5px; color: var(--cal-text); border-radius: 8px; }
+    #leftIsland .cal-day .cal-num { width: 22px; height: 22px; border-radius: 999px; display: flex; align-items: center; justify-content: center; transition: background-color calc(0.14s * var(--spring-dur-scale)) var(--smooth-ease), box-shadow calc(0.14s * var(--spring-dur-scale)) var(--smooth-ease), color calc(0.14s * var(--spring-dur-scale)) var(--smooth-ease); }
+    #leftIsland .cal-day:hover .cal-num { background: var(--cal-hover); }
+    #leftIsland .cal-day.is-out { color: var(--cal-dim); opacity: 0.55; }
+    #leftIsland .cal-day.is-sel .cal-num { box-shadow: inset 0 0 0 1.5px var(--cal-acc); }
+    #leftIsland .cal-day.is-today .cal-num { background: var(--cal-acc); color: #fff; font-weight: 600; box-shadow: none; }
+    #leftIsland .cal-day.is-today.is-sel .cal-num { box-shadow: 0 0 0 2px rgba(201, 113, 77, 0.28); }
+    #leftIsland .cal-day.has-todo::after { content: ''; position: absolute; left: 50%; bottom: 1px; width: 4px; height: 4px; margin-left: -2px; border-radius: 999px; background: var(--cal-acc); }
+    #leftIsland .cal-day.has-todo.is-today::after { background: var(--cal-acc); bottom: 0; }
+    #leftIsland .cal-right { flex: 1; min-width: 0; display: flex; flex-direction: column; padding-left: 14px; border-left: 1px solid var(--cal-line); }
+    #leftIsland .cal-todo-head { font-size: 12.5px; font-weight: 600; height: 22px; line-height: 22px; margin-bottom: 4px; white-space: nowrap; }
+    #leftIsland .cal-todo-list { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 2px; }
+    #leftIsland .cal-todo { display: flex; align-items: flex-start; gap: 8px; padding: 6px 4px; border-radius: 9px; min-height: 40px; box-sizing: border-box; }
+    #leftIsland .cal-check { width: 16px; height: 16px; margin-top: 1px; border-radius: 999px; border: 1.6px solid var(--cal-dim); flex: none; display: flex; align-items: center; justify-content: center; transition: background-color calc(0.16s * var(--spring-dur-scale)) var(--smooth-ease), border-color calc(0.16s * var(--spring-dur-scale)) var(--smooth-ease); }
+    #leftIsland .cal-check:hover { border-color: var(--cal-acc); }
+    #leftIsland .cal-check svg { width: 10px; height: 10px; stroke: #fff; stroke-dasharray: 18; stroke-dashoffset: 18; transition: stroke-dashoffset calc(0.3s * var(--spring-dur-scale)) var(--smooth-ease); }
+    #leftIsland .cal-todo.is-done .cal-check { background: var(--cal-acc); border-color: var(--cal-acc); }
+    #leftIsland .cal-todo.is-done .cal-check svg { stroke-dashoffset: 0; }
+    #leftIsland .cal-todo-text { font-size: 12px; line-height: 1.4; min-width: 0; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    #leftIsland .cal-todo-text > span { background: linear-gradient(currentColor, currentColor) no-repeat 0 58% / 0% 1.5px; transition: background-size calc(0.4s * var(--spring-dur-scale)) var(--smooth-ease), opacity calc(0.3s * var(--spring-dur-scale)) var(--smooth-ease); }
+    #leftIsland .cal-todo.is-done .cal-todo-text > span { background-size: 100% 1.5px; opacity: 0.55; }
+    #leftIsland .cal-empty { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 11.5px; color: var(--cal-dim); }
+    #leftIsland .cal-all { align-self: flex-start; font-size: 11px; padding: 4px 8px; margin-left: -4px; border-radius: 8px; color: var(--cal-acc); transition: background-color calc(0.12s * var(--spring-dur-scale)) var(--smooth-ease); }
+    #leftIsland .cal-all:hover { background: var(--cal-hover); }
+    @media (prefers-reduced-motion: reduce) { #leftIsland .cal-item { transition: none !important; } }
+
     /* =====================================================================
        Side Drawer (right edge) — pure screen ratios, no fixed drawer sizes.
        --ld-bar-top / --ld-bar-bottom are measured from the top island row and
@@ -6790,7 +6848,7 @@
         transform calc(0.28s * var(--spring-dur-scale)) var(--smooth-ease),
         opacity calc(0.18s * var(--spring-dur-scale)) var(--smooth-ease) calc(0.04s * var(--spring-dur-scale)),
         visibility 0s linear calc(0.28s * var(--spring-dur-scale)),
-        translate calc(calc(0.52s * var(--spring-dur-scale)) * var(--spring-dur-scale, 1)) var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1)),
+        translate 0s,
         clip-path calc(calc(0.52s * var(--spring-dur-scale)) * var(--spring-dur-scale, 1)) var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1)) !important;
     }
     #desktopRoot #evPreview.is-open {
@@ -6798,7 +6856,7 @@
         transform calc(0.6s * var(--spring-dur-scale)) var(--smooth-ease) calc(0.1s * var(--spring-dur-scale)),
         opacity calc(0.3s * var(--spring-dur-scale)) var(--smooth-ease) calc(0.1s * var(--spring-dur-scale)),
         visibility 0s linear 0s,
-        translate calc(calc(0.52s * var(--spring-dur-scale)) * var(--spring-dur-scale, 1)) var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1)),
+        translate 0s,
         clip-path calc(calc(0.52s * var(--spring-dur-scale)) * var(--spring-dur-scale, 1)) var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1)) !important;
     }
     /* Round 30b: gliding up towards the notifications it follows the cards' timing with the overshoot removed,
@@ -6808,14 +6866,14 @@
         transform calc(0.28s * var(--spring-dur-scale)) var(--smooth-ease),
         opacity calc(0.18s * var(--spring-dur-scale)) var(--smooth-ease) calc(0.04s * var(--spring-dur-scale)),
         visibility 0s linear calc(0.28s * var(--spring-dur-scale)),
-        translate calc(0.52s * var(--spring-dur-scale, 1)) var(--smooth-ease), clip-path calc(0.52s * var(--spring-dur-scale, 1)) var(--smooth-ease) !important;
+        translate 0s, clip-path calc(0.52s * var(--spring-dur-scale, 1)) var(--smooth-ease) !important;
     }
     #desktopRoot #evPreview.pv-up.is-open {
       transition:
         transform calc(0.6s * var(--spring-dur-scale)) var(--smooth-ease) calc(0.1s * var(--spring-dur-scale)),
         opacity calc(0.3s * var(--spring-dur-scale)) var(--smooth-ease) calc(0.1s * var(--spring-dur-scale)),
         visibility 0s linear 0s,
-        translate calc(0.52s * var(--spring-dur-scale, 1)) var(--smooth-ease), clip-path calc(0.52s * var(--spring-dur-scale, 1)) var(--smooth-ease) !important;
+        translate 0s, clip-path calc(0.52s * var(--spring-dur-scale, 1)) var(--smooth-ease) !important;
     }
     #desktopRoot #evPreview.pv-snap {
       transition:
@@ -7071,13 +7129,28 @@
 
         <!-- Expanded Left Content -->
         <div id="leftExpandedInner" class="left-expanded-inner">
-          <div id="timeCardContent" class="p-3.5 flex flex-col gap-3">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div id="expandedClock" class="mono text-3xl font-bold text-white tracking-tight leading-none">08:03:29</div>
-                <div id="expandedDate" class="text-[11px] text-slate-400 mt-1.5 whitespace-nowrap">11月18日 · 周三</div>
+          <!-- Round 55: no music -> month calendar + the day's todos (fixed pre-rendered size; content follows the island's spring) -->
+          <div id="timeCardContent" class="hidden cal-card flex-col">
+            <span class="hidden"><span id="expandedClock">08:03:29</span><span id="expandedDate">11月18日 · 周三</span></span>
+            <div class="cal-head cal-item stagger-1">
+              <div class="cal-headline"><span id="calClock" class="mono cal-clock">08:03</span><span class="cal-dot-sep">·</span><span id="calDate" class="cal-date">11月18日 周三</span></div>
+              <button id="btnCloseTime" type="button" title="收起" class="cal-close"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></button>
+            </div>
+            <div class="cal-body">
+              <div id="calLeft" class="cal-left cal-item stagger-2">
+                <div class="cal-nav">
+                  <button id="calPrev" type="button" class="cal-nav-btn" aria-label="上个月"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 6 9 12 15 18"/></svg></button>
+                  <span id="calMonth" class="cal-month">2026年12月</span>
+                  <button id="calNext" type="button" class="cal-nav-btn" aria-label="下个月"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>
+                </div>
+                <div class="cal-weekdays"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+                <div id="calViewport" class="cal-viewport"></div>
               </div>
-              <button id="btnCloseTime" type="button" title="收起" class="w-6 h-6 rounded-lg bg-white/8 hover:bg-white/15 border border-white/10 text-slate-300 flex items-center justify-center transition shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></button>
+              <div id="calRight" class="cal-right cal-item stagger-3">
+                <div id="calTodoHead" class="cal-todo-head">今天 · 0 项</div>
+                <div id="calTodoList" class="cal-todo-list"></div>
+                <button id="calAllTodos" type="button" class="cal-all">全部待办 →</button>
+              </div>
             </div>
           </div>
 
@@ -8700,6 +8773,7 @@ const LAYOUT_TOKENS = Object.freeze({
   LEFT_HEIGHT_CLIPBOARD: 250,
   LEFT_HEIGHT_SHELF: 256,
   LEFT_HEIGHT_MUSIC: 146,
+  LEFT_HEIGHT_CALENDAR: 274,
   LEFT_REST_CENTER_X: -26,
 
   PROXY_COLLAPSED_W: 40,
@@ -9267,6 +9341,10 @@ function createPhysicsEngine(hostState) {
       }
       return { tpl, vecs };
     }
+    if (prop === 'translate') { // the individual `translate` property: "Xpx Ypx"
+      const vecs = vals.map((v) => { const q = String(v).trim().split(/\s+/).map(parseFloat); return Number.isFinite(q[0]) ? [q[0], Number.isFinite(q[1]) ? q[1] : 0] : null; });
+      return vecs.some((x) => !x) ? null : { tpl: null, vecs };
+    }
     const nums = vals.map((v) => (typeof v === 'number' ? v : parseFloat(v)));
     if (nums.some((n) => !Number.isFinite(n))) return null;
     return { tpl: null, vecs: nums.map((n) => [n]) };
@@ -9289,6 +9367,7 @@ function createPhysicsEngine(hostState) {
     if (ch.prop === 'opacity') return String(Math.max(0, Math.min(1, +vec[0].toFixed(4))));
     if (ch.prop === 'scale') return String(+vec[0].toFixed(4));
     if (ch.prop === 'height') return `${+vec[0].toFixed(2)}px`;
+    if (ch.prop === 'translate') return `${+vec[0].toFixed(2)}px ${+vec[1].toFixed(2)}px`;
     if (!ch.tpl.length) return 'none';
     let k = 0;
     return ch.tpl.map((t) => `${t.fn}(${t.units.map((u) => `${+vec[k++].toFixed(4)}${u}`).join(', ')})`).join(' ');
@@ -9355,7 +9434,7 @@ function createPhysicsEngine(hostState) {
     const easing = opts.easing;
     const props = new Set();
     frames.forEach((f) => Object.keys(f).forEach((k) => { if (k !== 'offset' && k !== 'easing') props.add(k); }));
-    const supported = [...props].every((k) => k === 'opacity' || k === 'transform' || k === 'filter' || k === 'scale' || k === 'height');
+    const supported = [...props].every((k) => k === 'opacity' || k === 'transform' || k === 'filter' || k === 'scale' || k === 'height' || k === 'translate');
     const fallback = (why) => { (window.__hbFallbacks || (window.__hbFallbacks = [])).push(`${why}: ${[...props].join(',')} ${JSON.stringify(frames).slice(0, 220)}`); return el.animate(frames, opts); };
     if (!supported || frames.length < 2 || opts.pseudoElement || easing === 'linear') return fallback('clock/pseudo/prop'); // clocks / pseudo-elements / dash offsets stay timeline-driven
     const nF = frames.length; // keyframe offsets as WAAPI computes them: given, else evenly spaced between the given ones
@@ -9425,8 +9504,10 @@ function createPhysicsEngine(hostState) {
     return h;
   }
 
-  function stepTweens(dt) {
+  let hbWallDt = 0;
+  function stepTweens(dt0) {
     if (!hbBusy.size) return false;
+    const dt = Math.max(dt0, hbWallDt || 0);
     for (const h of [...hbBusy]) {
       if (h.done) continue;
       let step = dt;
@@ -9460,6 +9541,18 @@ function createPhysicsEngine(hostState) {
   window.hbFinish = hbFinish;
   window.hbRegister = (id, fn) => steppers.set(id, fn); // for stand-alone scripts: step a small value spring on the heartbeat
   window.hbKick = () => kickPhysics(true);
+  // progress (0..1, may overshoot) of the tween now moving `prop` on el; 1 when nothing moves
+  window.hbProgress = (el, prop) => { const ch = hbChans.get(el)?.[prop]; return ch && ch.owner && !ch.owner.done ? ch.p : 1; };
+  // ms (at this preset) for a tween of `ms` base duration to cover fraction f of its way: read from the same spring the tweens use
+  window.hbTimeFor = (f, ms, calm = false) => {
+    if (f <= 0) return 0;
+    const prof = getSpringProfile();
+    const [zeta, om] = HB_FIT[hostState.springPreset]?.[calm ? 'smooth' : 'motion'] || HB_FIT.apple[calm ? 'smooth' : 'motion'];
+    const dur = Math.max(40, Math.round(ms * prof.durScale)) / 1000, w = om / dur;
+    let p = 0, v = 0;
+    for (let t = 0; t < 3; t += 0.001) { v += (-w * w * (p - 1) - 2 * zeta * w * v) * 0.001; p += v * 0.001; if (p >= f) return (t + 0.001) * 1000; }
+    return dur * 1000;
+  };
 
   // =====================================================================
   // Round 54 — staggered content as a function of the island's own spring progress.
@@ -9657,6 +9750,7 @@ function createPhysicsEngine(hostState) {
     let rawDt = (now - lastTime) / 1000;
     if (!Number.isFinite(rawDt) || rawDt <= 0) rawDt = 0.011;
     const dt = Math.min(0.032, rawDt);
+    hbWallDt = Math.min(0.1, rawDt); // tweens keep wall-clock pace on slow frames (the spring is sub-stepped), so they stay in step with CSS transitions and timers
     lastTime = now;
 
     const profile = getSpringProfile(hostState.springPreset);
@@ -14110,6 +14204,131 @@ function initCenterIsland({ H, services, apis }) {
     H.createReveal(proxyEl, { spec: 'item', sel: '.stagger-item', ...springGet(proxySpring) });
     H.createReveal(proxyEl.querySelector('.header-extra'), { spec: 'header', ...springGet(proxySpring) });
     H.createReveal($('fusionExpandedBody'), { spec: 'body', ...springGet(fusionExpandSpring) });
+
+    // ===== Round 55 — time card: month calendar + the day's todos (one shared todo list: window.DockTodos) =====
+    const timeCard = $('timeCardContent');
+    H.createReveal(timeCard, { spec: 'item', sel: '.cal-item', ...springGet(leftSpring), isOn: () => !timeCard.classList.contains('hidden') });
+    const TC = { y: 0, m: 0, sel: '', todayKey: '', wheelAcc: 0, wheelAt: 0 };
+    const tcPad = (n) => String(n).padStart(2, '0');
+    const tcKey = (d) => `${d.getFullYear()}-${tcPad(d.getMonth() + 1)}-${tcPad(d.getDate())}`;
+    const tcViewport = $('calViewport'), tcList = $('calTodoList'), tcMonth = $('calMonth');
+    const tcEsc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const TC_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+    function tcBuildGrid(y, m) { // 6 fixed rows (42 days), Monday first -> the card never changes height
+      const lead = (new Date(y, m, 1).getDay() + 6) % 7;
+      const dots = window.DockTodos ? window.DockTodos.dates() : new Set();
+      const grid = document.createElement('div');
+      grid.className = 'cal-grid';
+      let html = '';
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(y, m, 1 - lead + i); const k = tcKey(d);
+        html += `<button type="button" class="cal-day${d.getMonth() !== m ? ' is-out' : ''}${k === TC.todayKey ? ' is-today' : ''}${k === TC.sel ? ' is-sel' : ''}${dots.has(k) ? ' has-todo' : ''}" data-d="${k}" tabindex="-1"><span class="cal-num">${d.getDate()}</span></button>`;
+      }
+      grid.innerHTML = html;
+      return grid;
+    }
+    function tcDecorate() { // today / selection / dots on the grid that is showing, no rebuild
+      const dots = window.DockTodos ? window.DockTodos.dates() : new Set();
+      tcViewport.querySelectorAll('.cal-grid:not(.is-leaving) .cal-day').forEach((b) => {
+        const k = b.dataset.d;
+        b.classList.toggle('is-today', k === TC.todayKey);
+        b.classList.toggle('is-sel', k === TC.sel);
+        b.classList.toggle('has-todo', dots.has(k));
+      });
+    }
+    function tcSwitchMonth(dir) { // the month slides on the heartbeat; a quick second step continues from where it is
+      const old = tcViewport.querySelector('.cal-grid:not(.is-leaving)');
+      tcViewport.querySelectorAll('.cal-grid.is-leaving').forEach((e) => { hbCancel(e); e.remove(); });
+      const d = new Date(TC.y, TC.m + dir, 1);
+      TC.y = d.getFullYear(); TC.m = d.getMonth();
+      const nu = tcBuildGrid(TC.y, TC.m);
+      tcViewport.appendChild(nu);
+      const label = `${TC.y}年${TC.m + 1}月`;
+      if (prefersReducedMotion || !old) { old?.remove(); tcMonth.textContent = label; return; }
+      old.classList.add('is-leaving');
+      hbAnimate(old, [{ opacity: 1, transform: 'translate3d(0, 0, 0)' }, { opacity: 0, transform: `translate3d(${-dir * 26}px, 0, 0)` }], { ...springT(240, true), fill: 'forwards' }).onfinish = () => old.remove();
+      hbAnimate(nu, [{ opacity: 0, transform: `translate3d(${dir * 26}px, 0, 0)` }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }], { ...springT(320) });
+      tcMonth.textContent = label;
+      hbAnimate(tcMonth, [{ opacity: 0, transform: `translate3d(${dir * 8}px, 0, 0)` }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }], { ...springT(280, true) });
+    }
+    function tcRenderTodos(fresh) { // keyed in place: a tick keeps its row (the check draws, the text strikes) instead of re-creating it
+      const T = window.DockTodos;
+      const list = T ? T.forDay(TC.sel) : [];
+      const active = list.filter((t) => !t.done).length;
+      const isToday = TC.sel === TC.todayKey;
+      const [, mm, dd] = TC.sel.split('-');
+      $('calTodoHead').textContent = `${isToday ? '今天' : `${+mm}月${+dd}日`} · ${active} 项`;
+      const shown = list.slice(0, 3);
+      if (fresh) { tcList.replaceChildren(); }
+      tcList.querySelector('.cal-empty')?.remove();
+      if (!shown.length) {
+        tcList.replaceChildren();
+        const e = document.createElement('div'); e.className = 'cal-empty'; e.textContent = isToday ? '今天没有待办' : '这天没有待办';
+        tcList.appendChild(e);
+      } else {
+        const have = new Map([...tcList.children].map((c) => [c.dataset.id, c]));
+        shown.forEach((t, i) => {
+          let row = have.get(t.id);
+          if (!row) {
+            row = document.createElement('div'); row.className = 'cal-todo'; row.dataset.id = t.id;
+            row.innerHTML = `<button type="button" class="cal-check" aria-label="完成">${TC_CHECK}</button><span class="cal-todo-text"><span></span></span>`;
+          }
+          row.classList.toggle('is-done', Boolean(t.done));
+          row.querySelector('.cal-check').setAttribute('aria-label', t.done ? '标记为未完成' : '完成');
+          const txt = row.querySelector('.cal-todo-text > span'); if (txt.textContent !== t.text) txt.textContent = t.text;
+          have.delete(t.id);
+          if (tcList.children[i] !== row) tcList.insertBefore(row, tcList.children[i] || null);
+        });
+        have.forEach((row) => row.remove());
+      }
+      if (fresh && !prefersReducedMotion) hbAnimate(tcList, [{ opacity: 0, transform: 'translate3d(0, 5px, 0)' }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }], { ...springT(260, true) });
+    }
+    function tcSelect(k, outMonth) {
+      TC.sel = k;
+      if (outMonth) {
+        const [yy, mm] = k.split('-').map(Number);
+        const diff = (yy - TC.y) * 12 + (mm - 1 - TC.m);
+        if (diff) tcSwitchMonth(diff > 0 ? 1 : -1, false);
+      }
+      tcDecorate();
+      tcRenderTodos(true);
+    }
+    function tcInit(now) {
+      TC.todayKey = tcKey(now); TC.sel = TC.todayKey; TC.y = now.getFullYear(); TC.m = now.getMonth();
+      tcViewport.replaceChildren(tcBuildGrid(TC.y, TC.m));
+      tcMonth.textContent = `${TC.y}年${TC.m + 1}月`;
+      tcRenderTodos(false);
+    }
+    function calTick(now, hm, dateText) { // from the once-a-second clock: text only, never layout
+      if ($('calClock').textContent !== hm) $('calClock').textContent = hm;
+      if ($('calDate').textContent !== dateText) $('calDate').textContent = dateText;
+      const k = tcKey(now);
+      if (!TC.todayKey) tcInit(now);
+      else if (k !== TC.todayKey) { // midnight passed
+        const wasToday = TC.sel === TC.todayKey; TC.todayKey = k; if (wasToday) TC.sel = k; tcDecorate(); tcRenderTodos(false);
+      }
+    }
+    $('calPrev').addEventListener('click', (e) => { e.stopPropagation(); tcSwitchMonth(-1); });
+    $('calNext').addEventListener('click', (e) => { e.stopPropagation(); tcSwitchMonth(1); });
+    $('calLeft').addEventListener('wheel', (e) => { // the wheel over the calendar flips months
+      e.preventDefault(); e.stopPropagation();
+      const t = performance.now();
+      if (t - TC.wheelAt > 220) TC.wheelAcc = 0;
+      TC.wheelAcc += e.deltaY;
+      if (Math.abs(TC.wheelAcc) >= 36 && t - TC.wheelAt > 140) { tcSwitchMonth(TC.wheelAcc > 0 ? 1 : -1); TC.wheelAcc = 0; TC.wheelAt = t; }
+    }, { passive: false });
+    tcViewport.addEventListener('click', (e) => {
+      const b = e.target.closest('.cal-day'); if (!b) return;
+      e.stopPropagation();
+      tcSelect(b.dataset.d, b.classList.contains('is-out'));
+    });
+    tcList.addEventListener('click', (e) => {
+      const row = e.target.closest('.cal-todo'); if (!row || !e.target.closest('.cal-check')) return;
+      e.stopPropagation();
+      window.DockTodos?.toggle(row.dataset.id);
+    });
+    $('calAllTodos').addEventListener('click', (e) => { e.stopPropagation(); setOpenMode('none'); window.SideDrawerTabs?.open('todo'); });
+    window.addEventListener('docktodos:change', () => { tcDecorate(); tcRenderTodos(false); });
     let lastProxyPrefs = { sysProxy: true, tunMode: false };
     const vinylSpin = { angle: 0, vel: 0, rafId: null, lastTime: 0 };
     const albumAnim = { retractStartAngle: 0, isRetracting: false };
@@ -14365,7 +14584,7 @@ function initCenterIsland({ H, services, apis }) {
 
     function getLeftExpandedHeightTarget() {
       // The left island always opens into the player (idle when nothing is loaded).
-      return 146 + (window.TaskActivity?.islandExtra?.('left') || 0); // Round 39: + the fused task island's list
+      return (state.musicActive ? 146 : LAYOUT_TOKENS.LEFT_HEIGHT_CALENDAR) + (window.TaskActivity?.islandExtra?.('left') || 0); // Round 39: + the fused task island's list; Round 55: no music -> the calendar card
     }
 
     const matrixTrail = {
@@ -17060,10 +17279,10 @@ function initCenterIsland({ H, services, apis }) {
       $('clipPillCount').textContent = `${state.clips.length} 条`;
       $('shelfPillCount').textContent = `${state.shelf.length} 项`;
 
-      $('timeCardContent').classList.add('hidden');
-      $('timeCardContent').classList.remove('flex');
-      $('musicCardContent').classList.remove('hidden');
-      $('musicCardContent').classList.add('flex');
+      $('timeCardContent').classList.toggle('hidden', Boolean(state.musicActive)); // Round 55: no music -> calendar + todos
+      $('timeCardContent').classList.toggle('flex', !state.musicActive);
+      $('musicCardContent').classList.toggle('hidden', !state.musicActive);
+      $('musicCardContent').classList.toggle('flex', Boolean(state.musicActive));
       const chSingle = musicChangeFor('single');
       if (chSingle.kind !== 'none') vinylSwap($('albumArt'), chSingle);
       const tfxS = textFxFor(chSingle);
@@ -18156,6 +18375,7 @@ function initCenterIsland({ H, services, apis }) {
       ['musicCardDate', 'fusionMusicDate'].forEach((id) => { const el = $(id); if (el && el.textContent !== shortDate) el.textContent = shortDate; });
       H.animateNumericEl($('expandedClock'), hms);
       $('expandedDate').textContent = `${now.getMonth() + 1}月${now.getDate()}日 · ${wd}`;
+      calTick(now, hm, `${now.getMonth() + 1}月${now.getDate()}日 ${wd}`);
       H.animateNumericEl($('fusionExpClockText'), hms);
       $('fusionExpDateText').textContent = `${now.getMonth() + 1}月${now.getDate()}日 · ${wd}`;
       if (extLeftMerge.fused) H.emit('center:left-state', getLeftSummarySnapshot());
@@ -26432,19 +26652,11 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       return pvFloor() - (b + PV_GAP) >= PV_MIN;
     }
     function fanOn() { return hovering && fanFits(); }
+    const PV_GLIDE = 600; // ms: the preview's glide AND the growth of the card above it share this spring
     let pvCur = { dx: 0, dy: 0, h: 0 };
     let pvTimer = 0;
     // Time (ms) at which the shared spring has covered fraction f of its glide (read from the live easing).
-    function springTimeFor(f) {
-      const cs = getComputedStyle(document.documentElement);
-      const scale = parseFloat(cs.getPropertyValue('--spring-dur-scale')) || 1;
-      const m = (cs.getPropertyValue('--spring-ease') || '').match(/cubic-bezier\(([^)]+)\)/);
-      const [x1, y1, x2, y2] = m ? m[1].split(',').map(Number) : [0.32, 1.18, 0.45, 1];
-      const bz = (u, a, b) => 3 * a * u * (1 - u) * (1 - u) + 3 * b * u * u * (1 - u) + u * u * u;
-      if (f <= 0) return 0;
-      for (let u = 0; u <= 1.0001; u += 0.005) if (bz(u, y1, y2) >= f) return bz(u, x1, x2) * 520 * scale;
-      return 520 * scale;
-    }
+    function springTimeFor(f) { return window.hbTimeFor(f, PV_GLIDE); }
     let pillWaitTimer = 0;
     let evDx = 0;
     // Where the preview belongs for the current cards and (optionally) a pill at lane spot `lane`.
@@ -26509,9 +26721,18 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       if (Math.abs(dx - pvCur.dx) < 0.5 && Math.abs(dy - pvCur.dy) < 0.5 && Math.abs(H - pvCur.h) < 0.5 && !snap) return;
       clearTimeout(pvTimer);
       const fromH = pvCur.h;
+      const prevPos = { dx: pvCur.dx, dy: pvCur.dy };
       pv.classList.toggle('pv-up', dy < pvCur.dy - 0.5);
       pvCur = { dx, dy, h: H };
-      const setXY = () => { pv.style.setProperty('--pv-dx', `${dx.toFixed(1)}px`); pv.style.setProperty('--pv-dy', `${dy.toFixed(1)}px`); };
+      // Round 54b: the glide is a heartbeat spring (same spring family and start tick as the card that is growing above it),
+      // so the preview's top and the card's bottom are the same affine function of one progress: ordered at every frame, at any frame rate.
+      const setXY = (instant) => {
+        pv.style.setProperty('--pv-dx', `${dx.toFixed(1)}px`); pv.style.setProperty('--pv-dy', `${dy.toFixed(1)}px`);
+        hbCancel(pv, { props: ['translate'] });
+        if (instant || reduce()) return;
+        hbAnimate(pv, [{ translate: `${prevPos.dx.toFixed(1)}px ${prevPos.dy.toFixed(1)}px` }, { translate: `${dx.toFixed(1)}px ${dy.toFixed(1)}px` }],
+          dy < prevPos.dy - 0.5 ? { ...springT(520, true) } : { ...springT(PV_GLIDE) });
+      };
       const settle = () => {
         pv.classList.add('pv-snap');
         pv.style.height = H === H0 ? '' : `${H}px`;
@@ -26521,7 +26742,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         pv.classList.remove('pv-snap');
       };
       if (snap || Math.abs(H - fromH) < 0.5) {
-        if (snap) { pv.classList.add('pv-snap'); setXY(); settle(); pv.classList.add('pv-snap'); void pv.offsetWidth; pv.classList.remove('pv-snap'); }
+        if (snap) { pv.classList.add('pv-snap'); setXY(true); settle(); pv.classList.add('pv-snap'); void pv.offsetWidth; pv.classList.remove('pv-snap'); }
         else setXY();
         return;
       }
@@ -26776,7 +26997,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
           { transform: `translate3d(${dx.toFixed(1)}px, 0, 0) scale(${sx.toFixed(3)}, 0.001)`, opacity: 0 },
           { opacity: 1, offset: 0.3 },
           { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 },
-        ], { duration: 680 * scale, delay: 16, fill: 'backwards', easing: ease }); // one frame behind: the push starts first (the spring leads the old curve a little, so it gets a touch more time to keep the preview ahead of it)
+        ], { ...springT(PV_GLIDE), delay: 16, fill: 'backwards' }); // the preview's spring, one frame behind it: the card can never get ahead of what sits under it
         a.onfinish = () => { card.style.transformOrigin = ''; done(); };
         a.oncancel = () => { card.style.transformOrigin = ''; };
       } else if (from) {
@@ -26791,7 +27012,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
           { transform: `translate3d(${(fx - cx).toFixed(1)}px, ${(fy - cy).toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`, opacity: 0 },
           { opacity: 1, offset: 0.3 },
           { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 },
-        ], { ...springT(840) }); // the spring runs ahead of the old curve mid-way; a touch more time keeps the preview ahead of the card
+        ], { ...springT(PV_GLIDE) }); // the very spring the preview glides on: bottom edge of the card and top of the preview move together
         a.onfinish = done;
       } else {
         hbAnimate(card, [{ opacity: 0 }, { opacity: 1 }], { ...springT(180, true) }).onfinish = done;
@@ -27810,18 +28031,36 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const DUE = { none: '无期限', today: '今天', tomorrow: '明天', week: '本周' };
     const DUE_ORDER = ['none', 'today', 'tomorrow', 'week'];
+    // Round 55: every todo may carry a calendar date (YYYY-MM-DD); `due` keeps meaning what it did in the drawer
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const keyOf = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    const dayKey = (off) => { const d = new Date(); d.setDate(d.getDate() + off); return keyOf(d); };
+    const dateForDue = (due) => (due === 'today' ? dayKey(0) : due === 'tomorrow' ? dayKey(1) : due === 'week' ? dayKey((7 - new Date().getDay()) % 7) : null);
     let todos;
     try { todos = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) { todos = null; }
     if (!Array.isArray(todos)) {
       const t = Date.now();
       todos = [
-        { id: 't1', text: '整理 Round 10 交付截图发给导师', due: 'today', done: false, at: t - 3600e3 },
-        { id: 't2', text: '回复答辩时间确认邮件', due: 'tomorrow', done: false, at: t - 7200e3 },
-        { id: 't3', text: '给 niri 配置加上 Alt+S 搜索快捷键', due: 'week', done: false, at: t - 9e6 },
-        { id: 't4', text: '备份 dock.html 到移动硬盘', due: 'none', done: true, at: t - 8.64e7 }
+        { id: 't1', text: '整理 Round 10 交付截图发给导师', due: 'today', date: dayKey(0), done: false, at: t - 3600e3 },
+        { id: 't2', text: '回复答辩时间确认邮件', due: 'tomorrow', date: dayKey(1), done: false, at: t - 7200e3 },
+        { id: 't3', text: '给 niri 配置加上 Alt+S 搜索快捷键', due: 'week', date: dayKey(3), done: false, at: t - 9e6 },
+        { id: 't4', text: '备份 dock.html 到移动硬盘', due: 'none', done: true, at: t - 8.64e7 },
+        { id: 't5', text: '给 dock 补一版演示录屏', due: 'today', date: dayKey(0), done: false, at: t - 5400e3 },
+        { id: 't6', text: '取快递 · 驿站 18:00 前', due: 'today', date: dayKey(0), done: false, at: t - 4500e3 },
+        { id: 't7', text: '体检预约确认', due: 'week', date: dayKey(5), done: false, at: t - 1e7 },
+        { id: 't8', text: '交实验报告', due: 'none', date: dayKey(-2), done: true, at: t - 2e8 }
       ];
+    } else { // lists saved before dates existed: derive a date from the due tag, and add the dated demo items once
+      const have = new Set(todos.map((x) => x.id));
+      const t = Date.now();
+      todos.forEach((x) => { if (!x.date) x.date = ({ t1: dayKey(0), t2: dayKey(1), t3: dayKey(3) }[x.id]) || dateForDue(x.due) || undefined; });
+      [{ id: 't5', text: '给 dock 补一版演示录屏', due: 'today', date: dayKey(0), done: false, at: t - 5400e3 },
+       { id: 't6', text: '取快递 · 驿站 18:00 前', due: 'today', date: dayKey(0), done: false, at: t - 4500e3 },
+       { id: 't7', text: '体检预约确认', due: 'week', date: dayKey(5), done: false, at: t - 1e7 },
+       { id: 't8', text: '交实验报告', due: 'none', date: dayKey(-2), done: true, at: t - 2e8 }].forEach((x) => { if (!have.has(x.id)) todos.push(x); });
     }
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(todos)); } catch (_) {} };
+    const announce = () => window.dispatchEvent(new CustomEvent('docktodos:change'));
     let lastActive = null;
     function syncCounts() {
       const active = todos.filter((t) => !t.done).length;
@@ -27832,6 +28071,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         if (lastActive !== null && lastActive !== active) { badge.classList.remove('check-pop'); void badge.offsetWidth; badge.classList.add('check-pop'); }
       }
       lastActive = active;
+      announce(); // the time card's list and dots follow the same data
       if (foot) foot.textContent = active ? `${active} 项未完成${done ? ` · ${done} 项已完成` : ''}` : (done ? `全部完成 · ${done} 项` : '暂无待办');
       if (clearBtn) clearBtn.style.visibility = done ? 'visible' : 'hidden';
     }
@@ -27912,7 +28152,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       e.preventDefault();
       const text = input.value.trim();
       if (!text) { if (!reduce()) hbAnimate(form, [{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { ...springT(260, true) }); return; }
-      const t = { id: `t${Date.now().toString(36)}`, text, due: dueBtn.dataset.due, done: false, at: Date.now() };
+      const t = { id: `t${Date.now().toString(36)}`, text, due: dueBtn.dataset.due, date: dateForDue(dueBtn.dataset.due) || undefined, done: false, at: Date.now() };
       todos = [t, ...todos];
       input.value = '';
       save();
@@ -27928,6 +28168,20 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       save(); render();
     });
     render();
+    // one list for the drawer's 待办 tab and the time card (no copy)
+    window.DockTodos = {
+      forDay: (k) => todos.filter((t) => t.date === k),
+      dates: () => new Set(todos.filter((t) => t.date).map((t) => t.date)),
+      activeCount: () => todos.filter((t) => !t.done).length,
+      toggle: (id) => {
+        const t = todos.find((x) => x.id === id);
+        if (!t || busy.has(id)) return;
+        t.done = !t.done;
+        if (!t.done) todos = [t, ...todos.filter((x) => x !== t)];
+        save(); render();
+      }
+    };
+    announce();
   })();
   </script>
   <script>
