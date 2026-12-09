@@ -1127,7 +1127,6 @@
     .dock-panel-pane.crossfading {
       visibility: visible;
       pointer-events: none;
-      transition: opacity calc(0.18s * var(--spring-dur-scale)) var(--smooth-ease), transform calc(0.24s * var(--spring-dur-scale)) var(--spring-ease);
     }
 
     /* Staggered Inner Content Reveal (Shared across Right Dock, Center & Terminal Islands) */
@@ -4499,6 +4498,35 @@
       #proxyIsland.expanded .stagger-5 { transition-delay: 0.24s; }
     }
 
+    /* ===== Round 54 — content reveal = function of the island's own spring progress =====
+       The heartbeat writes --rv (opacity) and --rt (travel) per item; the old class-driven transitions + delays are off.
+       No value on an item -> inherits the pane/island value (0 closed, 1 once settled open), so nothing can pop. */
+    #proxyIsland .stagger-item,
+    #rightDockShell .dock-panel-pane .stagger-item,
+    #terminalIsland .dock-panel-pane .stagger-item {
+      --dx: 0px; --dy: 12px;
+      opacity: var(--rv, 0) !important;
+      transform: translate3d(calc(var(--dx) * (1 - var(--rt, 0))), calc(var(--dy) * (1 - var(--rt, 0))), 0) !important;
+      transition: none !important;
+    }
+    #rightDockAnchor.is-vertical #rightDockShell .dock-panel-pane .stagger-item { --dx: 12px; --dy: 0px; }
+    #proxyIsland .header-extra,
+    #terminalIsland .header-extra {
+      opacity: var(--rv, 0) !important;
+      transform: translateX(calc(6px * (1 - var(--rt, 0)))) scale(calc(0.92 + 0.08 * var(--rt, 0))) !important;
+      transition: none !important;
+    }
+    #fusedIsland .fusion-expanded-body,
+    .fused-super-island .fusion-expanded-body {
+      opacity: var(--rv, 0) !important;
+      transform: translateY(calc(8px * (1 - var(--rt, 0)))) scale(calc(0.98 + 0.02 * var(--rt, 0))) !important;
+      transition: none !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #proxyIsland .stagger-item, #rightDockShell .dock-panel-pane .stagger-item, #terminalIsland .dock-panel-pane .stagger-item,
+      #proxyIsland .header-extra, #terminalIsland .header-extra, #fusedIsland .fusion-expanded-body, .fused-super-island .fusion-expanded-body { transition: none !important; }
+    }
+
     /* =====================================================================
        Side Drawer (right edge) — pure screen ratios, no fixed drawer sizes.
        --ld-bar-top / --ld-bar-bottom are measured from the top island row and
@@ -6398,12 +6426,12 @@
       opacity: 0; visibility: hidden; pointer-events: none;
       transform: translate3d(var(--m-x, 0), var(--m-y, 0), 0) scale(0.96);
       transform-origin: var(--m-ox, top right);
-      transition: opacity calc(0.12s * var(--spring-dur-scale)) var(--smooth-ease), transform calc(0.14s * var(--spring-dur-scale)) var(--spring-ease), visibility 0s linear calc(0.14s * var(--spring-dur-scale));
+      transition: visibility 0s linear calc(0.14s * var(--spring-dur-scale));
     }
     #trayMenu.show {
       opacity: 1; visibility: visible; pointer-events: auto;
       transform: translate3d(var(--m-x, 0), var(--m-y, 0), 0) scale(1);
-      transition: opacity calc(0.14s * var(--spring-dur-scale)) var(--smooth-ease), transform calc(0.26s * var(--spring-dur-scale)) var(--spring-ease), visibility 0s;
+      transition: visibility 0s;
     }
     #desktopRoot.glass-cream #trayMenu {
       background: #fffdf9; border-color: rgba(92, 70, 40, 0.12); color: var(--cr-text);
@@ -6708,17 +6736,10 @@
     .tx-host { display: inline-grid; min-width: 0; overflow: hidden; vertical-align: bottom; }
     .tx-host > .tx { grid-area: 1 / 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .cc-tg-lbl.tx-host { justify-items: center; max-width: 100%; }
-    @keyframes txIn { from { opacity: 0; transform: translate3d(0, 7px, 0); } to { opacity: 1; transform: none; } }
-    @keyframes txOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate3d(0, -7px, 0); } }
-    .tx-host > .tx-in { animation: txIn 0.3s var(--smooth-ease) both; }
-    .tx-host > .tx-out { animation: txOut calc(0.22s * var(--spring-dur-scale)) var(--smooth-ease) both; pointer-events: none; }
+    .tx-host > .tx-out { pointer-events: none; }
     /* Crossfade for swapped icons (top-bar status slot). */
     .xf-host { display: inline-grid !important; place-items: center; }
     .xf-host > * { grid-area: 1 / 1; }
-    @keyframes xfIn { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
-    @keyframes xfOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(0.6); } }
-    .xf-host > .xf-in { animation: xfIn 0.32s var(--spring-ease) both; }
-    .xf-host > .xf-out { animation: xfOut calc(0.2s * var(--spring-dur-scale)) var(--smooth-ease) both; }
     .xf-layer { display: inline-flex; align-items: center; justify-content: center; }
 
     /* Network sub-page */
@@ -9076,6 +9097,8 @@ function createPhysicsEngine(hostState) {
   const motionStartListeners = new Set();
   const motionSettleListeners = new Set();
   let rafId = null;
+  let loudRun = false;
+  let wake = false; // a kick that arrives while a frame is stepping keeps the loop alive
   let lastTime = 0;
   let inMotionFrame = false;
   let perfCollector = null;
@@ -9180,15 +9203,439 @@ function createPhysicsEngine(hostState) {
   function animateWithSpring(el, preset, keyframes, baseDuration, extraOpts = {}) {
     const p = getSpringProfile(preset || hostState.springPreset);
     const { useSmooth = false, ...rest } = extraOpts;
-    return el.animate(keyframes, {
+    return hbAnimate(el, keyframes, {
       duration: Math.max(90, Math.round(baseDuration * p.durScale)),
       easing: useSmooth ? p.smoothEase : p.waapiEase,
       ...rest
     });
   }
 
+  // =====================================================================
+  // Round 54 — heartbeat tweens: every content / card / menu animation is a small spring on THIS loop
+  // (replaces el.animate() with preset-scaled curves). One spring per element+property; a new tween on a
+  // property that is still moving continues from where it is (position AND velocity), never restarts.
+  // Same call shape as WAAPI: hbAnimate(el, keyframes, { duration, easing, delay, fill }) -> handle with
+  // finished / onfinish / oncancel / cancel() / finish().
+  // =====================================================================
+  const HB_FIT = { // damped-spring fit of each preset's own curves: [zeta, omega*duration]
+    apple:  { smooth: [1, 11.9],  motion: [0.855, 12.2] },
+    liquid: { smooth: [1, 13.6],  motion: [0.795, 13.5] },
+    snappy: { smooth: [1, 14.6],  motion: [0.945, 13.4] }
+  };
+  const hbBusy = new Set();               // running handles
+  const hbChans = new WeakMap();          // el -> { prop: channel }
+  const hbTfRe = /([a-zA-Z0-9]+)\(([^)]*)\)/g;
+  const hbIdent = (fn) => (fn.startsWith('scale') ? 1 : 0);
+
+  function hbParseTransform(str) {
+    if (str == null || str === 'none' || str === '') return [];
+    const out = [];
+    let m;
+    hbTfRe.lastIndex = 0;
+    while ((m = hbTfRe.exec(str))) {
+      const args = m[2].split(',').map((a) => {
+        const mm = a.trim().match(/^(-?\d*\.?\d+(?:e-?\d+)?)([a-z%]*)$/i);
+        return mm ? { v: parseFloat(mm[1]), u: mm[2] } : null;
+      });
+      if (args.some((a) => !a)) return null;
+      out.push({ fn: m[1], args });
+    }
+    return out;
+  }
+
+  // frames -> { tpl, vecs } : every keyframe flattened to a number vector over one template
+  function hbCompile(prop, frames) {
+    const vals = frames.map((f) => f[prop]);
+    if (prop === 'transform' || prop === 'filter') {
+      const parsed = vals.map(hbParseTransform);
+      if (parsed.some((x) => x === null)) return null;
+      const model = parsed.reduce((a, x) => (x.length > (a ? a.length : 0) ? x : a), null);
+      if (!model) return { tpl: [], vecs: vals.map(() => []) };
+      const tpl = model.map((t) => ({ fn: t.fn, units: t.args.map((a) => a.u) }));
+      const vecs = [];
+      for (const list of parsed) { // a shorter list is padded with identity functions (scale(1), translate(0), blur(0))
+        const vec = [];
+        let j = 0;
+        for (let i = 0; i < tpl.length; i++) {
+          if (j < list.length && list[j].fn === tpl[i].fn && list[j].args.length === tpl[i].units.length) {
+            list[j].args.forEach((a, q) => { vec.push(a.v); if (a.u && !tpl[i].units[q]) tpl[i].units[q] = a.u; });
+            j++;
+          } else tpl[i].units.forEach(() => vec.push(hbIdent(tpl[i].fn)));
+        }
+        if (j !== list.length) return null;
+        vecs.push(vec);
+      }
+      return { tpl, vecs };
+    }
+    const nums = vals.map((v) => (typeof v === 'number' ? v : parseFloat(v)));
+    if (nums.some((n) => !Number.isFinite(n))) return null;
+    return { tpl: null, vecs: nums.map((n) => [n]) };
+  }
+
+  function hbLerpAt(ch, p) { // vector at progress p (keyframe offsets as given, even otherwise)
+    const vecs = ch.vecs;
+    const n = vecs.length - 1;
+    let i = 0;
+    if (n > 1) { const o = ch.offs; while (i < n - 1 && p >= o[i + 1]) i++; }
+    const o0 = n === 1 ? 0 : ch.offs[i], o1 = n === 1 ? 1 : ch.offs[i + 1];
+    const f = o1 > o0 ? (p - o0) / (o1 - o0) : 1;
+    const a = vecs[i], b = vecs[i + 1];
+    const out = new Array(a.length);
+    for (let k = 0; k < a.length; k++) out[k] = a[k] + (b[k] - a[k]) * f;
+    return out;
+  }
+
+  function hbFormat(ch, vec) {
+    if (ch.prop === 'opacity') return String(Math.max(0, Math.min(1, +vec[0].toFixed(4))));
+    if (ch.prop === 'scale') return String(+vec[0].toFixed(4));
+    if (ch.prop === 'height') return `${+vec[0].toFixed(2)}px`;
+    if (!ch.tpl.length) return 'none';
+    let k = 0;
+    return ch.tpl.map((t) => `${t.fn}(${t.units.map((u) => `${+vec[k++].toFixed(4)}${u}`).join(', ')})`).join(' ');
+  }
+
+  function hbWrite(ch, vec) {
+    ch.el.style[ch.prop] = hbFormat(ch, vec);
+  }
+
+  function hbRelease(ch, keep) { // keep = fill forwards: the final value stays (held) until cancel() / the next tween
+    if (keep) { ch.held = true; return; }
+    const m = hbChans.get(ch.el);
+    if (m && m[ch.prop] === ch) delete m[ch.prop];
+    ch.el.style[ch.prop] = ch.base;
+  }
+
+  function hbFinishHandle(h, cancelled) {
+    if (h.done) return;
+    h.done = true;
+    hbBusy.delete(h);
+    h.playState = cancelled ? 'idle' : 'finished';
+    for (const ch of h.chans) {
+      if (ch.owner !== h) continue;
+      hbRelease(ch, !cancelled && h.keep);
+    }
+    if (cancelled) {
+      h._reject(Object.assign(new Error('The user aborted a request.'), { name: 'AbortError' }));
+      if (typeof h.oncancel === 'function') h.oncancel();
+    } else {
+      h._resolve(h);
+      if (typeof h.onfinish === 'function') h.onfinish();
+    }
+  }
+
+  function hbFinish(el) { // jump every running tween on el to its end
+    const m = el && hbChans.get(el);
+    if (!m) return;
+    for (const k of Object.keys(m)) { const ch = m[k]; if (ch && ch.owner && !ch.owner.done) ch.owner.finish(); }
+  }
+
+  function hbBusyOn(el) {
+    const m = el && hbChans.get(el);
+    return Boolean(m && Object.values(m).some((ch) => ch && ch.owner && !ch.owner.done));
+  }
+
+  function hbCancel(el, opts = {}) {
+    if (!el) return;
+    const list = opts.subtree && el.querySelectorAll ? [el, ...el.querySelectorAll('*')] : [el];
+    for (const e of list) {
+      const m = hbChans.get(e);
+      if (!m) continue;
+      for (const k of Object.keys(m)) {
+        const ch = m[k];
+        if (!ch || (opts.props && !opts.props.includes(k))) continue;
+        if (ch.held) { ch.held = false; hbRelease(ch, false); } else if (ch.owner) hbFinishHandle(ch.owner, true);
+      }
+    }
+    if (!opts.props && el.getAnimations) el.getAnimations(opts.subtree ? { subtree: true } : undefined).forEach((a) => a.cancel());
+  }
+
+  function hbAnimate(el, frames, opts = {}) {
+    if (!el) return null;
+    const p = getSpringProfile();
+    const easing = opts.easing;
+    const props = new Set();
+    frames.forEach((f) => Object.keys(f).forEach((k) => { if (k !== 'offset' && k !== 'easing') props.add(k); }));
+    const supported = [...props].every((k) => k === 'opacity' || k === 'transform' || k === 'filter' || k === 'scale' || k === 'height');
+    const fallback = (why) => { (window.__hbFallbacks || (window.__hbFallbacks = [])).push(`${why}: ${[...props].join(',')} ${JSON.stringify(frames).slice(0, 220)}`); return el.animate(frames, opts); };
+    if (!supported || frames.length < 2 || opts.pseudoElement || easing === 'linear') return fallback('clock/pseudo/prop'); // clocks / pseudo-elements / dash offsets stay timeline-driven
+    const nF = frames.length; // keyframe offsets as WAAPI computes them: given, else evenly spaced between the given ones
+    const offs = frames.map((f) => (typeof f.offset === 'number' ? f.offset : null));
+    if (offs[0] === null) offs[0] = 0;
+    if (offs[nF - 1] === null) offs[nF - 1] = 1;
+    for (let i = 1; i < nF - 1; i++) {
+      if (offs[i] !== null) continue;
+      let j = i; while (offs[j] === null) j++;
+      const a = offs[i - 1];
+      for (let q = i; q < j; q++) offs[q] = a + ((offs[j] - a) * (q - i + 1)) / (j - i + 1);
+    }
+    const chans = [];
+    for (const prop of props) {
+      const idx = frames.map((f, i) => (prop in f ? i : -1)).filter((i) => i >= 0);
+      if (idx.length < 2 || offs[idx[0]] !== 0 || offs[idx[idx.length - 1]] !== 1) return fallback('implicit keyframe');
+      const c = hbCompile(prop, idx.map((i) => frames[i]));
+      if (!c) return fallback('shape');
+      chans.push({ el, prop, tpl: c.tpl, vecs: c.vecs, offs: idx.map((i) => offs[i]) });
+    }
+    const dur = Math.max(40, opts.duration || 300) / 1000;
+    const calm = easing === p.smoothEase;
+    const [zeta, om] = HB_FIT[hostState.springPreset]?.[calm ? 'smooth' : 'motion'] || HB_FIT.apple[calm ? 'smooth' : 'motion'];
+    const w = om / dur;
+    const fill = opts.fill || 'none';
+    const h = {
+      el, chans, delay: Math.max(0, opts.delay || 0) / 1000, done: false, playState: 'running',
+      keep: fill === 'forwards' || fill === 'both',
+      onfinish: null, oncancel: null, w, zeta
+    };
+    h.finished = new Promise((res, rej) => { h._resolve = res; h._reject = rej; });
+    h.finished.catch(() => {});
+    h.cancel = () => {
+      if (!h.done) { hbFinishHandle(h, true); return; }
+      for (const ch of chans) if (ch.held) { ch.held = false; hbRelease(ch, false); } // a held (fill forwards) value goes back to the base
+    };
+    h.finish = () => { for (const ch of chans) { ch.p = 1; ch.v = 0; if (ch.owner === h) hbWrite(ch, ch.vecs[ch.vecs.length - 1]); } hbFinishHandle(h, false); };
+    let m = hbChans.get(el);
+    if (!m) { m = {}; hbChans.set(el, m); }
+    for (const ch of chans) {
+      ch.owner = h;
+      ch.p = 0; ch.v = 0;
+      ch.base = el.style[ch.prop];
+      const old = m[ch.prop];
+      if (old && old.held) { ch.base = old.base; old.held = false; }
+      if (old && old.owner && !old.owner.done && old.p < 0.999) { // still moving: continue from here, with the speed it has
+        const cur = hbLerpAt(old, old.p);
+        const oldEnd = old.vecs[old.vecs.length - 1];
+        ch.base = old.base;
+        if (cur.length === ch.vecs[0].length && old.vecs.length === 2 && ch.vecs.length === 2) {
+          const d = ch.vecs[ch.vecs.length - 1].map((x, i) => x - cur[i]);
+          const dd = d.reduce((a, x) => a + x * x, 0);
+          const sp = oldEnd.map((x, i) => (x - old.vecs[0][i]) * old.v);
+          ch.v = dd > 1e-9 ? sp.reduce((a, x, i) => a + x * d[i], 0) / dd : 0;
+          ch.vecs = [cur, ...ch.vecs.slice(1)];
+          ch.offs = [0, 1];
+        }
+        old.owner.chans = old.owner.chans.map((c) => (c === old ? { ...old, owner: null } : c));
+        if (!old.owner.chans.some((c) => c.owner === old.owner)) hbFinishHandle(old.owner, true);
+      }
+      m[ch.prop] = ch;
+      if (h.delay <= 0 || fill === 'backwards' || fill === 'both') hbWrite(ch, ch.vecs[0]);
+    }
+    if (hostState.reducedMotion) { h.finish(); return h; }
+    hbBusy.add(h);
+    kickPhysics(true);
+    return h;
+  }
+
+  function stepTweens(dt) {
+    if (!hbBusy.size) return false;
+    for (const h of [...hbBusy]) {
+      if (h.done) continue;
+      let step = dt;
+      if (h.delay > 0) {
+        h.delay -= dt;
+        if (h.delay > 0) continue;
+        step = -h.delay;
+        h.delay = 0;
+      }
+      let moving = false;
+      const sub = Math.max(1, Math.ceil(step / 0.004));
+      const hh = step / sub;
+      for (const ch of h.chans) {
+        if (ch.owner !== h) continue;
+        for (let i = 0; i < sub; i++) {
+          const a = -h.w * h.w * (ch.p - 1) - 2 * h.zeta * h.w * ch.v;
+          ch.v += a * hh;
+          ch.p += ch.v * hh;
+        }
+        if (Math.abs(ch.p - 1) < 0.0006 && Math.abs(ch.v) < 0.01) { ch.p = 1; ch.v = 0; } else moving = true;
+        hbWrite(ch, hbLerpAt(ch, ch.p));
+      }
+      if (!moving) hbFinishHandle(h, false);
+    }
+    return hbBusy.size > 0;
+  }
+  steppers.set('hb:tweens', stepTweens);
+  window.hbAnimate = hbAnimate;
+  window.hbCancel = hbCancel;
+  window.hbBusyOn = hbBusyOn;
+  window.hbFinish = hbFinish;
+  window.hbRegister = (id, fn) => steppers.set(id, fn); // for stand-alone scripts: step a small value spring on the heartbeat
+  window.hbKick = () => kickPhysics(true);
+
+  // =====================================================================
+  // Round 54 — staggered content as a function of the island's own spring progress.
+  // Each item gets --rv (opacity) and --rt (travel) written from the progress p; no timers, no CSS delays.
+  // Tables below are fitted to the r51 CSS timeline (delays .04….24 s, .26 s fade, .40 s travel) on the apple spring,
+  // so on that preset the content lands where it did; the other presets follow their own spring.
+  //   phase = p while the shell is still opening, then 1 + age * RATE (the cascade tail that outlives the spring)
+  // =====================================================================
+  const RV_SPECS = {
+    item: { // .stagger-item by level 0..5: [a, w] of opacity, [a, w] of travel; close = [c opacity, c travel]
+      o: [[-0.04, 1.2], [0.125, 1.48], [0.445, 1.2], [0.715, 0.82], [0.875, 0.65], [0.95, 1.14]],
+      t: [[-0.005, 1.59], [0.225, 1.59], [0.485, 1.51], [0.725, 1.13], [0.845, 1.28], [0.96, 1.59]],
+      close: [0.17, 0.26], spring: true,
+      xf: (t, c) => `translate3d(${(c.dx * (1 - t)).toFixed(2)}px, ${(c.dy * (1 - t)).toFixed(2)}px, 0)`
+    },
+    header: { o: [[0.375, 1.22]], t: [[0.4, 1.58]], close: [0.2, 0.5], spring: false,
+      xf: (t) => `translateX(${(6 * (1 - t)).toFixed(2)}px) scale(${(0.92 + 0.08 * t).toFixed(4)})` },
+    body: { o: [[-0.025, 0.79]], t: [[-0.045, 1.44]], close: [0.45, 0.45], spring: false,
+      xf: (t) => `translateY(${(8 * (1 - t)).toFixed(2)}px) scale(${(0.98 + 0.02 * t).toFixed(4)})` }
+  };
+  const RV_RATE = 4.4;
+  const rvLut = new Map();
+  function rvEase(kind) { // preset curve -> 129-sample table over u in [0, 1]
+    const prof = getSpringProfile();
+    const src = kind === 'spring' ? prof.cssEase : prof.smoothEase;
+    let lut = rvLut.get(src);
+    if (lut) return lut;
+    const m = src.match(/cubic-bezier\(([^)]+)\)/);
+    const [x1, y1, x2, y2] = m ? m[1].split(',').map(Number) : [0.22, 1, 0.36, 1];
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    lut = new Float32Array(129);
+    for (let i = 0; i <= 128; i++) {
+      const x = i / 128;
+      let t = x;
+      for (let k = 0; k < 12; k++) {
+        const e = ((ax * t + bx) * t + cx) * t - x;
+        const d = (3 * ax * t + 2 * bx) * t + cx;
+        if (Math.abs(e) < 1e-6) break;
+        t -= e / (d || 1e-6);
+      }
+      t = Math.max(0, Math.min(1, t));
+      lut[i] = ((ay * t + by) * t + cy) * t;
+    }
+    rvLut.set(src, lut);
+    return lut;
+  }
+  function rvAt(lut, u) {
+    if (u <= 0) return 0;
+    if (u >= 1) return 1;
+    const x = u * 128, i = Math.floor(x);
+    return lut[i] + (lut[i + 1] - lut[i]) * (x - i);
+  }
+  const rvLevel = (el) => { const m = /\bstagger-([1-5])\b/.exec(el.className); return m ? +m[1] : 0; };
+
+  const revealers = new Set();
+  function createReveal(root, opts) {
+    // opts: spec ('item'|'header'|'body'), sel (items inside root; omit for the root itself), getP, getTarget, getActive, isOn
+    const spec = RV_SPECS[opts.spec];
+    const c = {
+      root, spec, opts, items: null, dirty: true, mo: null, local: null,
+      phase: 0, tCross: null, lastTarget: null, settled: 'closed', slewUntil: 0, last: new Map(), idle: true
+    };
+    if (opts.sel && typeof MutationObserver !== 'undefined') {
+      c.mo = new MutationObserver(() => { c.dirty = true; });
+      c.mo.observe(root, { childList: true, subtree: true });
+    }
+    c.collect = () => {
+      const list = opts.sel ? [...root.querySelectorAll(opts.sel)] : [root];
+      c.items = list.map((el) => ({ el, lv: opts.spec === 'item' ? Math.min(5, rvLevel(el)) : 0, o: -1, t: -1 }));
+      if (opts.spec === 'item' && list[0]) { // travel direction of this root (set by the stylesheet), read once per collect
+        const cs = getComputedStyle(list[0]);
+        c.dx = parseFloat(cs.getPropertyValue('--dx')) || 0; c.dy = parseFloat(cs.getPropertyValue('--dy')) || 0;
+      }
+      c.dirty = false;
+    };
+    c.playLocal = () => { // a pane swapped in while the island stands open: it reveals on its own small spring
+      c.local = { p: 0, v: 0, target: 1, active: true };
+      c.phase = 0; c.tCross = null; c.lastTarget = null; c.settled = 'running';
+      c.setVars(0, 0);
+      kickPhysics(true);
+    };
+    c.setVars = (o, t) => {
+      if (c.dirty || !c.items) c.collect();
+      for (const it of c.items) c.write(it, o, t);
+    };
+    // direct inline opacity + transform (not custom properties: those would restyle every descendant on every frame)
+    c.write = (it, o, t) => {
+      const st = it.el.style;
+      st.setProperty('opacity', o.toFixed(3), 'important');
+      st.setProperty('transform', spec.xf(t, c), 'important');
+      it.o = o; it.t = t;
+    };
+    c.finish = (open) => { // hand the final state back to the CSS defaults / one root value
+      if (c.dirty || !c.items) c.collect();
+      for (const it of c.items) {
+        it.el.style.removeProperty('opacity'); it.el.style.removeProperty('transform');
+        it.o = it.t = -1;
+      }
+      if (open) { root.style.setProperty('--rv', '1'); root.style.setProperty('--rt', '1'); } else { root.style.removeProperty('--rv'); root.style.removeProperty('--rt'); }
+      c.settled = open ? 'open' : 'closed';
+      c.local = null;
+    };
+    c.step = (dt, now) => {
+      const prof = getSpringProfile();
+      if (opts.isOn && !opts.isOn()) { if (c.settled !== 'closed') c.finish(false); return false; }
+      let p, target, active;
+      if (c.local) { // own spring (same dynamics as the island's open spring)
+        const L = c.local;
+        const stepDt = Math.min(0.032, dt) * prof.speedScale;
+        const sub = Math.max(1, Math.ceil(stepDt / 0.004)), h = stepDt / sub;
+        for (let i = 0; i < sub; i++) { L.v += (-prof.stiffness * (L.p - 1) - prof.damping * L.v) * h; L.p += L.v * h; }
+        if (Math.abs(L.p - 1) < 0.0008 && Math.abs(L.v) < 0.003) { L.p = 1; L.v = 0; L.active = false; }
+        p = L.p; target = 1; active = L.active;
+      } else { p = opts.getP(); target = opts.getTarget(); active = opts.getActive(); }
+      const opening = target === 1;
+      if (c.lastTarget !== null && c.lastTarget !== opening) c.slewUntil = now + 90;
+      c.lastTarget = opening;
+      // idle at rest
+      if (!opening && p <= 0.0015 && !active) { if (c.settled !== 'closed') c.finish(false); return false; }
+      if (opening && !active && c.phase >= 2.7) { if (c.settled !== 'open') c.finish(true); return false; }
+      if (opening && !active && c.settled === 'open') return false;
+      if (c.dirty || !c.items) c.collect();
+      c.settled = 'running';
+      let ph = p;
+      if (opening) {
+        if (p >= 1) {
+          if (c.tCross === null) c.tCross = now;
+          ph = 1 + ((now - c.tCross) / 1000) * (RV_RATE / (prof.durScale || 1));
+        } else c.tCross = null;
+        c.phase = Math.max(c.phase, ph); // latched while opening: never un-reveals
+        ph = c.phase;
+      } else { c.phase = 0; c.tCross = null; }
+      const lutO = rvEase('smooth');
+      const lutT = rvEase(spec.spring ? 'spring' : 'smooth');
+      const slew = now < c.slewUntil ? Math.max(0.0005, dt / 0.05) : 9;
+      for (const it of c.items) {
+        let o, t;
+        if (opening) {
+          const [ao, wo] = spec.o[Math.min(it.lv, spec.o.length - 1)];
+          const [at, wt] = spec.t[Math.min(it.lv, spec.t.length - 1)];
+          o = rvAt(lutO, (ph - ao) / wo);
+          t = rvAt(lutT, (ph - at) / wt);
+        } else {
+          o = 1 - rvAt(lutO, (1 - p) / spec.close[0]);
+          t = 1 - rvAt(lutT, (1 - p) / spec.close[1]);
+        }
+        const prevO = it.o < 0 ? (opening ? 0 : 1) : it.o;
+        const prevT = it.t < 0 ? (opening ? 0 : 1) : it.t;
+        o = prevO + Math.max(-slew, Math.min(slew, o - prevO));
+        t = prevT + Math.max(-slew, Math.min(slew, t - prevT));
+        if (Math.abs(o - it.o) > 0.002 || Math.abs(t - it.t) > 0.002 || it.o < 0) {
+          c.write(it, o, t);
+        }
+      }
+      return true;
+    };
+    c.id = `reveal:${revealers.size}:${Math.random().toString(36).slice(2, 7)}`;
+    revealers.add(c);
+    return c;
+  }
+  function stepReveals(dt) {
+    if (!revealers.size) return false;
+    const now = performance.now();
+    let any = false;
+    for (const c of revealers) if (c.step(dt, now)) any = true;
+    return any;
+  }
+  steppers.set('reveal:all', stepReveals);
+
   function registerPhysicsStepper(id, stepFn) {
     steppers.set(id, stepFn);
+  }
+
+  function unregisterPhysicsStepper(id) {
+    steppers.delete(id);
   }
 
   function isPhysicsActive() {
@@ -9215,27 +9662,41 @@ function createPhysicsEngine(hostState) {
     const profile = getSpringProfile(hostState.springPreset);
     const reduced = hostState.reducedMotion;
     let anyActive = false;
+    wake = false;
 
     steppers.forEach((stepFn) => {
       if (stepFn(dt, profile, reduced)) anyActive = true;
     });
 
-    if (anyActive) {
+    if (anyActive || wake) {
+      wake = false;
       rafId = requestAnimationFrame(stepUnifiedPhysics);
     } else {
       rafId = null;
       inMotionFrame = false;
       lastTime = 0;
-      motionSettleListeners.forEach((cb) => {
+      if (loudRun) motionSettleListeners.forEach((cb) => {
         try { cb(); } catch (err) { console.error('[Physics] onSettle error:', err); }
       });
+      loudRun = false;
     }
   }
 
-  function kickPhysics() {
-    if (rafId !== null) return;
+  // quiet = a micro tween (card, menu item, number): rides the same heartbeat, but does not raise the island motion edges (hit-rect sync)
+  function kickPhysics(quiet = false) {
+    if (rafId !== null) {
+      wake = true;
+      if (!quiet && !loudRun) {
+        loudRun = true;
+        motionStartListeners.forEach((cb) => {
+          try { cb(); } catch (err) { console.error('[Physics] onStart error:', err); }
+        });
+      }
+      return;
+    }
     lastTime = 0;
-    motionStartListeners.forEach((cb) => {
+    loudRun = !quiet;
+    if (loudRun) motionStartListeners.forEach((cb) => {
       try { cb(); } catch (err) { console.error('[Physics] onStart error:', err); }
     });
     rafId = requestAnimationFrame(stepUnifiedPhysics);
@@ -9339,7 +9800,11 @@ function createPhysicsEngine(hostState) {
     getSpringProfile,
     applySpringVars,
     animateWithSpring,
+    hbAnimate,
+    hbCancel,
+    createReveal,
     registerPhysicsStepper,
+    unregisterPhysicsStepper,
     onMotionEdge,
     isPhysicsActive,
     isInMotionFrame,
@@ -9671,11 +10136,11 @@ function createHostRuntime({ bus, lifecycle, topology }) {
 
     // ---- outgoing pane ----
     const outToken = outEl._fxToken;
-    const outMove = outEl.animate(
+    const outMove = hbAnimate(outEl, 
       [{ transform: outFrom.transform }, { transform: `translate3d(${-sign * shift}px, 0px, 0px) scale(${FX_LEAVE_SCALE})` }],
       { duration: tMove, easing: ease, fill: 'forwards' }
     );
-    const outFade = outEl.animate(
+    const outFade = hbAnimate(outEl, 
       [{ opacity: outFrom.opacity, filter: outFrom.filter }, { opacity: 0, filter: 'blur(6px)' }],
       { duration: tFade, easing: ease, fill: 'forwards' }
     );
@@ -9701,11 +10166,11 @@ function createHostRuntime({ bus, lifecycle, topology }) {
       filter: 'blur(6px)'
     };
     const inToken = inEl._fxToken;
-    const inMove = inEl.animate(
+    const inMove = hbAnimate(inEl, 
       [{ transform: inStart.transform }, { transform: 'translate3d(0px, 0px, 0px) scale(1)' }],
       { duration: tMove, easing: ease }
     );
-    const inFade = inEl.animate(
+    const inFade = hbAnimate(inEl, 
       [{ opacity: inStart.opacity, filter: inStart.filter }, { opacity: 1, filter: 'blur(0px)' }],
       { duration: tFade, easing: ease }
     );
@@ -9723,7 +10188,7 @@ function createHostRuntime({ bus, lifecycle, topology }) {
 
     // ---- height glide ----
     if (heightEl && oldH > 0 && newH > 0 && Math.abs(newH - oldH) > 1) {
-      const hAnim = heightEl.animate(
+      const hAnim = hbAnimate(heightEl, 
         [{ height: `${oldH}px` }, { height: `${newH}px` }],
         { duration: tMove, easing: ease }
       );
@@ -9995,14 +10460,13 @@ function createHostRuntime({ bus, lifecycle, topology }) {
     let curX = 10;
     let velX = 0;
     let targetX = 10;
-    let rafId = null;
-    let lastT = 0;
+    let caretMoving = false;
     let typingTimer = null;
 
-    function stepCaret(now) {
-      if (!lastT) lastT = now;
-      const dt = Math.min(0.024, Math.max(0.004, (now - lastT) / 1000));
-      lastT = now;
+    // Round 54: the caret spring steps on the shared heartbeat
+    function stepCaret(rawDt) {
+      if (!caretMoving) return false;
+      const dt = Math.min(0.024, Math.max(0.004, rawDt));
       const accel = (-500 * (curX - targetX) - 30 * velX) / 0.5;
       velX += accel * dt;
       curX += velX * dt;
@@ -10011,11 +10475,12 @@ function createHostRuntime({ bus, lifecycle, topology }) {
         curX = targetX;
         velX = 0;
         bar.style.transform = `translate3d(${curX.toFixed(2)}px, -50%, 0)`;
-        rafId = null;
-        return;
+        caretMoving = false;
+        return false;
       }
-      rafId = requestAnimationFrame(stepCaret);
+      return true;
     }
+    physics.registerPhysicsStepper('caret:clipSearch', stepCaret);
 
     function computeTargetX() {
       const cs = getComputedStyle(input);
@@ -10033,9 +10498,9 @@ function createHostRuntime({ bus, lifecycle, topology }) {
         bar.style.transform = `translate3d(${curX.toFixed(2)}px, -50%, 0)`;
         return;
       }
-      if (rafId === null) {
-        lastT = 0;
-        rafId = requestAnimationFrame(stepCaret);
+      if (!caretMoving) {
+        caretMoving = true;
+        physics.kickPhysics(true);
       }
     }
 
@@ -10100,6 +10565,7 @@ function createHostRuntime({ bus, lifecycle, topology }) {
     updateScrollEdgeFades(scroller);
   }
 
+  let scrollStepperSeq = 0;
   function attachSmoothRubberScroll(el, opts = {}) {
     if (!el || scrollerStates.has(el)) return;
     const { rubber = true } = opts;
@@ -10107,44 +10573,43 @@ function createHostRuntime({ bus, lifecycle, topology }) {
     let rbY = 0;
     let rbTimer = null;
 
+    // Round 54: the wheel glide steps on the shared heartbeat (rafId stays as the "gliding" flag other code reads)
     const st = {
       rafId: null,
-      lastTime: 0,
       current: el.scrollTop,
       target: el.scrollTop,
       start() {
         if (this.rafId !== null) return;
-        this.lastTime = 0;
+        this.rafId = 1;
         scrollActiveCount += 1;
         el.classList.add('is-scrolling');
-        const tick = (now) => {
-          if (!this.lastTime) this.lastTime = now;
-          let dt = (now - this.lastTime) / 1000;
-          if (!Number.isFinite(dt) || dt <= 0) dt = 0.016;
-          dt = Math.min(0.032, dt);
-          this.lastTime = now;
-
-          const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);
-          this.target = Math.max(0, Math.min(maxScroll, this.target));
-          const diff = this.target - this.current;
-          if (Math.abs(diff) < 0.45) {
-            el.scrollTop = this.target;
-            this.current = this.target;
-            this.rafId = null;
-            scrollActiveCount = Math.max(0, scrollActiveCount - 1);
-            el.classList.remove('is-scrolling');
-            updateScrollEdgeFades(el);
-            return;
-          }
-          const factor = 1 - Math.exp(-16.5 * dt);
-          this.current += diff * factor;
-          el.scrollTop = this.current;
-          updateScrollEdgeFades(el);
-          this.rafId = requestAnimationFrame(tick);
-        };
-        this.rafId = requestAnimationFrame(tick);
+        physics.kickPhysics(true);
       }
     };
+    const stepScroll = (rawDt) => {
+      if (st.rafId === null) return false;
+      const dt = Math.min(0.032, rawDt > 0 ? rawDt : 0.016);
+      const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);
+      st.target = Math.max(0, Math.min(maxScroll, st.target));
+      const diff = st.target - st.current;
+      if (Math.abs(diff) < 0.45) {
+        el.scrollTop = st.target;
+        st.current = st.target;
+        st.rafId = null;
+        scrollActiveCount = Math.max(0, scrollActiveCount - 1);
+        el.classList.remove('is-scrolling');
+        updateScrollEdgeFades(el);
+        return false;
+      }
+      const factor = 1 - Math.exp(-16.5 * dt);
+      st.current += diff * factor;
+      el.scrollTop = st.current;
+      updateScrollEdgeFades(el);
+      return true;
+    };
+    const scrollStepperId = `scroll:${++scrollStepperSeq}`;
+    physics.registerPhysicsStepper(scrollStepperId, stepScroll);
+    lifecycle.onDispose(() => physics.unregisterPhysicsStepper(scrollStepperId));
     scrollerStates.set(el, st);
 
     lifecycle.listen(el, 'wheel', (e) => {
@@ -10155,13 +10620,15 @@ function createHostRuntime({ bus, lifecycle, topology }) {
       if (rubber && !hostState.reducedMotion && (atTop || atBottom)) {
         const dir = atTop ? 1 : -1;
         rbY = Math.max(-7, Math.min(7, rbY + dir * Math.min(4, Math.abs(e.deltaY) * 0.05)));
+        hbCancel(el, { props: ['transform'] });
         el.style.transition = 'none';
         el.style.transform = `translate3d(0, ${rbY.toFixed(1)}px, 0)`;
         clearTimeout(rbTimer);
-        rbTimer = setTimeout(() => {
+        rbTimer = setTimeout(() => { // 90 ms after the last wheel tick: let go, the heartbeat spring brings it home
+          const from = rbY;
           rbY = 0;
-          el.style.transition = 'transform calc(0.36s * var(--spring-dur-scale)) var(--spring-ease)';
-          el.style.transform = 'translate3d(0, 0, 0)';
+          el.style.transform = '';
+          hbAnimate(el, [{ transform: `translate3d(0, ${from.toFixed(1)}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }], { ...springT(360) });
         }, 90);
         return;
       }
@@ -10318,7 +10785,7 @@ function createHostRuntime({ bus, lifecycle, topology }) {
   // content lifts away while the new content rises in; nothing animates width, height or layout.
   function surfaceScale() {
     const surf = $('sfxSurface');
-    if (!surf || !surf.getAnimations().length) return [1, 1];
+    if (!surf || !hbBusyOn(surf)) return [1, 1];
     const m = getComputedStyle(surf).transform;
     const v = m && m !== 'none' ? m.match(/matrix\(([^)]+)\)/) : null;
     if (!v) return [1, 1];
@@ -10331,24 +10798,24 @@ function createHostRuntime({ bus, lifecycle, topology }) {
     const newW = hudEl.offsetWidth;
     const newH = hudEl.offsetHeight;
     if (Math.abs(newW - oldW) < 0.5 && Math.abs(newH - oldH) < 0.5) return;
-    surf.getAnimations().forEach((a) => a.cancel());
-    surf.animate([{ transform: `scale(${(oldW / newW).toFixed(4)}, ${(oldH / newH).toFixed(4)})` }, { transform: 'none' }], { ...springT(420, true) });
+    hbCancel(surf);
+    hbAnimate(surf, [{ transform: `scale(${(oldW / newW).toFixed(4)}, ${(oldH / newH).toFixed(4)})` }, { transform: 'none' }], { ...springT(420, true) });
   }
   function sfxContentIn(delay) {
     const sb = $('sysFxBody');
     if (!sb) return;
-    sb.getAnimations({ subtree: true }).forEach((a) => a.cancel());
-    sb.animate([{ opacity: 0, transform: 'translate3d(0, 6px, 0)' }, { opacity: 1, transform: 'none' }], { ...springT(280, true), delay: springD(delay), fill: 'backwards' });
+    hbCancel(sb, { subtree: true });
+    hbAnimate(sb, [{ opacity: 0, transform: 'translate3d(0, 6px, 0)' }, { opacity: 1, transform: 'none' }], { ...springT(280, true), delay: springD(delay), fill: 'backwards' });
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     // Round 37: details — the icon pops in just after the pill lands, the text follows in a short stagger, the pill settles.
-    sb.querySelector('.sfx-ico')?.animate([
+    hbAnimate(sb.querySelector('.sfx-ico'), [
       { opacity: 0, transform: 'scale(0.35) rotate(-18deg)' },
       { opacity: 1, transform: 'scale(1.12) rotate(4deg)', offset: 0.55 },
       { opacity: 1, transform: 'none' }], { ...springT(460, true), delay: springD(delay + 110), fill: 'backwards' });
-    [['.sfx-title', 150], ['.sfx-val', 175], ['.sfx-track', 195], ['.sfx-sub', 205]].forEach(([q, d]) => sb.querySelector(q)?.animate(
+    [['.sfx-title', 150], ['.sfx-val', 175], ['.sfx-track', 195], ['.sfx-sub', 205]].forEach(([q, d]) => hbAnimate(sb.querySelector(q), 
       [{ opacity: 0, transform: 'translate3d(8px, 0, 0)' }, { opacity: 1, transform: 'none' }], { ...springT(320, true), delay: springD(delay + d), fill: 'backwards' }));
-    hudEl.getAnimations().forEach((a) => { if (a.id === 'sfx-settle') a.cancel(); });
-    const st = hudEl.animate([{ scale: '1' }, { scale: '1.016' }, { scale: '1' }], { ...springT(420, true), delay: springD(delay + 240) });
+    hbCancel(hudEl, { props: ['scale'] });
+    const st = hbAnimate(hudEl, [{ scale: '1' }, { scale: '1.016' }, { scale: '1' }], { ...springT(420, true), delay: springD(delay + 240) });
     st.id = 'sfx-settle';
   }
   function sfxMorph(snap) {
@@ -10363,7 +10830,7 @@ function createHostRuntime({ bus, lifecycle, topology }) {
     g.style.top = `${snap.top}px`;
     g.style.width = `${snap.bw}px`;
     hudEl.insertBefore(g, sb.nextSibling);
-    const ga = g.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translate3d(0, -5px, 0)' }], { ...springT(160, true), fill: 'forwards' });
+    const ga = hbAnimate(g, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translate3d(0, -5px, 0)' }], { ...springT(160, true), fill: 'forwards' });
     ga.onfinish = () => g.remove();
     sfxSurfaceGlide(snap.w, snap.h);
     sfxContentIn(70);
@@ -10452,13 +10919,13 @@ function createHostRuntime({ bus, lifecycle, topology }) {
       // Still fading out: turn it around from where it is instead of snapping back to the start pose.
       applyHudPosition(ownerId);
       hudEl.classList.add('show');
-      $('sfxSurface')?.getAnimations().forEach((a) => a.cancel());
+      hbCancel($('sfxSurface'));
       sfxContentIn(40);
     } else {
       hudEl.classList.remove('show');
       hudEl.classList.add('hud-snap');
       applyHudPosition(ownerId);
-      $('sfxSurface')?.getAnimations().forEach((a) => a.cancel());
+      hbCancel($('sfxSurface'));
       void hudEl.offsetWidth;
       hudEl.classList.remove('hud-snap');
       hudEl.classList.add('show');
@@ -10481,7 +10948,7 @@ function createHostRuntime({ bus, lifecycle, topology }) {
     const lifeEl = $('sfxLife');
     if (lifeEl && (sfxHtml || sfxKeep)) {
       hudLifeAnim?.cancel();
-      hudLifeAnim = lifeEl.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration, easing: 'linear', fill: 'forwards' });
+      hudLifeAnim = hbAnimate(lifeEl, [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration, easing: 'linear', fill: 'forwards' });
       if (hudHovering) hudLifeAnim.pause();
     }
     syncHitRects('hud-show');
@@ -11024,6 +11491,8 @@ function createHostRuntime({ bus, lifecycle, topology }) {
     svgIcon,
     getSpringProfile: physics.getSpringProfile,
     animateWithSpring: physics.animateWithSpring,
+    createReveal: physics.createReveal,
+    hbAnimate: physics.hbAnimate,
     triggerSwapAnim,
     swapCarouselPair,
     swapFusionMasterView,
@@ -13636,6 +14105,11 @@ function initCenterIsland({ H, services, apis }) {
     const taskHeightSpring = { p: 160, v: 0, target: 160, active: false };
     const leftRubber = { y: 0, v: 0, active: false };
     const fusionRubber = { y: 0, v: 0, active: false };
+    // Round 54: content reveal follows the island's own spring progress (no CSS delays / transitions)
+    const springGet = (sp) => ({ getP: () => sp.p, getTarget: () => sp.target, getActive: () => sp.active });
+    H.createReveal(proxyEl, { spec: 'item', sel: '.stagger-item', ...springGet(proxySpring) });
+    H.createReveal(proxyEl.querySelector('.header-extra'), { spec: 'header', ...springGet(proxySpring) });
+    H.createReveal($('fusionExpandedBody'), { spec: 'body', ...springGet(fusionExpandSpring) });
     let lastProxyPrefs = { sysProxy: true, tunMode: false };
     const vinylSpin = { angle: 0, vel: 0, rafId: null, lastTime: 0 };
     const albumAnim = { retractStartAngle: 0, isRetracting: false };
@@ -13947,7 +14421,7 @@ function initCenterIsland({ H, services, apis }) {
 
       tile.addEventListener('pointermove', (e) => {
         if (prefersReducedMotion) return;
-        const rect = tile.getBoundingClientRect();
+        const rect = tile.getBoundingClientRect(); // smooth-ok: one-shot canvas size measure (only while the canvas has no size yet)
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
         if (Math.hypot(x - matrixTrail.lastPt.x, y - matrixTrail.lastPt.y) < 10) return;
@@ -13969,7 +14443,7 @@ function initCenterIsland({ H, services, apis }) {
           return;
         }
         if (matrixTrail.w < 10 || matrixTrail.h < 10) {
-          const rect = tile.getBoundingClientRect();
+          const rect = tile.getBoundingClientRect(); // smooth-ok: one-shot canvas size measure (only while the canvas has no size yet)
           syncCanvasSize(rect.width, rect.height);
         }
         const ctx = matrixTrail.ctx;
@@ -14019,7 +14493,7 @@ function initCenterIsland({ H, services, apis }) {
 
       matrixTrail.start = () => {
         if (prefersReducedMotion) return;
-        const rect = tile.getBoundingClientRect();
+        const rect = tile.getBoundingClientRect(); // smooth-ok: one-shot canvas size measure (only while the canvas has no size yet)
         syncCanvasSize(rect.width, rect.height);
         if (!matrixTrail.rafId) {
           matrixTrail.lastTime = performance.now();
@@ -16224,11 +16698,11 @@ function initCenterIsland({ H, services, apis }) {
       old.setAttribute('aria-hidden', 'true');
       old.textContent = oldText;
       el.append(nu, old);
-      old.animate([
+      hbAnimate(old, [
         { opacity: 1, transform: 'translate3d(0, 0, 0)', filter: 'blur(0px)' },
         { opacity: 0, transform: `translate3d(${-dx}px, ${-dy}px, 0)`, filter: 'blur(3px)' }
       ], { ...springT(240, true), delay: springD(o.delay || 0), fill: 'both' });
-      const a = nu.animate([
+      const a = hbAnimate(nu, [
         { opacity: 0, transform: `translate3d(${dx}px, ${dy}px, 0)`, filter: 'blur(4px)' },
         { opacity: 1, transform: 'translate3d(0, 0, 0)', filter: 'blur(0px)' }
       ], { ...springT(460, true), delay: springD((o.delay || 0) + 50), fill: 'both' });
@@ -16288,11 +16762,11 @@ function initCenterIsland({ H, services, apis }) {
         shellFrames = [{ transform: 'scale(1)' }, { transform: 'scale(0.96)', offset: 0.5 }, { transform: 'scale(1)' }];
         shellOpts = { ...springT(680, true) };
       }
-      const a = ghost.animate(frames, opts);
+      const a = hbAnimate(ghost, frames, opts);
       a.onfinish = () => ghost.remove();
       a.oncancel = () => ghost.remove();
-      shell.getAnimations().forEach((x) => { if (x._vinylSettle) x.cancel(); });
-      const sa = shell.animate(shellFrames, shellOpts);
+      hbCancel(shell);
+      const sa = hbAnimate(shell, shellFrames, shellOpts);
       sa._vinylSettle = true;
     }
     // Play <-> pause: the glyph rotates/scales across while the button face stays put.
@@ -16311,12 +16785,12 @@ function initCenterIsland({ H, services, apis }) {
       const ghost = oldG.cloneNode(true);
       ghost.setAttribute('class', 'pp-glyph-old');
       svg.appendChild(ghost);
-      const g = ghost.animate([
+      const g = hbAnimate(ghost, [
         { opacity: 1, transform: 'scale(1) rotate(0deg)' },
         { opacity: 0, transform: `scale(0.45) rotate(${playing ? 90 : -90}deg)` }
       ], { ...springT(220, true), fill: 'forwards' });
       g.onfinish = () => ghost.remove();
-      newG.animate([
+      hbAnimate(newG, [
         { opacity: 0, transform: `scale(0.45) rotate(${playing ? -90 : 90}deg)` },
         { opacity: 1, transform: 'scale(1) rotate(0deg)' }
       ], { ...springT(380) });
@@ -16342,13 +16816,13 @@ function initCenterIsland({ H, services, apis }) {
     }
     function animateGroupSwap(ghost, incoming, dir) {
       if (!ghost) return;
-      const g = ghost.animate([
+      const g = hbAnimate(ghost, [
         { opacity: 1, transform: 'translate3d(0, 0, 0)', filter: 'blur(0px)' },
         { opacity: 0, transform: `translate3d(0, ${-dir * 9}px, 0)`, filter: 'blur(3px)' }
       ], { ...springT(260, true), fill: 'forwards' });
       g.onfinish = () => ghost.remove();
       g.oncancel = () => ghost.remove();
-      incoming?.animate([
+      hbAnimate(incoming, [
         { opacity: 0, transform: `translate3d(0, ${dir * 10}px, 0)`, filter: 'blur(4px)' },
         { opacity: 1, transform: 'translate3d(0, 0, 0)', filter: 'blur(0px)' }
       ], { ...springT(460, true), delay: springD(60), fill: 'backwards' });
@@ -16384,7 +16858,7 @@ function initCenterIsland({ H, services, apis }) {
       ghost.style.top = `${el.offsetTop}px`;
       ghost.style.maxWidth = `${el.offsetWidth}px`;
       tile.appendChild(ghost);
-      const out = ghost.animate([
+      const out = hbAnimate(ghost, [
         { opacity: 1, transform: 'translate3d(0, 0, 0)' },
         { opacity: 0, transform: `translate3d(${-dir * 14}px, 0, 0)` }
       ], { ...springT(220, true), fill: 'forwards' });
@@ -16399,7 +16873,7 @@ function initCenterIsland({ H, services, apis }) {
         }
         return escapeHtml(ch);
       }).join('');
-      el.animate([
+      hbAnimate(el, [
         { opacity: 0, transform: `translate3d(${dir * 16}px, 0, 0)` },
         { opacity: 1, transform: 'translate3d(0, 0, 0)' }
       ], { ...springT(380) });
@@ -16412,7 +16886,7 @@ function initCenterIsland({ H, services, apis }) {
       tile.style.setProperty('--exit-sweep', (cream ? EXIT_SWEEP_CREAM : EXIT_SWEEP)[modeKey] || EXIT_SWEEP.rule);
       try {
         tile.getAnimations({ subtree: false }).forEach((a) => { if (a.effect?.pseudoElement === '::after') a.cancel(); });
-        tile.animate([
+        hbAnimate(tile, [
           { opacity: 0, transform: `translateX(${dir > 0 ? -110 : 110}%)` },
           { opacity: 1, offset: 0.35 },
           { opacity: 0, transform: `translateX(${dir > 0 ? 110 : -110}%)` }
@@ -16425,8 +16899,8 @@ function initCenterIsland({ H, services, apis }) {
       const first = el.dataset.ready !== '1';
       el.dataset.ready = '1';
       if (!H.setHtml(el, html) || first || prefersReducedMotion) return;
-      el.getAnimations().forEach((a) => a.cancel());
-      el.animate([
+      hbCancel(el);
+      hbAnimate(el, [
         { opacity: 0, transform: `translate3d(${exitPendingDir * 8}px, 0, 0) scale(0.96)` },
         { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' }
       ], { ...springT(320), delay: springD(60), fill: 'backwards' });
@@ -19235,6 +19709,17 @@ function initRightDock({ H, services, apis }) {
       control: $('paneControl'),
       mail: $('paneMail')
     };
+    // Round 54: each pane's staggered content follows the dock's own open progress (a pane swapped in while the dock stands open plays its own small spring)
+    const paneReveals = {};
+    PANEL_KEYS.forEach((k) => {
+      const el = PANE_ELS[k];
+      if (!el) return;
+      paneReveals[k] = H.createReveal(el, {
+        spec: 'item', sel: '.stagger-item',
+        getP: () => openSpring.p, getTarget: () => openSpring.target, getActive: () => openSpring.active,
+        isOn: () => el.classList.contains('active') || el.classList.contains('crossfading')
+      });
+    });
     const TRIGGER_ELS = {
       tray: $('btnTriggerTray'),
       ime: $('btnTriggerIme'),
@@ -19700,20 +20185,17 @@ function initRightDock({ H, services, apis }) {
         if (isSwitchingPane) {
           const oldEl = PANE_ELS[prevVisibleKey];
           if (oldEl) {
-            clearTimeout(crossfadeTimers.get(prevVisibleKey));
+            hbCancel(oldEl);
             oldEl.classList.remove('active');
             oldEl.classList.add('crossfading');
             oldEl.style.pointerEvents = 'none';
-            requestAnimationFrame(() => {
-              if (!oldEl.classList.contains('active')) {
-                oldEl.style.opacity = '';
-                oldEl.style.transform = '';
-              }
-            });
-            crossfadeTimers.set(prevVisibleKey, setTimeout(() => {
-              oldEl.classList.remove('crossfading');
-              crossfadeTimers.delete(prevVisibleKey);
-            }, 260));
+            oldEl.style.opacity = '';
+            oldEl.style.transform = '';
+            // the old pane lets go on the heartbeat (fade .18 s, drift .24 s), then drops out of the layout
+            const fade = hbAnimate(oldEl, [{ opacity: 1 }, { opacity: 0 }], { ...springT(180, true) });
+            hbAnimate(oldEl, [{ transform: 'translate3d(0, 0, 0)' }, { transform: 'translate3d(0, 6px, 0)' }], { ...springT(240) });
+            fade.onfinish = () => { if (!oldEl.classList.contains('active')) oldEl.classList.remove('crossfading'); };
+            fade.oncancel = () => {};
           }
         }
 
@@ -19722,11 +20204,13 @@ function initRightDock({ H, services, apis }) {
         if (nextEl) {
           clearTimeout(crossfadeTimers.get(nextKey));
           crossfadeTimers.delete(nextKey);
+          hbCancel(nextEl);
           nextEl.classList.remove('crossfading');
           nextEl.style.opacity = '';
           nextEl.style.transform = '';
           nextEl.style.pointerEvents = '';
           nextEl.classList.add('active');
+          if (isSwitchingPane) paneReveals[nextKey]?.playLocal();
         }
       }
 
@@ -19886,17 +20370,29 @@ function initRightDock({ H, services, apis }) {
       if (!live) el.textContent = '';
       const mk = (cls, t) => { const sp = document.createElement('span'); sp.className = cls; sp.textContent = t; return sp; };
       if (prefersReducedMotion || !curText) { el.textContent = ''; el.appendChild(mk('tx', text)); return; }
-      el.querySelectorAll(':scope > .tx').forEach((o) => { o.className = 'tx tx-out'; setTimeout(() => o.remove(), springD(260)); });
-      if (!live) { const o = mk('tx tx-out', curText); el.appendChild(o); setTimeout(() => o.remove(), springD(260)); }
-      el.appendChild(mk('tx tx-in', text));
+      // Round 54: old text lets go and new text arrives as heartbeat springs; the old one removes itself when it has landed
+      const letGo = (o) => {
+        o.className = 'tx tx-out';
+        hbAnimate(o, [{ opacity: 1, transform: 'translate3d(0, 0, 0)' }, { opacity: 0, transform: 'translate3d(0, -7px, 0)' }], { ...springT(220, true), fill: 'forwards' }).onfinish = () => o.remove();
+      };
+      el.querySelectorAll(':scope > .tx').forEach(letGo);
+      if (!live) { const o = mk('tx', curText); el.appendChild(o); letGo(o); }
+      const nu = mk('tx tx-in', text);
+      el.appendChild(nu);
+      hbAnimate(nu, [{ opacity: 0, transform: 'translate3d(0, 7px, 0)' }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }], { ...springT(300, true) });
     }
     // Round 24: icon crossfade (old scales out, new scales in, same cell).
     function crossfadeHtml(host, html) {
       if (!host) return;
       host.classList.add('xf-host');
       if (prefersReducedMotion || !host.firstElementChild) { host.innerHTML = `<span class="xf-layer">${html}</span>`; return; }
-      [...host.children].forEach((c) => { c.classList.remove('xf-in'); c.classList.add('xf-out'); setTimeout(() => c.remove(), springD(220)); });
+      [...host.children].forEach((c) => {
+        c.classList.remove('xf-in'); c.classList.add('xf-out');
+        hbAnimate(c, [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0.6)' }], { ...springT(200, true), fill: 'forwards' }).onfinish = () => c.remove();
+      });
       host.insertAdjacentHTML('beforeend', `<span class="xf-layer xf-in">${html}</span>`);
+      const nu = host.lastElementChild;
+      hbAnimate(nu, [{ opacity: 0, transform: 'scale(0.6)' }, { opacity: 1, transform: 'scale(1)' }], { ...springT(320) });
     }
 
     function pulseTileIcon(iconBox) {
@@ -20728,10 +21224,10 @@ function initRightDock({ H, services, apis }) {
     // Round 21: sliders glide. Each fill has a displayed value (--p) that follows its target with a light
     // spring on rAF; only a custom property on the fill changes (transform in CSS), labels count along.
     // var + lazy init: updateControlCenter can run before this line during boot.
-    var sliderFx, sliderRaf, sliderLast;
-    function sliderStep(now) {
-      const elapsed = Math.min(0.12, sliderLast ? (now - sliderLast) / 1000 : 0.016);
-      sliderLast = now;
+    var sliderFx, sliderOn;
+    function sliderStep(rawDt) { // Round 54: steps on the shared heartbeat
+      if (!sliderOn) return false;
+      const elapsed = Math.min(0.12, rawDt > 0 ? rawDt : 0.016);
       const steps = Math.max(1, Math.ceil(elapsed / 0.008));
       const dt = elapsed / steps;
       let busy = false;
@@ -20752,9 +21248,10 @@ function initRightDock({ H, services, apis }) {
           if (fx.label.textContent !== txt) fx.label.textContent = txt;
         }
       });
-      sliderRaf = busy ? requestAnimationFrame(sliderStep) : 0;
-      if (!busy) sliderLast = 0;
+      sliderOn = busy;
+      return busy;
     }
+    H.registerPhysicsStepper('slider:fluid', sliderStep);
     function sliderTarget(fill, val, { min = 0, max = 100, label = null, labelOff = false, immediate = false } = {}) {
       if (!fill) return;
       if (!sliderFx) sliderFx = new Map();
@@ -20788,7 +21285,7 @@ function initRightDock({ H, services, apis }) {
         return;
       }
       fx.target = ratio; fx.active = true;
-      if (!sliderRaf) sliderRaf = requestAnimationFrame(sliderStep);
+      if (!sliderOn) { sliderOn = true; H.kickPhysics(true); }
     }
     function sliderDragging(fill, on) {
       const fx = fill && sliderFx && sliderFx.get(fill);
@@ -21134,9 +21631,8 @@ function initRightDock({ H, services, apis }) {
 
     $('btnSubRefresh').addEventListener('click', () => {
       const svg = $('subRefreshSvg');
-      svg.style.transition = 'transform calc(0.55s * var(--spring-dur-scale)) var(--smooth-ease)';
-      svg.style.transform = 'rotate(360deg)';
-      setTimeout(() => { svg.style.transition = ''; svg.style.transform = ''; }, springD(580));
+      hbCancel(svg);
+      hbAnimate(svg, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { ...springT(550, true) }).onfinish = () => hbCancel(svg);
       if (isNativeAudio() && state.ccSubpage === 'audio') {
         services.bridge.invoke('audio_refresh_mixers').then((snap) => {
           applyNativeAudioSnapshot(snap);
@@ -21577,7 +22073,7 @@ function initRightDock({ H, services, apis }) {
       // Cancel any in-flight FLIP animations before measuring so rapid clicks stay silky
       const siblings = Array.from(container.querySelectorAll('.inbox-card[data-item-key]'))
         .filter((el) => el !== cardEl);
-      siblings.forEach((el) => el.getAnimations().forEach((a) => a.finish()));
+      siblings.forEach((el) => hbFinish(el));
 
       // 1) Batch READ all current coordinates before touching DOM
       const contRect = container.getBoundingClientRect();
@@ -21786,9 +22282,17 @@ function initRightDock({ H, services, apis }) {
         read: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>',
         quit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg>'
       };
+      let mx = 0, my = 0;
+      // Round 54: the menu is two small springs (fade + scale) on the heartbeat; a flip mid-way continues from where it is
+      function spring(on) {
+        const at = (k) => `translate3d(${mx}px, ${my}px, 0) scale(${k})`;
+        hbAnimate(el, [{ opacity: on ? 0 : 1 }, { opacity: on ? 1 : 0 }], { ...springT(on ? 140 : 120, true) });
+        hbAnimate(el, [{ transform: at(on ? 0.96 : 1) }, { transform: at(on ? 1 : 0.96) }], { ...springT(on ? 260 : 140) });
+      }
       function close(returnFocus = false) {
         if (!el.classList.contains('show')) return;
         el.classList.remove('show');
+        spring(false);
         row?.classList.remove('menu-open');
         if (returnFocus && row?.isConnected) { if (viaPointer) row.dataset.pfocus = '1'; row.focus({ preventScroll: true }); }
         row = null; appId = null;
@@ -21820,13 +22324,13 @@ function initRightDock({ H, services, apis }) {
         if (y + mh > vh - 10) { y = (at ? at.y : r.top) - mh - 4; ox = ox.replace('top', 'bottom'); }
         x = Math.max(8, Math.min(vw - mw - 8, x));
         y = Math.max(8, Math.min(vh - mh - 8, y));
-        el.style.setProperty('--m-x', `${Math.round(x)}px`);
-        el.style.setProperty('--m-y', `${Math.round(y)}px`);
+        mx = Math.round(x); my = Math.round(y);
+        el.style.setProperty('--m-x', `${mx}px`);
+        el.style.setProperty('--m-y', `${my}px`);
         el.style.setProperty('--m-ox', ox);
-        requestAnimationFrame(() => {
-          el.classList.add('show');
-          el.querySelector('.tm-item')?.focus({ preventScroll: true });
-        });
+        el.classList.add('show');
+        spring(true);
+        el.querySelector('.tm-item')?.focus({ preventScroll: true });
       }
       el.addEventListener('click', (e) => {
         const it = e.target.closest('.tm-item');
@@ -22923,6 +23427,14 @@ function initTerminalIsland({ H, services, apis }) {
     const termLeftExpandSpring = { p: 0, v: 0, target: 0, active: false, speed: FUSION_SPRING_TUNING.expandSpeed };
     const rightFusionSpring = { p: 0, v: 0, target: 0, active: false, speed: FUSION_SPRING_TUNING.speed };
     const rightExpandSpring = { p: 0, v: 0, target: 0, active: false, speed: FUSION_SPRING_TUNING.expandSpeed };
+
+    // Round 54: content reveal follows the island's own spring progress (no CSS delays / transitions)
+    const springGet = (sp) => ({ getP: () => sp.p, getTarget: () => sp.target, getActive: () => sp.active });
+    H.createReveal($('termDockExpandedBody'), { spec: 'item', sel: '.stagger-item', ...springGet(termDockSpring) });
+    H.createReveal($('terminalIsland').querySelector('.header-extra'), { spec: 'header', ...springGet(termDockSpring) });
+    H.createReveal($('midFusedIsland').querySelector('.fusion-expanded-body'), { spec: 'body', ...springGet(midExpandSpring) });
+    H.createReveal($('termLeftFusedIsland').querySelector('.fusion-expanded-body'), { spec: 'body', ...springGet(termLeftExpandSpring) });
+    H.createReveal($('rightFusedIsland').querySelector('.fusion-expanded-body'), { spec: 'body', ...springGet(rightExpandSpring) });
 
     const termRightXSpring = { p: cachedWinW - 304, v: 0, target: cachedWinW - 304, active: false };
     const termWidthSpring = { p: TERM_W_3_4, v: 0, target: TERM_W_3_4, active: false };
@@ -26026,7 +26538,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       pv.style.setProperty('--pv-clip', `${big - H}px`);
       pvTimer = setTimeout(() => {
         settle();
-        if (H > fromH && pvStage) pvStage.animate([{ opacity: 0.55 }, { opacity: 1 }], { ...springT(180, true) });
+        if (H > fromH && pvStage) hbAnimate(pvStage, [{ opacity: 0.55 }, { opacity: 1 }], { ...springT(180, true) });
       }, 560);
     }
     if (pv) {
@@ -26102,7 +26614,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     function startTimer(it) {
       if (!it || it.ring || !it.duration || it.leaving) return;
       const c = it.card.querySelector('.nt-ring-run');
-      it.ring = c.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: CIRC }], { duration: it.duration, easing: 'linear', fill: 'forwards' });
+      it.ring = hbAnimate(c, [{ strokeDashoffset: 0 }, { strokeDashoffset: CIRC }], { duration: it.duration, easing: 'linear', fill: 'forwards' });
       if (hovering) it.ring.pause();
       it.ring.onfinish = () => leave(it, 'target');
     }
@@ -26164,7 +26676,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         dur = 220;
         target = null;
       }
-      const a = card.animate(kf, { ...springT(dur, true), fill: 'forwards' });
+      const a = hbAnimate(card, kf, { ...springT(dur, true), fill: 'forwards' });
       a.onfinish = () => {
         it.slot.remove();
         if (target) it.onLanded?.();
@@ -26203,7 +26715,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         const x = it.dragX || 0;
         card.style.transform = ''; card.style.opacity = '';
         if (x > 90) { leave(it, 'right'); return; }
-        card.animate([{ transform: `translate3d(${x}px, 0, 0)`, opacity: Math.max(0.25, 1 - x / 260) }, { transform: 'translate3d(0, 0, 0)', opacity: 1 }], { ...springT(420) });
+        hbAnimate(card, [{ transform: `translate3d(${x}px, 0, 0)`, opacity: Math.max(0.25, 1 - x / 260) }, { transform: 'translate3d(0, 0, 0)', opacity: 1 }], { ...springT(420) });
         it.dragX = 0;
         if (!hovering) it.ring?.play();
       };
@@ -26260,11 +26772,11 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         const dx = from.left + from.width / 2 - ((document.documentElement.clientWidth || window.innerWidth) - 16 + shift - w / 2);
         const sx = Math.max(0.2, Math.min(0.9, from.width / w));
         card.style.transformOrigin = '50% 0';
-        const a = card.animate([
+        const a = hbAnimate(card, [
           { transform: `translate3d(${dx.toFixed(1)}px, 0, 0) scale(${sx.toFixed(3)}, 0.001)`, opacity: 0 },
           { opacity: 1, offset: 0.3 },
           { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 },
-        ], { duration: 520 * scale, delay: 16, fill: 'backwards', easing: ease }); // one frame behind: the push starts first
+        ], { duration: 680 * scale, delay: 16, fill: 'backwards', easing: ease }); // one frame behind: the push starts first (the spring leads the old curve a little, so it gets a touch more time to keep the preview ahead of it)
         a.onfinish = () => { card.style.transformOrigin = ''; done(); };
         a.oncancel = () => { card.style.transformOrigin = ''; };
       } else if (from) {
@@ -26275,14 +26787,14 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         const cy = deck.offsetTop + it.h / 2;
         const sx = Math.max(0.2, Math.min(0.9, from.width / w));
         const sy = Math.max(0.2, Math.min(0.9, from.height / it.h));
-        const a = card.animate([
+        const a = hbAnimate(card, [
           { transform: `translate3d(${(fx - cx).toFixed(1)}px, ${(fy - cy).toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`, opacity: 0 },
           { opacity: 1, offset: 0.3 },
           { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 },
-        ], { ...springT(640) });
+        ], { ...springT(840) }); // the spring runs ahead of the old curve mid-way; a touch more time keeps the preview ahead of the card
         a.onfinish = done;
       } else {
-        card.animate([{ opacity: 0 }, { opacity: 1 }], { ...springT(180, true) }).onfinish = done;
+        hbAnimate(card, [{ opacity: 0 }, { opacity: 1 }], { ...springT(180, true) }).onfinish = done;
       }
       return it.id;
     }
@@ -26314,25 +26826,25 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       const olds = [...toastEl.querySelectorAll('.nt-toast-line')];
       const oldW = showing ? toastEl.offsetWidth : 0;
       toastEl.appendChild(line);
-      toastEl.getAnimations().forEach((a) => a.cancel());
+      hbCancel(toastEl);
       if (!showing) {
         olds.forEach((o) => o.remove());
         toastEl.classList.add('show');
-        if (!reduce()) toastEl.animate([{ transform: 'translate3d(-50%, 16px, 0) scale(0.96)', opacity: 0 }, { transform: 'translate3d(-50%, 0, 0) scale(1)', opacity: 1 }], { ...springT(480) });
+        if (!reduce()) hbAnimate(toastEl, [{ transform: 'translate3d(-50%, 16px, 0) scale(0.96)', opacity: 0 }, { transform: 'translate3d(-50%, 0, 0) scale(1)', opacity: 1 }], { ...springT(480) });
       } else {
         // Same card, new words: old line lifts away, new one rises in, the card eases to its new width.
         olds.forEach((o) => {
           o.style.position = 'absolute';
-          const a = o.animate([{ opacity: 1, transform: 'translate3d(0, 0, 0)' }, { opacity: 0, transform: 'translate3d(0, -8px, 0)' }], { ...springT(200, true), fill: 'forwards' });
+          const a = hbAnimate(o, [{ opacity: 1, transform: 'translate3d(0, 0, 0)' }, { opacity: 0, transform: 'translate3d(0, -8px, 0)' }], { ...springT(200, true), fill: 'forwards' });
           a.onfinish = () => o.remove();
         });
-        line.animate([{ opacity: 0, transform: 'translate3d(0, 8px, 0)' }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }], { ...springT(320), delay: springD(60), fill: 'backwards' });
+        hbAnimate(line, [{ opacity: 0, transform: 'translate3d(0, 8px, 0)' }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }], { ...springT(320), delay: springD(60), fill: 'backwards' });
         const newW = toastEl.offsetWidth;
-        if (oldW && newW && Math.abs(oldW - newW) > 1) bg.animate([{ transform: `scaleX(${(oldW / newW).toFixed(3)})` }, { transform: 'scaleX(1)' }], { ...springT(380) });
+        if (oldW && newW && Math.abs(oldW - newW) > 1) hbAnimate(bg, [{ transform: `scaleX(${(oldW / newW).toFixed(3)})` }, { transform: 'scaleX(1)' }], { ...springT(380) });
       }
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
-        const a = toastEl.animate([{ transform: 'translate3d(-50%, 0, 0)', opacity: 1 }, { transform: 'translate3d(-50%, 10px, 0)', opacity: 0 }], { ...springT(220, true), fill: 'forwards' });
+        const a = hbAnimate(toastEl, [{ transform: 'translate3d(-50%, 0, 0)', opacity: 1 }, { transform: 'translate3d(-50%, 10px, 0)', opacity: 0 }], { ...springT(220, true), fill: 'forwards' });
         a.onfinish = () => { toastEl.classList.remove('show'); a.cancel(); toastEl.querySelectorAll('.nt-toast-line').forEach((o) => o.remove()); };
       }, 2300);
     }
@@ -26472,7 +26984,19 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const clamp = (n) => Math.max(0, Math.min(100, Number(n) || 0));
     let cur = null;
-    let rollRaf = 0;
+    let roll = null; // { el, from, to, suffix, t, last } while a number rolls
+    window.hbRegister('sfx:roll', (dt) => {
+      if (!roll) return false;
+      roll.t += dt;
+      const k = Math.min(1, roll.t / 1.0);
+      const e = 1 - Math.pow(1 - k, 3);
+      const v = Math.round(roll.from + (roll.to - roll.from) * e);
+      if (v !== roll.last) { roll.last = v; roll.el.textContent = `${v}${roll.suffix}`; }
+      if (k < 1) return true;
+      roll.el.classList.remove('is-rolling');
+      roll = null;
+      return false;
+    });
 
     function body(o) {
       const val = o.value !== undefined && o.value !== null && o.value !== '' ? `<span class="sfx-val mono">${esc(o.value)}</span>` : '';
@@ -26480,23 +27004,15 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       const sub = o.sub ? `<div class="sfx-sub">${esc(o.sub)}</div>` : '';
       return `<div class="sfx" data-mode="${o.mode || 'event'}" data-tone="${esc(o.tone || '')}" data-kind="${esc(o.kind || '')}"><span class="sfx-ico">${o.icon || ''}</span><div class="sfx-main"><div class="sfx-row"><span class="sfx-title">${esc(o.title)}</span>${val}</div>${track}${sub}</div></div>`;
     }
-    function roll(el, from, to, suffix) {
-      cancelAnimationFrame(rollRaf);
+    function rollNumber(el, from, to, suffix) { // Round 54: the number roll steps on the shared heartbeat
+      if (roll) roll.el.classList.remove('is-rolling');
+      roll = null;
       if (!el) return;
-      const t0 = performance.now();
       // Round 18: fixed box + layout containment while rolling; text is only written when the number changes.
       el.classList.add('is-rolling');
-      let last = null;
-      const step = (now) => {
-        const k = Math.min(1, (now - t0) / 1000);
-        const e = 1 - Math.pow(1 - k, 3);
-        const v = Math.round(from + (to - from) * e);
-        if (v !== last) { last = v; el.textContent = `${v}${suffix}`; }
-        if (k < 1) rollRaf = requestAnimationFrame(step);
-        else el.classList.remove('is-rolling');
-      };
       el.textContent = `${from}${suffix}`;
-      rollRaf = requestAnimationFrame(step);
+      roll = { el, from, to, suffix, t: 0, last: null };
+      window.hbKick();
     }
     function show(o) {
       const h = window.__hud;
@@ -26522,7 +27038,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       h.show(owner, { sfx: same ? null : body(o), sfxKeep: same, duration: o.duration ?? (o.mode === 'osd' ? 1500 : 2800), showLifeBar: false, onClick: o.onClick || null });
       if (keepSize && h.glide) h.glide(keepSize[0], keepSize[1]);
       cur = { kind: o.kind, owner, iconKey: o.iconKey, mode: o.mode };
-      if (!same && o.roll) roll(node?.querySelector('.sfx-val'), o.roll[0], o.roll[1], o.roll[2] ?? '%');
+      if (!same && o.roll) rollNumber(node?.querySelector('.sfx-val'), o.roll[0], o.roll[1], o.roll[2] ?? '%');
     }
     // While a pill hangs under the top-right island, the notification stack slides down to sit beneath it.
     const deck = () => document.getElementById('ntDeck');
@@ -26994,19 +27510,19 @@ window.TerminalIslandAPI = apiRegistry.terminal;
           const el = rowEls.get(s.key);
           if (fresh.has(el)) {
             const d = baseDelay + Math.min(n++, 14) * (opts.entrance ? 26 : 16);
-            el.animate([{ opacity: 0, transform: 'translate3d(0, 8px, 0)' }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }], { ...springT(320, true), delay: springD(d), fill: 'backwards' });
+            hbAnimate(el, [{ opacity: 0, transform: 'translate3d(0, 8px, 0)' }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }], { ...springT(320, true), delay: springD(d), fill: 'backwards' });
           } else if (before.has(s.key)) {
             const dy = before.get(s.key) - el.offsetTop;
             if (Math.abs(dy) > 0.5) {
-              el.getAnimations().forEach((a) => a.cancel());
-              el.animate([{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }], { ...springT(340, true) });
+              hbCancel(el);
+              hbAnimate(el, [{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }], { ...springT(340, true) });
             }
           }
         });
         const newH = wrap.offsetHeight;
         if (Math.abs(newH - prevH) > 1 && !opts.entrance) {
-          wrap.getAnimations().forEach((a) => a.cancel());
-          wrap.animate([{ height: `${prevH}px` }, { height: `${newH}px` }], { ...springT(300, true) });
+          hbCancel(wrap);
+          hbAnimate(wrap, [{ height: `${prevH}px` }, { height: `${newH}px` }], { ...springT(300, true) });
         }
       }
       syncSelection(0, true);
@@ -27133,11 +27649,11 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       const d = dir || 1;
       olds.forEach((o, i) => {
         if (i < olds.length - 1) { o.remove(); return; }
-        o.getAnimations().forEach((a) => a.cancel());
-        const a = o.animate([{ opacity: 1, transform: 'translate3d(0, 0, 0)' }, { opacity: 0, transform: `translate3d(0, ${-d * 14}px, 0)` }], { ...springT(200, true), fill: 'forwards' });
+        hbCancel(o);
+        const a = hbAnimate(o, [{ opacity: 1, transform: 'translate3d(0, 0, 0)' }, { opacity: 0, transform: `translate3d(0, ${-d * 14}px, 0)` }], { ...springT(200, true), fill: 'forwards' });
         a.onfinish = () => o.remove();
       });
-      card.animate([{ opacity: 0, transform: `translate3d(0, ${d * 18}px, 0)` }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }], { ...springT(380, true), delay: springD(40), fill: 'backwards' });
+      hbAnimate(card, [{ opacity: 0, transform: `translate3d(0, ${d * 18}px, 0)` }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }], { ...springT(380, true), delay: springD(40), fill: 'backwards' });
     }
 
     /* ---------- actions ---------- */
@@ -27229,7 +27745,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
           entranceAnims = [];
           rowEls.forEach((el) => {
             if (n > 15) return;
-            entranceAnims[entranceAnims.length] = el.animate([{ opacity: 0, transform: 'translate3d(0, 8px, 0)' }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }],
+            entranceAnims[entranceAnims.length] = hbAnimate(el, [{ opacity: 0, transform: 'translate3d(0, 8px, 0)' }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }],
               { ...springT(320, true), delay: springD(150 + (n++) * 24), fill: 'backwards' });
           });
         }
@@ -27337,7 +27853,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         const el = listEl.querySelector(`[data-todo-id="${CSS.escape(enterId)}"]`);
         if (el) {
           const h = el.offsetHeight;
-          el.animate([
+          hbAnimate(el, [
             { height: '0px', opacity: 0, transform: 'translate3d(0, -6px, 0) scale(0.98)', paddingTop: '0px', paddingBottom: '0px', marginTop: '-6px' },
             { height: `${h}px`, opacity: 1, transform: 'none', paddingTop: '9px', paddingBottom: '9px', marginTop: '0px' }
           ], { ...springT(380) });
@@ -27348,7 +27864,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       return new Promise((res) => {
         if (reduce() || !el) { res(); return; }
         const h = el.offsetHeight;
-        const a = el.animate([
+        const a = hbAnimate(el, [
           { height: `${h}px`, opacity: el.classList.contains('todo-section') ? 1 : undefined, marginTop: '0px' },
           { height: '0px', opacity: 0, transform: extra || 'scale(0.97)', paddingTop: '0px', paddingBottom: '0px', marginTop: '-6px' }
         ].map((k) => { Object.keys(k).forEach((x) => k[x] === undefined && delete k[x]); return k; }), { ...springT(320, true), fill: 'forwards' });
@@ -27367,7 +27883,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       if (!t || busy.has(id)) return;
       if (e.target.closest('.todo-del')) {
         busy.add(id);
-        if (!reduce()) await card.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate3d(22px, 0, 0)', opacity: 0 }], { ...springT(200, true), fill: 'forwards' }).finished.catch(() => {});
+        if (!reduce()) await hbAnimate(card, [{ transform: 'none', opacity: 1 }, { transform: 'translate3d(22px, 0, 0)', opacity: 0 }], { ...springT(200, true), fill: 'forwards' }).finished.catch(() => {});
         await collapse(card, 'translate3d(22px, 0, 0)');
         todos = todos.filter((x) => x.id !== id);
         busy.delete(id);
@@ -27395,7 +27911,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const text = input.value.trim();
-      if (!text) { if (!reduce()) form.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { ...springT(260, true) }); return; }
+      if (!text) { if (!reduce()) hbAnimate(form, [{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { ...springT(260, true) }); return; }
       const t = { id: `t${Date.now().toString(36)}`, text, due: dueBtn.dataset.due, done: false, at: Date.now() };
       todos = [t, ...todos];
       input.value = '';
@@ -27911,11 +28427,11 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       function faceSwap(fn) { // the next task takes over: a quick cross-fade of the ring + value only
         const els = faces.flatMap((f) => [f.run.closest('.task-ring'), f.val]);
         if (reduce()) { fn(); return; }
-        els.forEach((el) => el.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(0.9)' }], { ...springT(130, true), fill: 'forwards' }));
-        setTimeout(() => {
+        const outs = els.map((el) => hbAnimate(el, [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0.9)' }], { ...springT(130, true), fill: 'forwards' }));
+        outs[0].onfinish = () => { // the old face has let go (heartbeat): swap, then the new one arrives
           fn();
-          els.forEach((el) => { el.getAnimations().forEach((a) => a.cancel()); el.animate([{ opacity: 0, transform: 'scale(0.86)' }, { opacity: 1, transform: 'scale(1)' }], { ...springT(260, true) }); });
-        }, 135);
+          els.forEach((el) => { hbCancel(el); hbAnimate(el, [{ opacity: 0, transform: 'scale(0.86)' }, { opacity: 1, transform: 'scale(1)' }], { ...springT(260, true) }); });
+        };
       }
       // +N: exactly one number; the old one slides out and is always removed
       let countShown = 0;
@@ -27931,9 +28447,8 @@ window.TerminalIslandAPI = apiRegistry.terminal;
           if (!old || reduce() || !n) { f.badge.replaceChildren(nu); return; }
           f.badge.appendChild(nu);
           old.classList.add('out'); old.style.position = 'absolute';
-          old.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${up ? -9 : 9}px)`, opacity: 0 }], { ...springT(220, true), fill: 'forwards' });
-          setTimeout(() => old.remove(), 230);
-          nu.animate([{ transform: `translateY(${up ? 9 : -9}px)`, opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { ...springT(300, true) });
+          hbAnimate(old, [{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${up ? -9 : 9}px)`, opacity: 0 }], { ...springT(220, true), fill: 'forwards' }).onfinish = () => old.remove();
+          hbAnimate(nu, [{ transform: `translateY(${up ? 9 : -9}px)`, opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { ...springT(300, true) });
         });
       }
 
