@@ -4561,7 +4561,7 @@
     #leftIsland .cal-viewport { position: relative; width: 196px; height: 162px; overflow: hidden; touch-action: none; }
     #leftIsland .cal-grid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(7, 28px); grid-template-rows: repeat(6, 27px); will-change: transform, opacity; }
     #leftIsland .cal-day { position: relative; padding-bottom: 3px; display: flex; align-items: center; justify-content: center; font-size: 11.5px; color: var(--cal-text); border-radius: 8px; }
-    #leftIsland .cal-day .cal-num { position: relative; width: 22px; height: 22px; border-radius: 999px; display: flex; align-items: center; justify-content: center; outline: 1.5px solid transparent; outline-offset: 0; transition: transform calc(0.18s * var(--spring-dur-scale)) var(--spring-ease), outline-color calc(0.15s * var(--spring-dur-scale)) var(--smooth-ease), box-shadow calc(0.18s * var(--spring-dur-scale)) var(--smooth-ease), background-color calc(0.14s * var(--spring-dur-scale)) var(--smooth-ease), color calc(0.14s * var(--spring-dur-scale)) var(--smooth-ease); }
+    #leftIsland .cal-day .cal-num { position: relative; width: 22px; height: 22px; border-radius: 6px; display: flex; align-items: center; justify-content: center; outline: 1.5px solid transparent; outline-offset: 0; transition: transform calc(0.18s * var(--spring-dur-scale)) var(--spring-ease), outline-color calc(0.15s * var(--spring-dur-scale)) var(--smooth-ease), box-shadow calc(0.18s * var(--spring-dur-scale)) var(--smooth-ease), background-color calc(0.14s * var(--spring-dur-scale)) var(--smooth-ease), color calc(0.14s * var(--spring-dur-scale)) var(--smooth-ease); }
     /* Hover = the heatmap's: the day springs up and gains a thin outline (no background wash) */
     #leftIsland .cal-day:hover { z-index: 2; }
     #leftIsland .cal-day:hover .cal-num { transform: scale(1.2); outline-color: rgba(255, 255, 255, 0.72); }
@@ -4571,7 +4571,7 @@
     #leftIsland .cal-day.is-sel .cal-num { box-shadow: inset 0 0 0 1.5px var(--cal-acc); }
     #leftIsland .cal-day.is-today .cal-num { background: var(--cal-acc); color: #fff; font-weight: 600; box-shadow: none; }
     #leftIsland .cal-day.is-today.is-sel .cal-num { box-shadow: 0 0 0 2px rgba(201, 113, 77, 0.28); }
-    #leftIsland .cal-day.has-todo::after { content: ''; position: absolute; left: 50%; bottom: 1px; width: 4px; height: 4px; margin-left: -2px; border-radius: 999px; background: var(--cal-acc); }
+    #leftIsland .cal-day.has-todo::after { content: ''; position: absolute; left: 50%; bottom: 1px; width: 4px; height: 4px; margin-left: -2px; border-radius: 1px; background: var(--cal-acc); }
     #leftIsland .cal-day.has-todo.is-today::after { background: var(--cal-acc); bottom: 0; }
     #leftIsland .cal-right { flex: 1; min-width: 0; display: flex; flex-direction: column; padding-left: 14px; border-left: 1px solid var(--cal-line); }
     #leftIsland .cal-todo-head { font-size: 12.5px; font-weight: 600; height: 22px; line-height: 22px; margin-bottom: 4px; white-space: nowrap; }
