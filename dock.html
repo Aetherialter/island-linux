@@ -8996,7 +8996,8 @@ function createTopologyStore(bus) {
       },
       liveBounds: {
         leftRightX: null,
-        rightLeftX: null
+        rightLeftX: null,
+        proxyRightX: null
       }
     }
   };
@@ -15099,6 +15100,11 @@ function initCenterIsland({ H, services, apis }) {
       liveCenterBoxes.proxy.w = drawPw;
       liveCenterBoxes.proxy.h = drawPh;
       liveCenterBoxes.proxy.visible = proxyOpacity > 0.05 && !(midActive && extMidMerge.hidden);
+      if (!state.dockRight) { // r56: 居中 — the terminal keeps its gap from whatever the centre group draws this frame
+        const lr = H.topology.getLiveBounds().leftRightX;
+        const pr = liveCenterBoxes.proxy.visible ? liveCenterBoxes.proxy.x + drawPw : -Infinity;
+        H.topology.updateLiveBounds({ proxyRightX: Math.max(Number.isFinite(lr) ? lr : -Infinity, pr) });
+      } else H.topology.updateLiveBounds({ proxyRightX: null });
 
       liveCenterBoxes.fused.x = anchorViewportX + clampedFusedDraw;
       liveCenterBoxes.fused.y = LAYOUT_TOKENS.TOP_Y + splitWaistPinch * 0.5 + fusionRubber.y * (1 - feClamped);
@@ -20027,6 +20033,7 @@ function initRightDock({ H, services, apis }) {
         rightFused: extMerge.fused,
         collapsedW: effectiveW,
         collapsedRestW,
+        collapsedVisW: state.vertical ? LAYOUT_TOKENS.RIGHT_VERTICAL_W : collapsedWidth, // r56: the capsule as drawn (rest reserve can be wider)
         collapsedH: collapsedHeight,
         targetW: targetBox.w,
         targetH: targetBox.h,
@@ -23768,6 +23775,7 @@ function initTerminalIsland({ H, services, apis }) {
       return below ? cachedWinW - LAYOUT_TOKENS.RIGHT_EDGE_PAD - m.collapsedRestW : m.rightEdgeLeftX;
     }
 
+    let termMidRestCenterX = null; // r56: 居中 resting centre (null = old right-anchored spot)
     function computeSlotTargets(immediate = false) {
       const centerMetrics = readCenterMetrics();
       const rightMetrics = readRightMetrics();
@@ -23793,7 +23801,25 @@ function initTerminalIsland({ H, services, apis }) {
       else if (avail >= 92) desiredW = 92;
       else desiredW = 40;
 
-      const desiredRightX = Math.max(centerSafeRightX + desiredW, rightAnchorX);
+      let restRightX = rightAnchorX;
+      termMidRestCenterX = null;
+      if (!centerMetrics.dockRight && !rightMetrics.vertical) {
+        // r56 · 居中: rest halfway between the collapsed proxy and the right dock as drawn; never tighter than the old spacing
+        const proxyRight = centerMetrics.proxyRestCenterX + LAYOUT_TOKENS.PROXY_COLLAPSED_W / 2;
+        const dockLeft = cachedWinW - LAYOUT_TOKENS.RIGHT_EDGE_PAD - (rightMetrics.collapsedVisW || rightMetrics.collapsedRestW || LAYOUT_TOKENS.RIGHT_FALLBACK_W);
+        // old spot: right edge at the dock's reserve; its tighter side is the spacing we never go below
+        const restAnchor = cachedWinW - LAYOUT_TOKENS.RIGHT_EDGE_PAD - (rightMetrics.collapsedRestW || LAYOUT_TOKENS.RIGHT_FALLBACK_W) - rightMargin;
+        const oldGap = Math.max(LAYOUT_TOKENS.ISLAND_GAP, Math.min(dockLeft - restAnchor, restAnchor - desiredW - proxyRight));
+        const midGap = (dockLeft - proxyRight - desiredW) / 2;
+        if (midGap >= oldGap - 0.5) {
+          const midRight = dockLeft - midGap;
+          termMidRestCenterX = midRight - desiredW / 2;
+          // dock at rest: only its drawn capsule counts; a same-row panel from the dock still pushes it, measured from here
+          const rowAtRest = rowRightX >= restAnchor + rightMargin - 0.5;
+          restRightX = Math.min(midRight, rowAtRest ? dockLeft - LAYOUT_TOKENS.ISLAND_GAP : rightAnchorX);
+        }
+      }
+      const desiredRightX = Math.max(centerSafeRightX + desiredW, restRightX);
 
       if (immediate || prefersReducedMotion) {
         termRightXSpring.p = desiredRightX;
@@ -24464,7 +24490,7 @@ function initTerminalIsland({ H, services, apis }) {
     function stepRightTerminalGroupPhysics(dt, curSpring, reduced) {
       const dg = dragCtrl?.gesture;
       const lb = H.topology.getLiveBounds();
-      const lbSig = `${lb.leftRightX ?? ''}|${lb.rightLeftX ?? ''}|${lb.centerLeftX ?? ''}`;
+      const lbSig = `${lb.leftRightX ?? ''}|${lb.rightLeftX ?? ''}|${lb.centerLeftX ?? ''}|${lb.proxyRightX ?? ''}`;
       const boundsChanged = lbSig !== lastLiveBoundsSig;
       const hadWindowAnim = state.windows.some((w) => w.animSpring.active);
       const hadActive =
@@ -24685,7 +24711,7 @@ function initTerminalIsland({ H, services, apis }) {
       }
       const restRightW = rightMetrics.collapsedRestW || rightMetrics.collapsedW || LAYOUT_TOKENS.RIGHT_FALLBACK_W;
       const termRestRightX = cachedWinW - LAYOUT_TOKENS.RIGHT_EDGE_PAD - restRightW - LAYOUT_TOKENS.ISLAND_GAP;
-      const termRestCenterX = termRestRightX - LAYOUT_TOKENS.TERM_REST_W / 2;
+      const termRestCenterX = (!centerMetrics.dockRight && Number.isFinite(termMidRestCenterX)) ? termMidRestCenterX : termRestRightX - LAYOUT_TOKENS.TERM_REST_W / 2;
       const midCenterRest = (centerMetrics.proxyRestCenterX + termRestCenterX) / 2;
       const midFusedLeftRest = Math.max(minMidLeft, Math.min(maxMidRight - midFusedW, midCenterRest - midFusedW / 2));
       const midExpLeftRest = availMidSpan >= midExpW
@@ -24733,9 +24759,31 @@ function initTerminalIsland({ H, services, apis }) {
       const centerLeftLive = centerMetrics.dockRight ? liveBounds.centerLeftX : null;
       const termContactOver = (Number.isFinite(centerLeftLive) && dpClamped < 0.05 && Math.max(rfpClamped, mfpClamped, tlfpClamped) < 0.05)
         ? approachContact(termTargetFinalLRaw + Math.max(38, termTargetFinalW), centerLeftLive, Math.abs(dTerm) > 0.1 ? 2 : 6) : 0;
-      const termTargetFinalL = termTargetFinalLRaw - termContactOver + tearThrow(midFusionSpring) - tearThrow(termLeftFusionSpring) - tearThrow(rightFusionSpring) + midPull - tlPull - rightPull; // 右上角: never drawn over the task / time island; + the tear throw / split-drag
+      const proxyRightLive = !centerMetrics.dockRight ? liveBounds.proxyRightX : null;
+      const termContactPush = (Number.isFinite(proxyRightLive) && dpClamped < 0.05 && Math.max(rfpClamped, mfpClamped, tlfpClamped) < 0.05 && Math.abs(dTerm) <= 0.1 && Math.abs(dProxyExt) <= 0.1)
+        ? approachContact(proxyRightLive, termTargetFinalLRaw, LAYOUT_TOKENS.ISLAND_GAP) : 0;
+      const dockLeftLive = (!centerMetrics.dockRight && !rightMetrics.vertical && Number.isFinite(liveBounds.rightLeftX)) ? liveBounds.rightLeftX : null;
+      const termContactPull = (Number.isFinite(dockLeftLive) && termContactPush <= 0.05 && dpClamped < 0.05 && Math.max(rfpClamped, mfpClamped, tlfpClamped) < 0.05 && Math.abs(dTerm) <= 0.1 && Math.abs(dRight) <= 0.1)
+        ? approachContact(termTargetFinalLRaw + Math.max(38, termTargetFinalW), dockLeftLive, LAYOUT_TOKENS.ISLAND_GAP) : 0; // r56 · 居中: a same-row dock panel growing left
+      const termTargetFinalL = termTargetFinalLRaw - termContactOver + termContactPush - termContactPull + tearThrow(midFusionSpring) - tearThrow(termLeftFusionSpring) - tearThrow(rightFusionSpring) + midPull - tlPull - rightPull; // 右上角: never drawn over the task / time island; + the tear throw / split-drag
       const wallPrev = termRightXSpring._wall;
       termRightXSpring._wall = Number.isFinite(centerLeftLive) ? centerLeftLive : null;
+      const proxyPrev = termRightXSpring._pwall;
+      termRightXSpring._pwall = Number.isFinite(proxyRightLive) ? proxyRightLive : null;
+      if (termContactPush > 0.05) { // r56 · 居中: pushed right by the proxy / time card — the push becomes the spring's own position
+        termRightXSpring.p += termContactPush;
+        const wallV = (Number.isFinite(proxyPrev) && termRightXSpring._dt > 0) ? (proxyRightLive - proxyPrev) / termRightXSpring._dt : 0;
+        termRightXSpring.v = Math.max(termRightXSpring.v, wallV);
+        if (Math.abs(termRightXSpring.target - termRightXSpring.p) > 0.3) kickSpring(termRightXSpring, termRightXSpring.target);
+      }
+      const dockPrev = termRightXSpring._dwall;
+      termRightXSpring._dwall = dockLeftLive;
+      if (termContactPull > 0.05) {
+        termRightXSpring.p -= termContactPull;
+        const wallV = (Number.isFinite(dockPrev) && termRightXSpring._dt > 0) ? (dockLeftLive - dockPrev) / termRightXSpring._dt : 0;
+        termRightXSpring.v = Math.min(termRightXSpring.v, wallV);
+        if (Math.abs(termRightXSpring.target - termRightXSpring.p) > 0.3) kickSpring(termRightXSpring, termRightXSpring.target);
+      }
       if (termContactOver > 0.05 && Math.abs(dTerm) <= 0.1) { // pushed: the push becomes the spring's own position
         termRightXSpring.p -= termContactOver;
         const wallV = (Number.isFinite(wallPrev) && termRightXSpring._dt > 0) ? (centerLeftLive - wallPrev) / termRightXSpring._dt : 0;
