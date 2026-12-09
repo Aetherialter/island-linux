@@ -417,6 +417,7 @@
 
     .morph-island.is-animating::after { opacity: 0; }
     .morph-island::after {
+      display: none; /* hover rim halo removed */
       content: '';
       position: absolute;
       inset: 0;
@@ -10786,6 +10787,7 @@ function createHostRuntime({ bus, lifecycle, topology }) {
   const boundHalos = new WeakSet();
   const haloTargets = new Set();
   function bindPointerHalo(island) {
+    return; // pointer-follow rim halo removed (user request): no coloured edge on hover
     if (!island || boundHalos.has(island)) return;
     boundHalos.add(island);
     haloTargets.add(island);
