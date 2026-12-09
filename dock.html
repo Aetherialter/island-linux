@@ -4609,6 +4609,110 @@
     #leftIsland .cal-all:hover { background: var(--cal-hover); }
     @media (prefers-reduced-motion: reduce) { #leftIsland .cal-item { transition: none !important; } }
 
+
+    /* =====================================================================
+       Round 57 — App taskbar (pinned + running), 3 placements: 左侧 / 左上角 / 底部.
+       One island-material capsule (#tbShell) + icon tiles; every move is a spring on the
+       UnifiedHost heartbeat (transform / opacity; the capsule's box follows its spring like the islands).
+       ===================================================================== */
+    .tb-root { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 50; }
+    #tbShell {
+      position: absolute; left: 0; top: 0; width: 54px; height: 300px;
+      border-radius: 27px; transform-origin: 0 0; pointer-events: auto; contain: layout paint;
+    }
+    #tbShell.is-animating { transition: none !important; }
+    .tb-apron { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; transform-origin: 0 0; }
+    .tb-root[data-mode="bottom"] .tb-apron { pointer-events: auto; }
+    .tb-layer { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+    .tb-item { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+    .tb-item.is-gone { visibility: hidden; }
+    .tb-tile {
+      position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; padding: 0; border: 0;
+      border-radius: 12px; display: grid; place-items: center; cursor: pointer;
+      background: linear-gradient(160deg, var(--c1), var(--c2));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.18), 0 5px 12px rgba(0, 0, 0, 0.16);
+      will-change: transform; touch-action: none; -webkit-tap-highlight-color: transparent;
+    }
+    .tb-tile::after { /* soft top sheen, like the islands */
+      content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 48%);
+    }
+    .tb-tile svg { width: 24px; height: 24px; color: #fff; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18)); pointer-events: none; }
+    #desktopRoot .tb-tile:focus-visible { outline: 2px solid var(--focus-ring, rgba(125, 211, 252, 0.9)); outline-offset: 2px; }
+    .tb-dot {
+      position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 2px; pointer-events: none;
+      background: rgba(255, 255, 255, 0.62); box-shadow: 0 0 4px rgba(255, 255, 255, 0.35);
+      opacity: 0; transform: translate3d(var(--tb-dx, 0), var(--tb-dy, 0), 0) scale(0.3);
+      transition: opacity calc(0.22s * var(--spring-dur-scale)) var(--smooth-ease), transform calc(0.34s * var(--spring-dur-scale)) var(--spring-ease), background-color calc(0.22s * var(--spring-dur-scale)) var(--smooth-ease);
+    }
+    .tb-item.is-running .tb-dot { opacity: 1; transform: translate3d(var(--tb-dx, 0), var(--tb-dy, 0), 0) scale(1); }
+    .tb-item.is-active .tb-dot { background: #fff; box-shadow: 0 0 6px rgba(255, 255, 255, 0.7); transform: translate3d(var(--tb-dx, 0), var(--tb-dy, 0), 0) scale(var(--tb-asx, 2.4), var(--tb-asy, 1)); }
+    .tb-root.is-flying .tb-dot { opacity: 0 !important; transition-duration: 0.08s; }
+    .tb-divider {
+      position: absolute; left: 0; top: 0; width: 26px; height: 1.5px; margin: -0.75px 0 0 -13px; border-radius: 1px;
+      background: rgba(255, 255, 255, 0.24); pointer-events: none; will-change: transform;
+    }
+    /* label: a small island-material card, opaque (no blur) */
+    .tb-tip { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; will-change: transform; }
+    .tb-tip-card {
+      padding: 5px 10px; border-radius: 10px; white-space: nowrap; font-size: 11.5px; font-weight: 500; letter-spacing: 0.01em;
+      color: #eef0f3; background: rgba(24, 27, 34, 0.96); border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      opacity: 0; transform: translate3d(var(--tt-ox, 0), var(--tt-oy, 0), 0) scale(0.94);
+      transform-origin: var(--tt-origin, center);
+      transition: opacity calc(0.14s * var(--spring-dur-scale)) var(--smooth-ease), transform calc(0.26s * var(--spring-dur-scale)) var(--spring-ease);
+    }
+    .tb-tip[data-side="right"] .tb-tip-card { --tt-ox: 0; --tt-oy: -50%; --tt-origin: left center; }
+    .tb-tip[data-side="below"] .tb-tip-card { --tt-ox: -50%; --tt-oy: 0; --tt-origin: top center; }
+    .tb-tip[data-side="above"] .tb-tip-card { --tt-ox: -50%; --tt-oy: -100%; --tt-origin: bottom center; }
+    .tb-tip.show .tb-tip-card { opacity: 1; transform: translate3d(var(--tt-ox, 0), var(--tt-oy, 0), 0) scale(1); }
+    /* right-click menu: same look as the tray menu */
+    #tbMenu {
+      position: fixed; left: 0; top: 0; z-index: 9001; min-width: 148px; padding: 4px;
+      border-radius: var(--r-sm, 10px); background: rgba(24, 27, 34, 0.97); border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34), 0 1px 3px rgba(0, 0, 0, 0.2); color: #e2e8f0; font-size: 12px;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transform: translate3d(var(--m-x, 0), var(--m-y, 0), 0) scale(0.96); transform-origin: var(--m-ox, top left);
+      transition: opacity calc(0.12s * var(--spring-dur-scale)) var(--smooth-ease), transform calc(0.22s * var(--spring-dur-scale)) var(--spring-ease), visibility 0s linear calc(0.14s * var(--spring-dur-scale));
+    }
+    #tbMenu.show { opacity: 1; visibility: visible; pointer-events: auto; transform: translate3d(var(--m-x, 0), var(--m-y, 0), 0) scale(1); transition-delay: 0s; }
+    #tbMenu .tm-head { padding: 5px 8px 4px; font-size: 10.5px; color: rgba(148, 163, 184, 0.9); white-space: nowrap; }
+    #tbMenu .tm-item {
+      width: 100%; height: 28px; padding: 0 8px; display: flex; align-items: center; gap: 8px; border: 0;
+      border-radius: var(--r-xs, 6px); text-align: left; white-space: nowrap; color: inherit; background: transparent; cursor: pointer;
+      transition: background-color calc(0.12s * var(--spring-dur-scale)) var(--smooth-ease);
+    }
+    #tbMenu .tm-item svg { width: 13px; height: 13px; flex: none; opacity: 0.75; }
+    #tbMenu .tm-item:is(:hover, :focus-visible) { background: rgba(255, 255, 255, 0.08); outline: none; }
+    #tbMenu .tm-item.is-danger { color: #f0a073; }
+    #tbMenu .tm-sep { height: 1px; margin: 4px 6px; background: rgba(255, 255, 255, 0.08); }
+    /* cream */
+    #desktopRoot.glass-cream .tb-dot { background: rgba(92, 70, 40, 0.42); box-shadow: none; }
+    #desktopRoot.glass-cream .tb-item.is-active .tb-dot { background: var(--cr-accent, #c9714d); box-shadow: 0 0 5px rgba(201, 113, 77, 0.45); }
+    #desktopRoot.glass-cream .tb-divider { background: var(--cr-line-strong, rgba(92, 70, 40, 0.18)); }
+    #desktopRoot.glass-cream .tb-tile { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 0 rgba(0, 0, 0, 0.08), 0 1px 2px rgba(80, 60, 30, 0.14), 0 5px 12px rgba(80, 60, 30, 0.12); }
+    #desktopRoot.glass-cream .tb-tip-card {
+      color: var(--cr-text); background: var(--cr-fill-solid, #fbf7f0); border-color: var(--cr-line, rgba(92, 70, 40, 0.12));
+      box-shadow: 0 1px 2px rgba(80, 60, 30, 0.06), 0 8px 20px rgba(80, 60, 30, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    #desktopRoot.glass-cream #tbMenu { background: #fffdf9; border-color: rgba(92, 70, 40, 0.12); color: var(--cr-text); box-shadow: 0 10px 28px rgba(80, 60, 30, 0.16), 0 1px 3px rgba(80, 60, 30, 0.08); }
+    #desktopRoot.glass-cream #tbMenu .tm-head { color: var(--cr-text-3); }
+    #desktopRoot.glass-cream #tbMenu .tm-item:is(:hover, :focus-visible) { background: rgba(92, 70, 40, 0.07); }
+    #desktopRoot.glass-cream #tbMenu .tm-item.is-danger { color: #b5532f; }
+    #desktopRoot.glass-cream #tbMenu .tm-sep { background: var(--cr-line); }
+    /* liquid clear glass */
+    #desktopRoot.glass-clear .tb-tip-card { background: rgba(16, 24, 42, 0.94); border-color: rgba(255, 255, 255, 0.18); }
+    /* console: 任务栏位置 buttons */
+    #demoCard .tbpos-btn[aria-pressed="true"] { background: rgba(56, 189, 248, 0.25); border-color: rgba(125, 211, 252, 0.45); color: #fff; font-weight: 600; }
+    #desktopRoot.glass-cream #demoCard .tbpos-btn[aria-pressed="true"] { background: rgba(201, 113, 77, 0.14); border-color: rgba(201, 113, 77, 0.34); color: var(--cr-text); }
+    /* bottom dock: the console rises above it */
+    #desktopRoot.tb-at-bottom #demoCard:not(.is-collapsed) { translate: 0 -36px; }
+    #desktopRoot.tb-at-bottom.layout-cornered.left-drawer-open #demoCard:not(.is-collapsed) { translate: -66px -36px; }
+    html[data-runtime="tauri"] .tb-root, html[data-runtime="tauri"] .tb-tip { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      .tb-dot, .tb-tip-card, #tbMenu { transition-duration: 0.01s !important; }
+    }
+
     /* =====================================================================
        Side Drawer (right edge) — pure screen ratios, no fixed drawer sizes.
        --ld-bar-top / --ld-bar-bottom are measured from the top island row and
@@ -8357,6 +8461,12 @@
             <span id="ldWidthHint" class="ld-width-hint">屏宽 20%</span>
           </div>
           <div class="flex items-center gap-1.5">
+            <span class="text-slate-400">任务栏位置：</span>
+            <button type="button" data-tbpos="left" aria-pressed="true" class="tbpos-btn demo-ctrl-btn px-2 py-1 rounded-lg bg-white/8 hover:bg-white/15 border border-white/10 text-slate-200 cursor-pointer">左侧</button>
+            <button type="button" data-tbpos="topleft" aria-pressed="false" class="tbpos-btn demo-ctrl-btn px-2 py-1 rounded-lg bg-white/8 hover:bg-white/15 border border-white/10 text-slate-200 cursor-pointer">左上角</button>
+            <button type="button" data-tbpos="bottom" aria-pressed="false" class="tbpos-btn demo-ctrl-btn px-2 py-1 rounded-lg bg-white/8 hover:bg-white/15 border border-white/10 text-slate-200 cursor-pointer">底部</button>
+          </div>
+          <div class="flex items-center gap-1.5">
             <span class="text-slate-400">光晕：</span>
             <button type="button" data-glow="music" aria-pressed="true" class="glow-btn demo-ctrl-btn px-2 py-1 rounded-lg bg-white/8 hover:bg-white/15 border border-white/10 text-slate-200 cursor-pointer" title="音乐岛展开后卡片后面的彩色光晕">音乐展开：<span class="glow-state">开</span></button>
             <button type="button" data-glow="play" aria-pressed="true" class="glow-btn demo-ctrl-btn px-2 py-1 rounded-lg bg-white/8 hover:bg-white/15 border border-white/10 text-slate-200 cursor-pointer" title="放歌时时间/音乐岛边缘的彩色描边与光晕">放歌边缘：<span class="glow-state">开</span></button>
@@ -8571,25 +8681,14 @@
       <span class="clear-glass-lens-tag">拖动观察折射</span>
     </div>
 
-    <!-- Bottom Wayland Status Footer -->
-    <footer class="win-taskbar px-4 flex items-center justify-between text-xs">
-      <div class="flex items-center gap-2 opacity-90">
-        <span class="w-4 h-4 rounded bg-sky-500/30 border border-sky-400/40 inline-block"></span>
-        <span class="text-[11px] font-medium">Linux Wayland / Niri Desktop · Unified Dock</span>
-      </div>
-      <div class="flex items-center gap-4 mono text-[11px]">
-        <span id="trayStatus" class="flex items-center gap-1.5 text-emerald-300">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          v2rayN 已就绪
-        </span>
-        <span class="text-white/20">|</span>
-        <span class="flex items-center gap-1.5 text-sky-300">
-          <span class="w-2 h-2 rounded-full bg-sky-400"></span>
-          PipeWire · Fcitx5 · NM 已连接
-        </span>
-        <span id="footerClock" class="text-slate-400">00:00</span>
-      </div>
-    </footer>
+    <!-- Round 57: app taskbar (replaces the old Windows-style footer) -->
+    <div id="tbRoot" class="tb-root" data-mode="left">
+      <div id="tbShell" class="morph-island tb-shell" role="toolbar" aria-label="任务栏"></div>
+      <div id="tbApron" class="tb-apron" aria-hidden="true"></div>
+      <div id="tbLayer" class="tb-layer"></div>
+    </div>
+    <div id="tbTip" class="tb-tip" data-side="right" aria-hidden="true"><div class="tb-tip-card"><span id="tbTipLabel"></span></div></div>
+    <div id="tbMenu" role="menu" aria-label="应用菜单"></div>
 
     <!-- Unified Shared Transient HUD Pill -->
     <div id="unifiedHudIsland" class="hud-island" aria-live="polite">
@@ -8998,7 +9097,9 @@ function createTopologyStore(bus) {
       liveBounds: {
         leftRightX: null,
         rightLeftX: null,
-        proxyRightX: null
+        proxyRightX: null,
+        barRightX: null,
+        barRestRightX: null
       }
     }
   };
@@ -23746,7 +23847,7 @@ function initTerminalIsland({ H, services, apis }) {
 
     function getBottomSafePad() {
       // Native host window already spans rcWork (excludes Windows Taskbar), avoiding double 48px dead-zone
-      return services.bridge?.isNative ? 12 : 48;
+      return services.bridge?.isNative ? 12 : (window.DockTaskbar?.bottomReserve?.() ?? 48); // r57: the bottom dock (or a small margin)
     }
 
     function clampFloatingRect(r) {
@@ -23786,9 +23887,10 @@ function initTerminalIsland({ H, services, apis }) {
       const rowRightX = rightRowEdge(rightMetrics);
       let rightAnchorX;
       let centerSafeRightX;
+      const barRest = H.topology.getLiveBounds().barRestRightX; // r57: 左上角 taskbar
       if (centerMetrics.dockRight) {
         rightAnchorX = Math.min(rowRightX, centerMetrics.centerLeftWhenDockRight) - 14;
-        centerSafeRightX = 16;
+        centerSafeRightX = Number.isFinite(barRest) ? barRest + LAYOUT_TOKENS.ISLAND_GAP : 16;
       } else {
         rightAnchorX = rightMetrics.rightEdgeLeftX - rightMargin;
         centerSafeRightX = centerMetrics.centerRightX + 12;
@@ -24492,7 +24594,7 @@ function initTerminalIsland({ H, services, apis }) {
     function stepRightTerminalGroupPhysics(dt, curSpring, reduced) {
       const dg = dragCtrl?.gesture;
       const lb = H.topology.getLiveBounds();
-      const lbSig = `${lb.leftRightX ?? ''}|${lb.rightLeftX ?? ''}|${lb.centerLeftX ?? ''}|${lb.proxyRightX ?? ''}`;
+      const lbSig = `${lb.leftRightX ?? ''}|${lb.rightLeftX ?? ''}|${lb.centerLeftX ?? ''}|${lb.proxyRightX ?? ''}|${lb.barRightX ?? ''}`;
       const boundsChanged = lbSig !== lastLiveBoundsSig;
       const hadWindowAnim = state.windows.some((w) => w.animSpring.active);
       const hadActive =
@@ -24672,15 +24774,16 @@ function initTerminalIsland({ H, services, apis }) {
       const rightLiveLeft = !rightMetrics.vertical && Number.isFinite(liveBounds.rightLeftX)
         ? liveBounds.rightLeftX
         : rightRowEdge(rightMetrics);
+      const barLiveRight = Number.isFinite(liveBounds.barRightX) ? liveBounds.barRightX + LAYOUT_TOKENS.ISLAND_GAP : -Infinity; // r57: 左上角 taskbar
       const leftBoundX = centerMetrics.dockRight
-        ? LAYOUT_TOKENS.VIEWPORT_PAD
+        ? Math.max(LAYOUT_TOKENS.VIEWPORT_PAD, barLiveRight)
         : Math.round(leftLiveRight + LAYOUT_TOKENS.ISLAND_GAP);
       const minMidLeft = leftBoundX;
       const maxMidRight = Math.round(rightLiveLeft - LAYOUT_TOKENS.ISLAND_GAP);
       const availMidSpan = Math.max(220, maxMidRight - minMidLeft);
 
       const minTermExpLeft = centerMetrics.dockRight
-        ? 12
+        ? Math.max(12, barLiveRight)
         : Math.round((centerMetrics.centerRightX || (cachedWinW / 2 + 137)) + 12);
       const maxTermExpRight = centerMetrics.dockRight
         ? Math.round(Math.min(rightMetrics.rightEdgeLeftX, centerMetrics.centerLeftWhenDockRight) - 12)
@@ -29058,6 +29161,457 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         apply();
       }));
       apply();
+    })();
+  </script>
+
+  <script>
+    /* Round 57 — app taskbar: pinned + running apps in 3 placements (左侧 default / 左上角 / 底部).
+       Geometry is pure arithmetic from cached viewport size; every move is a spring stepped on the
+       UnifiedHost heartbeat (window.hbRegister). No layout reads in the stepper. */
+    (() => {
+      const root = document.getElementById('tbRoot');
+      const shell = document.getElementById('tbShell');
+      const apron = document.getElementById('tbApron');
+      const layer = document.getElementById('tbLayer');
+      const tip = document.getElementById('tbTip');
+      const tipLabel = document.getElementById('tbTipLabel');
+      const menu = document.getElementById('tbMenu');
+      const desk = document.getElementById('desktopRoot');
+      if (!root || !shell || !layer || !window.hbRegister) return;
+
+      const KEY = 'dock.taskbar.v1';
+      const G = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+      const APPS = [
+        { id: 'firefox', name: 'Firefox 浏览器', c1: '#ffa64d', c2: '#e2465f', g: G('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.6 2.4 3.6 5.2 3.6 8.5s-1 6.1-3.6 8.5c-2.6-2.4-3.6-5.2-3.6-8.5s1-6.1 3.6-8.5Z"/>') },
+        { id: 'kitty', name: 'Kitty 终端', c1: '#4b5263', c2: '#262a34', g: G('<path d="m6 8 4.5 4L6 16"/><path d="M12.5 17H18"/>') },
+        { id: 'files', name: '文件', c1: '#5fb0ff', c2: '#2d6bd8', g: G('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/><path d="M3.5 10.5h17"/>') },
+        { id: 'code', name: 'VS Code', c1: '#4aa8f2', c2: '#1b5fae', g: G('<path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.6 5-3.2 14"/>') },
+        { id: 'obsidian', name: 'Obsidian 笔记', c1: '#a47cf5', c2: '#5d36c4', g: G('<path d="M12 3 18.5 9 12 21 5.5 9Z"/><path d="M5.5 9h13"/><path d="m9.5 9 2.5 12 2.5-12"/>') },
+        { id: 'spotify', name: 'Spotify 音乐', c1: '#3fd27a', c2: '#138a45', g: G('<path d="M9 18V6.5l10-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>') },
+        { id: 'telegram', name: 'Telegram', c1: '#5cc3f5', c2: '#1d86cf', g: G('<path d="M20.5 4.5 3.5 11.2l6 2.1 2.1 6 3-4 4.4 3.2Z"/><path d="m9.5 13.3 11-8.8"/>') },
+        { id: 'settings', name: '设置', c1: '#a3acb8', c2: '#5e6775', g: G('<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/>') }
+      ];
+      const byId = new Map(APPS.map((a) => [a.id, a]));
+      // demo state
+      let st = { mode: 'left', order: APPS.map((a) => a.id), pinned: ['firefox', 'kitty', 'files', 'code', 'obsidian', 'settings'] };
+      try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') st = { ...st, ...s }; } catch (e) { /* storage unavailable */ }
+      if (!['left', 'topleft', 'bottom'].includes(st.mode)) st.mode = 'left';
+      st.order = st.order.filter((id) => byId.has(id)).concat(APPS.map((a) => a.id).filter((id) => !st.order.includes(id)));
+      st.pinned = st.pinned.filter((id) => byId.has(id));
+      const running = new Set(['firefox', 'kitty', 'code', 'spotify', 'telegram']);
+      let active = 'firefox';
+      const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ mode: st.mode, order: st.order, pinned: st.pinned })); } catch (e) { /* storage unavailable */ } };
+
+      // per-mode metrics: T tile, g gap, pad, D divider room, cross = capsule thickness
+      const M = {
+        left: { T: 34, g: 8, pad: 10, D: 12, cross: 54, edge: 12 },
+        topleft: { T: 28, g: 6, pad: 6, D: 12, cross: 40, edge: 16 },
+        bottom: { T: 44, g: 8, pad: 9, D: 14, cross: 62, edge: 12 }
+      };
+      const MAG = 1.72, MAG_R = 118;
+      let vw = document.documentElement.clientWidth || window.innerWidth;
+      let vh = window.innerHeight;
+
+      const sp = (p) => ({ p, v: 0, t: p });
+      const shellS = { x: sp(12), y: sp(300), w: sp(54), h: sp(300), r: sp(27) };
+      const divS = { x: sp(0), y: sp(0), rot: sp(0), op: sp(0) };
+      const items = new Map();
+      const divEl = document.createElement('i');
+      divEl.className = 'tb-divider';
+      layer.appendChild(divEl);
+
+      APPS.forEach((a) => {
+        const el = document.createElement('div');
+        el.className = 'tb-item';
+        el.dataset.app = a.id;
+        el.innerHTML = `<button type="button" class="tb-tile" style="--c1:${a.c1};--c2:${a.c2}" aria-label="${a.name}">${a.g}</button><i class="tb-dot"></i>`;
+        layer.appendChild(el);
+        items.set(a.id, { id: a.id, el, tile: el.firstElementChild, lx: sp(0), ly: sp(0), ts: sp(34), s: sp(1), pr: sp(0), bo: sp(0), op: sp(0), mag: 1, hover: false, launchT: -1, drag: null, shown: false });
+      });
+
+      const visible = () => {
+        const pin = st.order.filter((id) => st.pinned.includes(id));
+        const run = st.order.filter((id) => !st.pinned.includes(id) && running.has(id));
+        return { pin, run };
+      };
+
+      // ---- layout: returns bar box + local item centres (main axis u, cross axis c) ----
+      let lay = null;
+      function layout(mode, mags) {
+        const m = M[mode];
+        const { pin, run } = visible();
+        const seq = [...pin, ...(pin.length && run.length ? ['|'] : []), ...run];
+        let u = m.pad; const pos = {}; let div = null;
+        seq.forEach((id) => {
+          if (id === '|') { div = u - m.g / 2 + m.D / 2; u += m.D; return; }
+          const T = m.T * ((mags && mags[id]) || 1);
+          pos[id] = u + T / 2; u += T + m.g;
+        });
+        const L = Math.max(m.cross, u - m.g + m.pad);
+        let x, y, w, h;
+        if (mode === 'left') { w = m.cross; h = L; x = m.edge; y = Math.round((vh - L) / 2); }
+        else if (mode === 'topleft') { w = L; h = m.cross; x = m.edge; y = 14; }
+        else { w = L; h = m.cross; x = (vw - L) / 2; y = vh - m.edge - m.cross; }
+        return { mode, m, seq, pos, div, L, x, y, w, h, vertical: mode === 'left' };
+      }
+      const localOf = (l, u) => (l.vertical ? [l.w / 2, u] : [u, l.h / 2]);
+
+      function kick(s, t) { if (Math.abs(s.t - t) > 1e-4 || Math.abs(s.p - t) > 1e-4) { s.t = t; s.active = true; } }
+      function applyTargets(l, { snap = false } = {}) {
+        lay = l;
+        kick(shellS.x, l.x); kick(shellS.y, l.y); kick(shellS.w, l.w); kick(shellS.h, l.h); kick(shellS.r, l.m.cross / 2);
+        const shown = new Set(Object.keys(l.pos));
+        items.forEach((it) => {
+          const on = shown.has(it.id);
+          if (on) {
+            const [ax, ay] = localOf(l, l.pos[it.id]);
+            if (!it.shown) { it.lx.p = ax; it.ly.p = ay; it.ts.p = l.m.T; it.s.p = 0.4; } // appears in place
+            if (!it.drag) { kick(it.lx, ax); kick(it.ly, ay); }
+            kick(it.ts, l.m.T * (it.mag || 1));
+          }
+          if (it.shown !== on) { it.shown = on; it.el.classList.remove('is-gone'); }
+          kick(it.op, on ? 1 : 0);
+          kick(it.s, on ? (it.hover && l.mode !== 'bottom' ? 1.12 : 1) : 0.4);
+        });
+        if (l.div != null) { const [dx, dy] = localOf(l, l.div); kick(divS.x, dx); kick(divS.y, dy); }
+        kick(divS.op, l.div != null ? 1 : 0);
+        kick(divS.rot, l.vertical ? 0 : 90);
+        if (snap) settleAll();
+        window.hbKick();
+      }
+      function settleAll() {
+        const all = [...Object.values(shellS), ...Object.values(divS)];
+        items.forEach((it) => all.push(it.lx, it.ly, it.ts, it.s, it.pr, it.bo, it.op));
+        all.forEach((s) => { s.p = s.t; s.v = 0; s.active = false; });
+      }
+
+      // ---- per-mode dot placement + classes ----
+      function modeVars(mode) {
+        const m = M[mode];
+        const half = m.T / 2;
+        if (mode === 'left') { root.style.setProperty('--tb-dx', `${-(half + 5.5)}px`); root.style.setProperty('--tb-dy', '0px'); root.style.setProperty('--tb-asx', '1'); root.style.setProperty('--tb-asy', '2.6'); }
+        else { root.style.setProperty('--tb-dx', '0px'); root.style.setProperty('--tb-dy', `${half + (mode === 'bottom' ? 5 : 3.5)}px`); root.style.setProperty('--tb-asx', '2.6'); root.style.setProperty('--tb-asy', '1'); }
+        root.dataset.mode = mode;
+        desk?.classList.toggle('tb-at-bottom', mode === 'bottom');
+        document.documentElement.style.setProperty('--ld-bar-bottom', mode === 'bottom' ? `${m.edge + m.cross + 4}px` : '0px');
+        publishBar();
+      }
+      // 左上角: the top row's islands keep clear of the bar (terminal reads this right edge)
+      let barLivePub, barRestPub;
+      function publishBar() {
+        const topo = window.UnifiedHost?.topology;
+        if (!topo) return;
+        const rest = (st.mode === 'topleft' && lay) ? Math.round(lay.x + lay.w) : null;
+        // live: whatever part of the capsule is in the top row this frame (also while it flies in / out)
+        const inRow = shellS.y.p < 14 + 40 + 12;
+        const live = inRow ? Math.round(Math.max(shellS.x.p + shellS.w.p, rest ?? -Infinity)) : rest;
+        if (live !== barLivePub) { barLivePub = live; topo.updateLiveBounds({ barRightX: live }); }
+        if (rest !== barRestPub) { barRestPub = rest; topo.updateLiveBounds({ barRestRightX: rest }); window.UnifiedHost.emit?.('dock:layout', { source: 'taskbar' }); }
+      }
+
+      function render() {
+        const sx = shellS.x.p, sy = shellS.y.p;
+        shell.style.transform = `translate3d(${sx.toFixed(2)}px, ${sy.toFixed(2)}px, 0)`;
+        const w = `${Math.max(20, shellS.w.p).toFixed(2)}px`, h = `${Math.max(20, shellS.h.p).toFixed(2)}px`, r = `${shellS.r.p.toFixed(2)}px`;
+        if (shell.style.width !== w) shell.style.width = w;
+        if (shell.style.height !== h) shell.style.height = h;
+        if (shell.style.borderRadius !== r) shell.style.borderRadius = r;
+        if (apron && lay && lay.mode === 'bottom') {
+          const lift = lay.m.T * (MAG - 1) + 8;
+          apron.style.transform = `translate3d(${sx.toFixed(2)}px, ${(sy - lift).toFixed(2)}px, 0)`;
+          const aw = `${shellS.w.p.toFixed(1)}px`, ah = `${(shellS.h.p + lift).toFixed(1)}px`;
+          if (apron.style.width !== aw) apron.style.width = aw;
+          if (apron.style.height !== ah) apron.style.height = ah;
+        }
+        divEl.style.transform = `translate3d(${(sx + divS.x.p).toFixed(2)}px, ${(sy + divS.y.p).toFixed(2)}px, 0) rotate(${divS.rot.p.toFixed(2)}deg)`;
+        divEl.style.opacity = Math.max(0, Math.min(1, divS.op.p)).toFixed(3);
+        const bottom = lay?.mode === 'bottom';
+        items.forEach((it) => {
+          if (!it.shown && it.op.p < 0.01 && !it.op.active) { if (!it.el.classList.contains('is-gone')) it.el.classList.add('is-gone'); return; }
+          const k = it.ts.p / 44;
+          const sc = Math.max(0.05, it.s.p) * k;
+          const sq = it.pr.p;
+          const ax = sc * (1 + 0.07 * sq), ay = sc * (1 - 0.09 * sq);
+          // bounce: away from the edge the bar sits on
+          const away = Math.max(0, it.bo.p); // bounces off the bar, never sinks into it
+          const bx = lay?.mode === 'left' ? away * 0.7 : 0;
+          const by = lay?.mode === 'left' ? 0 : (bottom ? -away : away * 0.6);
+          const lift = bottom ? -(it.ts.p - (lay?.m.T || 44)) / 2 : 0; // magnified tiles grow upward
+          it.el.style.transform = `translate3d(${(sx + it.lx.p).toFixed(2)}px, ${(sy + it.ly.p).toFixed(2)}px, 0)`;
+          it.tile.style.transform = `translate3d(${bx.toFixed(2)}px, ${(by + lift).toFixed(2)}px, 0) scale(${ax.toFixed(4)}, ${ay.toFixed(4)})`;
+          it.el.style.opacity = Math.max(0, Math.min(1, it.op.p)).toFixed(3);
+        });
+        if (tipFor) placeTip(tipFor);
+      }
+
+      // ---- heartbeat ----
+      function stepS(s, k, c, dt, eps = 0.02) {
+        if (!s.active) return false;
+        const n = dt > 0.017 ? 2 : 1; const h = dt / n;
+        for (let i = 0; i < n; i++) { const a = -k * (s.p - s.t) - c * s.v; s.v += a * h; s.p += s.v * h; }
+        if (Math.abs(s.p - s.t) < eps && Math.abs(s.v) < eps * 10) { s.p = s.t; s.v = 0; s.active = false; return false; }
+        return true;
+      }
+      let wasFlying = false;
+      window.hbRegister('taskbar', (dt, prof, reduced) => {
+        const P = prof || { stiffness: 215, damping: 21, rubberStiffness: 280, rubberDamping: 16.5, jellyStiffness: 430, jellyDamping: 11.5 };
+        let any = false;
+        // launch choreography runs on the same clock (two bounces, then the running dot)
+        items.forEach((it) => {
+          if (it.launchT < 0) return;
+          const t0 = it.launchT; it.launchT += dt; any = true;
+          const imp = (lay?.mode === 'bottom' ? 16 : 10) * 26;
+          if (t0 === 0) { it.bo.v = imp; it.bo.t = 0; it.bo.active = true; }
+          if (t0 < 0.42 && it.launchT >= 0.42) { it.bo.v = imp * 0.75; it.bo.active = true; }
+          if (t0 < 0.84 && it.launchT >= 0.84) { it.launchT = -1; running.add(it.id); setActive(it.id); }
+        });
+        if (reduced) { settleAll(); render(); publishBar(); return any; }
+        const fly = [shellS.x, shellS.y, shellS.w, shellS.h, shellS.r];
+        fly.forEach((s) => { if (stepS(s, P.stiffness, P.damping, dt, 0.05)) any = true; });
+        [divS.x, divS.y].forEach((s) => { if (stepS(s, P.stiffness, P.damping, dt, 0.05)) any = true; });
+        if (stepS(divS.rot, P.stiffness, P.damping, dt, 0.1)) any = true;
+        if (stepS(divS.op, P.stiffness * 1.2, P.damping * 1.3, dt, 0.004)) any = true;
+        items.forEach((it) => {
+          const k = it.drag ? 900 : P.stiffness, c = it.drag ? 48 : P.damping;
+          if (stepS(it.lx, lay?.mode === 'bottom' && !flying ? P.rubberStiffness * 1.6 : k, lay?.mode === 'bottom' && !flying ? P.rubberDamping * 1.9 : c, dt, 0.05)) any = true;
+          if (stepS(it.ly, k, c, dt, 0.05)) any = true;
+          if (stepS(it.ts, P.rubberStiffness * 1.6, P.rubberDamping * 1.9, dt, 0.03)) any = true;
+          if (stepS(it.s, P.rubberStiffness, P.rubberDamping, dt, 0.002)) any = true;
+          if (stepS(it.pr, P.jellyStiffness, P.jellyDamping, dt, 0.002)) any = true;
+          if (stepS(it.bo, 340, 9.5, dt, 0.08)) any = true;
+          if (stepS(it.op, P.stiffness * 1.2, P.damping * 1.3, dt, 0.004)) any = true;
+        });
+        const nowFlying = shellS.x.active || shellS.y.active || shellS.w.active || shellS.h.active;
+        if (nowFlying !== wasFlying) { wasFlying = nowFlying; shell.classList.toggle('is-animating', nowFlying); }
+        if (flying && !nowFlying) { flying = false; root.classList.remove('is-flying'); }
+        render();
+        publishBar();
+        return any;
+      });
+
+      // ---- interactions ----
+      let flying = false;
+      function setActive(id) {
+        active = id;
+        items.forEach((it) => {
+          it.el.classList.toggle('is-running', running.has(it.id));
+          it.el.classList.toggle('is-active', it.id === active && running.has(it.id));
+        });
+      }
+      function launch(it) {
+        if (it.launchT >= 0) return;
+        it.launchT = 0; window.hbKick();
+      }
+      function focusApp(it) {
+        setActive(it.id);
+        it.s.v += 3.2; it.s.active = true; window.hbKick(); // brief pulse
+      }
+      function relayout(opts) { applyTargets(layout(st.mode, magsNow()), opts); }
+
+      // magnification (底部)
+      let pointerU = null;
+      function magsNow() {
+        const mags = {};
+        items.forEach((it) => { it.mag = 1; });
+        if (st.mode !== 'bottom' || pointerU == null || flying || dragging) return mags;
+        const base = layout('bottom');
+        Object.entries(base.pos).forEach(([id, u]) => {
+          const d = Math.abs(base.x + u - pointerU);
+          const f = d >= MAG_R ? 0 : Math.cos((d / MAG_R) * Math.PI / 2) ** 2;
+          const m = 1 + (MAG - 1) * f;
+          mags[id] = m; items.get(id).mag = m;
+        });
+        return mags;
+      }
+      root.addEventListener('pointermove', (e) => {
+        if (st.mode !== 'bottom' || dragging) return;
+        pointerU = e.clientX; relayout();
+      }, { passive: true });
+      root.addEventListener('pointerleave', () => {
+        if (pointerU == null) return;
+        pointerU = null; relayout();
+      });
+
+      // hover label
+      let tipFor = null, tipTimer = 0, tipLast = 0;
+      function placeTip(it) {
+        const l = lay; if (!l) return;
+        const x = shellS.x.p + it.lx.p, y = shellS.y.p + it.ly.p;
+        let tx, ty, side;
+        if (l.mode === 'left') { side = 'right'; tx = shellS.x.p + shellS.w.p + 10; ty = y; }
+        else if (l.mode === 'topleft') { side = 'below'; tx = x; ty = shellS.y.p + shellS.h.p + 8; }
+        else { side = 'above'; tx = x; ty = y - (it.ts.p / 2) - (it.ts.p - l.m.T) / 2 - 12; }
+        if (tip.dataset.side !== side) tip.dataset.side = side;
+        tip.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
+      }
+      function showTip(it) {
+        tipFor = it; tipLabel.textContent = byId.get(it.id).name + (running.has(it.id) ? '' : ' · 未运行');
+        placeTip(it); requestAnimationFrame(() => { if (tipFor === it) tip.classList.add('show'); });
+      }
+      function hideTip() { clearTimeout(tipTimer); if (tipFor) tipLast = performance.now(); tipFor = null; tip.classList.remove('show'); }
+
+      items.forEach((it) => {
+        const t = it.tile;
+        t.addEventListener('pointerenter', () => {
+          if (dragging) return;
+          it.hover = true; if (st.mode !== 'bottom') { kick(it.s, 1.12); window.hbKick(); }
+          clearTimeout(tipTimer);
+          tipTimer = setTimeout(() => showTip(it), performance.now() - tipLast < 600 ? 40 : 260);
+        });
+        t.addEventListener('pointerleave', () => {
+          it.hover = false; kick(it.s, 1); window.hbKick();
+          if (tipFor === it || !tipFor) hideTip();
+        });
+        t.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0) return;
+          kick(it.pr, 1); window.hbKick();
+          startDrag(it, e);
+        });
+        t.addEventListener('contextmenu', (e) => { e.preventDefault(); openMenu(it, e.clientX, e.clientY); });
+        t.addEventListener('click', (e) => {
+          if (it.justDragged) { it.justDragged = false; return; }
+          hideTip();
+          if (running.has(it.id)) focusApp(it); else launch(it);
+        });
+        t.addEventListener('keydown', (e) => {
+          if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) { e.preventDefault(); openMenu(it, shellS.x.p + it.lx.p, shellS.y.p + it.ly.p); }
+        });
+      });
+      const release = () => items.forEach((it) => { if (it.pr.t !== 0) { kick(it.pr, 0); window.hbKick(); } });
+      window.addEventListener('pointerup', release);
+      window.addEventListener('pointercancel', release);
+
+      // drag to reorder (inside its own group: pinned, or running-not-pinned)
+      let dragging = null;
+      function startDrag(it, e) {
+        const vertical = st.mode === 'left';
+        const start = vertical ? e.clientY : e.clientX;
+        const pid = e.pointerId; let moved = false;
+        const move = (ev) => {
+          if (ev.pointerId !== pid) return;
+          const cur = vertical ? ev.clientY : ev.clientX;
+          if (!moved && Math.abs(cur - start) < 6) return;
+          if (!moved) {
+            moved = true; dragging = it; it.drag = { start }; hideTip();
+            try { it.tile.setPointerCapture(pid); } catch (err) { /* ignore */ }
+            pointerU = null; relayout(); kick(it.s, 1.1); kick(it.pr, 0);
+          }
+          const origin = vertical ? shellS.y.p : shellS.x.p;
+          const u = cur - origin;
+          if (vertical) { it.ly.t = u; it.ly.active = true; } else { it.lx.t = u; it.lx.active = true; }
+          // insertion index from the slot centres
+          const grp = st.pinned.includes(it.id) ? 'pin' : 'run';
+          const { pin, run } = visible();
+          const list = (grp === 'pin' ? pin : run).filter((id) => id !== it.id);
+          let idx = 0; list.forEach((id) => { if (u > lay.pos[id]) idx++; });
+          const next = [...list.slice(0, idx), it.id, ...list.slice(idx)];
+          const others = st.order.filter((id) => !next.includes(id));
+          const firstPos = Math.min(...next.map((id) => st.order.indexOf(id)));
+          const merged = [...others.slice(0, firstPos), ...next, ...others.slice(firstPos)];
+          if (merged.join() !== st.order.join()) { st.order = merged; const l = layout(st.mode); lay = l; applyTargets(l); }
+          window.hbKick();
+        };
+        const up = (ev) => {
+          if (ev.pointerId !== pid) return;
+          window.removeEventListener('pointermove', move);
+          window.removeEventListener('pointerup', up);
+          window.removeEventListener('pointercancel', up);
+          if (moved) { it.justDragged = true; it.drag = null; dragging = null; kick(it.s, it.hover && st.mode !== 'bottom' ? 1.12 : 1); save(); relayout(); setTimeout(() => { it.justDragged = false; }, 0); }
+        };
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', up);
+        window.addEventListener('pointercancel', up);
+      }
+
+      // right-click menu
+      const ICO = {
+        pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.8V4h6v6.8l2.5 3.2h-11Z"/></svg>',
+        close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+        open: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>'
+      };
+      function openMenu(it, x, y) {
+        hideTip();
+        const app = it ? byId.get(it.id) : null;
+        let html;
+        if (app) {
+          const pinned = st.pinned.includes(app.id);
+          html = `<div class="tm-head">${app.name}</div>`
+            + `<button type="button" class="tm-item" role="menuitem" data-act="pin">${ICO.pin}<span>${pinned ? '取消固定' : '固定到任务栏'}</span></button>`
+            + (running.has(app.id) ? `<div class="tm-sep"></div><button type="button" class="tm-item is-danger" role="menuitem" data-act="close">${ICO.close}<span>关闭</span></button>` : '');
+        } else {
+          const { pin, run } = visible();
+          const hidden = APPS.filter((a) => !pin.includes(a.id) && !run.includes(a.id));
+          html = '<div class="tm-head">任务栏</div>' + (hidden.length
+            ? hidden.map((a) => `<button type="button" class="tm-item" role="menuitem" data-act="open" data-app="${a.id}">${ICO.open}<span>打开 ${a.name}</span></button>`).join('')
+            : '<div class="tm-head">所有应用都已在栏上</div>');
+        }
+        menu.innerHTML = html;
+        menu.dataset.app = app ? app.id : '';
+        const mw = 168, mh = 30 + menu.querySelectorAll('.tm-item').length * 30 + 10;
+        const left = x + mw > vw - 8, upward = y + mh > vh - 8;
+        menu.style.setProperty('--m-x', `${Math.round(left ? x - mw : x)}px`);
+        menu.style.setProperty('--m-y', `${Math.round(upward ? y - mh : y)}px`);
+        menu.style.setProperty('--m-ox', `${upward ? 'bottom' : 'top'} ${left ? 'right' : 'left'}`);
+        menu.classList.add('show');
+        menu.querySelector('.tm-item')?.focus({ preventScroll: true });
+      }
+      function closeMenu() { menu.classList.remove('show'); }
+      shell.addEventListener('contextmenu', (e) => { e.preventDefault(); openMenu(null, e.clientX, e.clientY); });
+      apron?.addEventListener('contextmenu', (e) => { e.preventDefault(); openMenu(null, e.clientX, e.clientY); });
+      menu.addEventListener('click', (e) => {
+        const b = e.target.closest('.tm-item'); if (!b) return;
+        const id = menu.dataset.app; const act = b.dataset.act;
+        closeMenu();
+        if (act === 'pin') {
+          if (st.pinned.includes(id)) st.pinned = st.pinned.filter((x) => x !== id); else st.pinned = [...st.pinned, id];
+          save(); relayout();
+        } else if (act === 'close') {
+          running.delete(id); if (active === id) active = [...running][0] || null;
+          setActive(active); relayout();
+        } else if (act === 'open') {
+          const nid = b.dataset.app; running.add(nid); setActive(nid); relayout();
+          const it = items.get(nid); it.bo.v = (st.mode === 'bottom' ? 16 : 10) * 26; it.bo.active = true; window.hbKick();
+        }
+      });
+      document.addEventListener('pointerdown', (e) => { if (menu.classList.contains('show') && !menu.contains(e.target)) closeMenu(); }, true);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('show')) { closeMenu(); e.stopPropagation(); } }, true);
+
+      // ---- mode switch ----
+      function setMode(mode, { snap = false } = {}) {
+        if (!M[mode]) return;
+        const changed = mode !== st.mode;
+        st.mode = mode; save();
+        pointerU = null; hideTip(); closeMenu();
+        modeVars(mode);
+        if (changed && !snap) { flying = true; root.classList.add('is-flying'); }
+        relayout({ snap });
+        syncButtons();
+      }
+      const btns = document.querySelectorAll('#demoCard .tbpos-btn');
+      function syncButtons() { btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tbpos === st.mode))); }
+      btns.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.tbpos)));
+
+      window.addEventListener('resize', () => {
+        vw = document.documentElement.clientWidth || window.innerWidth; vh = window.innerHeight;
+        relayout({ snap: true }); render();
+      }, { passive: true });
+
+      window.DockTaskbar = {
+        mode: () => st.mode,
+        setMode,
+        bottomReserve: () => (st.mode === 'bottom' ? M.bottom.edge + M.bottom.cross + 6 : 12),
+        launch: (id) => { const it = items.get(id); if (it && !running.has(id)) launch(it); },
+        focus: (id) => { const it = items.get(id); if (it) focusApp(it); },
+        hover: (clientX) => { pointerU = clientX; relayout(); },
+        geometry: () => lay && { x: lay.x, y: lay.y, w: lay.w, h: lay.h, mode: lay.mode, items: Object.fromEntries(Object.entries(lay.pos).map(([id, u]) => { const [a, b] = localOf(lay, u); return [id, [lay.x + a, lay.y + b]]; })) }
+      };
+
+      setActive(active);
+      modeVars(st.mode);
+      items.forEach((it) => { it.shown = false; });
+      applyTargets(layout(st.mode), { snap: true });
+      render();
+      syncButtons();
     })();
   </script>
 </body>
