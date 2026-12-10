@@ -21,8 +21,7 @@ linux-dock-demo/
 ├── scripts/
 │   ├── check-smooth.mjs      # 静态顺滑度检查（零依赖 Node）
 │   └── probe-layout.mjs      # 无头 Chrome 一键布局探针（零依赖 Node，需本机安装 Chrome）
-├── IDEAS.md                  # 后续功能想法
-└── archive/                  # 早期分体原型归档（v2rayn_island.html、right_dock.html、demo_1~4）
+└── docs/ubuntu-migration/    # Ubuntu 迁移规格（00 路线图与代码地图、01 全局设计 Token；已封板，启动项目后再继续）
 ```
 
 ```bash
@@ -104,7 +103,3 @@ node scripts/probe-layout.mjs
 * **技术栈**：Rust + `iced 0.14` + `iced_exwlshell`（Wayland layer-shell），`tokio` 异步运行时，`zbus` 对接 D-Bus；原生版**不内嵌 WebView**。
 * **全局快捷键**：Niri `binds` → 小型 CLI → Unix socket 发给常驻进程。
 * **系统接口**：`v2rayN` / `sing-box` Clash API、`wl-clipboard`、`MPRIS`、`PipeWire`、`NetworkManager`、`BlueZ`、`UPower`、`Fcitx5`（均经 D-Bus 或本地 API）。
-
----
-
-后续功能想法见 [IDEAS.md](IDEAS.md)
