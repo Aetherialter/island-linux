@@ -2092,6 +2092,7 @@
       opacity: 1;
       pointer-events: auto;
     }
+    #desktopRoot.glass-cream .power-sim-overlay { background: rgba(244, 236, 223, 0.86); }
 
     /* Footer Taskbar */
     .win-taskbar {
@@ -11681,7 +11682,7 @@ function createHostRuntime({ bus, lifecycle, topology }) {
       pointerDownInsideProtected = false;
       return;
     }
-    let inside = Boolean(t.closest?.('#demoCard') || t.closest?.('#unifiedHudIsland') || t.closest?.('#trayMenu') || t.closest?.('#leftDrawer, #evSearch, #evPreview, #terminalWindowsLayer, #clipPopover'));
+    let inside = Boolean(t.closest?.('#demoCard') || t.closest?.('#unifiedHudIsland') || t.closest?.('#trayMenu') || t.closest?.('#leftDrawer, #evSearch, #evPreview, #terminalWindowsLayer, #clipPopover, #ntDeck, #ntToast, #tbShell, #tbLayer, #tbMenu'));
     if (!inside) {
       for (const d of docks.values()) {
         if (isTargetInsideDock(d, t)) { inside = true; break; }
@@ -11704,7 +11705,7 @@ function createHostRuntime({ bus, lifecycle, topology }) {
       pointerDownInsideProtected = false;
       return;
     }
-    let inside = Boolean(e.target.closest('#demoCard') || e.target.closest('#unifiedHudIsland') || e.target.closest('#trayMenu') || e.target.closest('#leftDrawer, #evSearch, #evPreview, #terminalWindowsLayer, #clipPopover'));
+    let inside = Boolean(e.target.closest('#demoCard') || e.target.closest('#unifiedHudIsland') || e.target.closest('#trayMenu') || e.target.closest('#leftDrawer, #evSearch, #evPreview, #terminalWindowsLayer, #clipPopover, #ntDeck, #ntToast, #tbShell, #tbLayer, #tbMenu'));
     if (!inside) {
       for (const d of docks.values()) {
         if (isTargetInsideDock(d, e.target)) { inside = true; break; }
@@ -16621,16 +16622,16 @@ function initCenterIsland({ H, services, apis }) {
       if (services.bridge?.hasTauriGlobals) {
         services.bridge.invoke('clipboard_copy_item', { id: item.id }).then((kind) => {
           showToast(kind === 'image' ? '已将真实位图写回系统剪贴板' : '已复制到系统剪贴板');
-          if (tagEl) flashCheckFeedback(tagEl, '✓ 已复制', 'emerald', 1100);
+          if (tagEl) flashCheckFeedback(tagEl, '✓ 已复制', 1100);
         }).catch((err) => {
           console.warn('[CenterIsland] clipboard_copy_item failed:', err);
           copyText(item.text, item.type === 'image' ? '图片' : '剪贴板条目');
-          if (tagEl) flashCheckFeedback(tagEl, '✓ 已复制', 'emerald', 1100);
+          if (tagEl) flashCheckFeedback(tagEl, '✓ 已复制', 1100);
         });
         return;
       }
       copyText(item.text, item.type === 'image' ? '图片' : '剪贴板条目');
-      if (tagEl) flashCheckFeedback(tagEl, '✓ 已复制', 'emerald', 1100);
+      if (tagEl) flashCheckFeedback(tagEl, '✓ 已复制', 1100);
     }
 
     function renderClips(useFlip = false) {
@@ -19163,6 +19164,14 @@ function initCenterIsland({ H, services, apis }) {
       while (j >= i && tw + u(body[j]) <= keep - w) { tw += u(body[j]); tail = body[j--] + tail; }
       return `${head}…${tail}${ext}`;
     }
+    // The shelf lives in the drawer: a card counts as pulled out only once it is clear of the drawer (and of the time island).
+    function isOutsideShelf(x, y) {
+      return ![$('leftDrawer'), leftEl].some((el) => {
+        const r = el?.getBoundingClientRect();
+        return r && x >= r.left - 16 && x <= r.right + 16 && y >= r.top - 16 && y <= r.bottom + 16;
+      });
+    }
+
     function renderShelf() {
       const grid = $('shelfGrid');
       grid.innerHTML = '';
@@ -19283,8 +19292,7 @@ function initCenterIsland({ H, services, apis }) {
           });
           card.addEventListener('drag', (e) => {
             if (e.clientX === 0 && e.clientY === 0) return;
-            const rect = leftEl.getBoundingClientRect();
-            const outside = e.clientX < rect.left - 16 || e.clientX > rect.right + 16 || e.clientY > rect.bottom + 16;
+            const outside = isOutsideShelf(e.clientX, e.clientY);
             card.classList.toggle('shelf-dragging-out', outside);
             if (outside) {
               $('dragTearHint').textContent = `松手即可还原「${item.name}」至桌面`;
@@ -19296,9 +19304,7 @@ function initCenterIsland({ H, services, apis }) {
           card.addEventListener('dragend', (e) => {
             card.classList.remove('shelf-dragging-out');
             $('dragTearHint').classList.remove('show');
-            const rect = leftEl.getBoundingClientRect();
-            const outside = e.clientX < rect.left - 16 || e.clientX > rect.right + 16 || e.clientY > rect.bottom + 16;
-            if (outside && e.clientX > 0 && e.clientY > 0) {
+            if (isOutsideShelf(e.clientX, e.clientY) && e.clientX > 0 && e.clientY > 0) {
               H.vanishElements([card], '#818cf8');
               if (activePreview.id === item.id) closePreviewPopover();
               state.shelf = state.shelf.filter((x) => x.id !== item.id);
@@ -19378,8 +19384,11 @@ function initCenterIsland({ H, services, apis }) {
     });
 
     let dragLeaveTimer = null;
+    // A shelf card being dragged: the drawer it came from (and the time island) is still "home", never a place to add it again.
+    const isOwnShelfDrag = (e) => Array.from(e.dataTransfer?.types || []).includes('application/x-island-restore');
     leftEl.addEventListener('dragover', (e) => {
       e.preventDefault();
+      if (isOwnShelfDrag(e)) return;
       clearTimeout(dragLeaveTimer);
       leftEl.classList.add('drop-active');
       if (!drawerShows('shelf')) openDrawerTab('shelf');
@@ -19395,6 +19404,7 @@ function initCenterIsland({ H, services, apis }) {
       clearTimeout(dragLeaveTimer);
       leftEl.classList.remove('drop-active');
       $('leftDrawer')?.classList.remove('drop-active');
+      if (isOwnShelfDrag(e)) return;
       spawnDropVortex(e.clientX, e.clientY, e.currentTarget || leftEl);
 
       const custom = e.dataTransfer.getData('application/x-island-item');
@@ -19459,6 +19469,7 @@ function initCenterIsland({ H, services, apis }) {
       if (dEl) {
         dEl.addEventListener('dragover', (e) => {
           e.preventDefault();
+          if (isOwnShelfDrag(e)) return;
           dEl.classList.add('drop-active');
           if (state.drawerTab !== 'shelf') setDrawerTab('shelf');
         });
@@ -19584,8 +19595,8 @@ function initCenterIsland({ H, services, apis }) {
           }
           return true;
         }
-        if (!isInputFocused && filtered.length > 0 && (e.key === 'Delete' || e.key === 'Backspace')) {
-          const targetIdx = state.kbdClipIdx >= 0 ? state.kbdClipIdx : 0;
+        if (!isInputFocused && state.kbdClipIdx >= 0 && filtered.length > 0 && (e.key === 'Delete' || e.key === 'Backspace')) {
+          const targetIdx = state.kbdClipIdx;
           const item = filtered[targetIdx];
           if (item && !item.pinned) {
             e.preventDefault();
@@ -21738,6 +21749,8 @@ function initRightDock({ H, services, apis }) {
       $('btnMailClearAll').dataset.tabMode = state.mailTab;
       if (!$('btnMailClearAll').classList.contains('check-pop')) {
         $('btnMailClearAll').textContent = isMail ? '全部已读' : '清空通知';
+      } else {
+        $('btnMailClearAll').dataset.origText = isMail ? '全部已读' : '清空通知'; // still showing its tick: go back to this tab's words
       }
 
       const container = $('mailListContainer');
@@ -22787,14 +22800,14 @@ function initRightDock({ H, services, apis }) {
       const btn = $('btnMailClearAll');
       if (state.mailTab === 'mail') {
         const unreadMails = state.mails.filter((m) => m.unread);
-        flashCheckFeedback(btn, '✓ 全部已读', 'emerald', 950);
+        flashCheckFeedback(btn, '✓ 全部已读', 950);
         unreadMails.forEach((m, idx) => {
           const cardEl = $('mailListContainer').querySelector(`.inbox-card[data-mail-id="${m.id}"]`);
           setTimeout(() => markMailAsReadAnimated(m, cardEl), idx * 55);
         });
       } else {
         const cards = Array.from($('mailListContainer').querySelectorAll('.inbox-card'));
-        flashCheckFeedback(btn, '✓ 已清空', 'emerald', 950);
+        flashCheckFeedback(btn, '✓ 已清空', 950);
         if (!cards.length || prefersReducedMotion) {
           state.notifs = [];
           updatePillStrip();
@@ -29648,7 +29661,9 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     /* the task list inside the island the capsule opens into (music player on top, tasks below) */
     .la-isl { display: none; color: var(--la-text); }
     .la-isl.on { display: block; }
-    #leftIsland > .la-isl { position: absolute; left: 0; top: 146px; width: min(416px, calc(100vw - 24px)); padding: 0 10px 10px; z-index: 11; }
+    #leftIsland > .la-isl { position: absolute; left: 0; top: 0; translate: 0 274px; width: min(416px, calc(100vw - 24px)); padding: 0 10px 10px; z-index: 11; } /* under the calendar card (LEFT_HEIGHT_CALENDAR) */
+    #leftIsland.has-music > .la-isl { translate: 0 146px; } /* under the player (LEFT_HEIGHT_MUSIC) */
+    #leftIsland.expanded > .la-isl { transition: translate calc(0.34s * var(--spring-dur-scale)) var(--smooth-ease); } /* music starts / stops while open: the list goes along */
     #fusionExpandedBody > .la-isl { padding: 0; }
     .la-isl-head { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-top: 1px solid var(--la-track); }
     .la-isl-head .task-title { font-size: 12px; font-weight: 700; }
