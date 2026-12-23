@@ -31,7 +31,7 @@ const ALLOW = [
   ['a', '        left calc(0.38s * var(--spring-dur-scale)) var(--smooth-ease),', 'HUD pill top/left (same as above)'],
   ['a', 'transition: width 0.6s var(--smooth-ease);', 'battery gauge fill in the control centre (a few px tall)'],
   ['a', 'transition: left calc(0.45s * var(--spring-dur-scale)) var(--smooth-ease), transform', 'KNOWN DEBT: centre islands glide on `left` when the 居中/右上角 layout is toggled (rare, user-triggered)'],
-  ['c', 'const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);', 'KNOWN DEBT: wheel smooth-scroll reads the list extent each frame (only while a list is being scrolled)'],
+  ['c', 'const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);', 'a glide started from code (back to top, keyboard selection) reads the list extent each frame; the wheel itself is left to the browser since Round 62'],
   ['c', 'const rect = island.getBoundingClientRect();', 'pointer halo: one read per pointer move, skipped while any spring is running'],
   ['c', 'const overflow = el.scrollWidth - vp.clientWidth;', 'one-shot measure after a lyric change (not a frame loop)'],
 ];

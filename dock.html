@@ -675,14 +675,10 @@
       transform: scale(0.91);
     }
 
-    /* Skiper56 Vanish Particle Overlay */
-    .vanish-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      pointer-events: none;
-      z-index: 96;
+    /* Round 62: a row that has left its list, fading where it was while the others close up over it */
+    .row-ghost {
+      position: absolute !important; z-index: -1 !important; margin: 0 !important; box-sizing: border-box;
+      pointer-events: none !important; transition: none !important; animation: none !important; will-change: transform, opacity;
     }
 
     /* =====================================================================
@@ -1556,6 +1552,7 @@
       overscroll-behavior: contain;
       contain: layout paint;
       transform: translateZ(0);
+      will-change: scroll-position; /* keeps the list a finished picture that only slides */
       scrollbar-width: none;
       -ms-overflow-style: none;
     }
@@ -1707,7 +1704,7 @@
     .inbox-card.is-expanded {
       background: rgba(255, 255, 255, 0.11);
       border-color: rgba(255, 255, 255, 0.24);
-      box-shadow: 0 8px 22px rgba(2, 6, 23, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22); /* no drop shadow: the card is as wide as the list, which would cut it off along both sides */
     }
     .mail-chevron {
       transition: transform calc(0.32s * var(--spring-dur-scale)) var(--spring-ease), color calc(0.2s * var(--spring-dur-scale)) var(--smooth-ease);
@@ -1792,14 +1789,6 @@
     }
     .inbox-card.new-glow {
       animation: inboxNewGlowBorder 1.05s var(--smooth-ease) both;
-    }
-    .inbox-card-exiting {
-      position: absolute !important;
-      z-index: 3 !important;
-      margin: 0 !important;
-      pointer-events: none !important;
-      transform-origin: center right;
-      will-change: transform, opacity;
     }
     @keyframes checkPop {
       0% { transform: scale(0.82); }
@@ -5110,7 +5099,7 @@
     #desktopRoot.glass-cream .clip-item:hover,
     #desktopRoot.glass-cream .fusion-companion-strip:hover { background: #fff; border-color: rgba(92, 70, 40, 0.16); }
     #desktopRoot.glass-cream .inbox-card.unread { background: #fffaf3; border-color: rgba(201, 113, 77, 0.22); }
-    #desktopRoot.glass-cream .inbox-card.is-expanded { background: #fff; border-color: rgba(92, 70, 40, 0.18); box-shadow: 0 6px 18px rgba(80, 60, 30, 0.10); }
+    #desktopRoot.glass-cream .inbox-card.is-expanded { background: #fff; border-color: rgba(92, 70, 40, 0.18); }
     #desktopRoot.glass-cream .mail-status-pill.is-read { background: rgba(92, 70, 40, 0.06); color: var(--cr-text-3); border-color: rgba(92, 70, 40, 0.1); }
     #desktopRoot.glass-cream .mail-status-pill.is-unread { background: rgba(201, 113, 77, 0.12); color: #a5512f; border-color: rgba(201, 113, 77, 0.28); }
     #desktopRoot.glass-cream .unread-badge { background: var(--cr-accent); color: #fff; }
@@ -5750,13 +5739,11 @@
     /* 工作栏 as a one-column list that fills the drawer, with a drop zone in the leftover space */
     #leftDrawer #shelfGrid { display: flex !important; flex-direction: column; gap: 6px; }
     #leftDrawer #shelfGrid > .clip-item { flex-shrink: 0; }
-    #leftDrawer #shelfGrid::after {
-      content: '拖入更多文件、文件夹或快捷方式';
+    .shelf-zone {
       flex: 1 0 64px; display: flex; align-items: center; justify-content: center;
       border: 1.5px dashed rgba(255, 255, 255, 0.14); border-radius: 14px; color: #94a3b8; font-size: 11px; text-align: center; padding: 12px;
     }
-    #leftDrawer #shelfGrid:has(.shelf-drop-hint)::after { display: none; }
-    #desktopRoot.glass-cream #leftDrawer #shelfGrid::after { border-color: rgba(92, 70, 40, 0.16); color: var(--cr-text-3); }
+    #desktopRoot.glass-cream .shelf-zone { border-color: rgba(92, 70, 40, 0.16); color: var(--cr-text-3); }
     .shelf-drop-hint {
       flex: 1 0 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
       border: 1.5px dashed rgba(255, 255, 255, 0.14); border-radius: 14px; color: #94a3b8; font-size: 11px; text-align: center; padding: 12px;
@@ -7318,7 +7305,7 @@
 
     #todoPanel .todo-card { display: block; padding: 0; }
     #todoPanel .todo-card.is-folding { overflow: visible; }
-    #todoPanel .is-ghost { position: absolute; left: 0; right: 2px; z-index: 0; pointer-events: none; }
+    #todoPanel .is-ghost { will-change: transform, opacity; position: absolute; left: 0; right: 2px; z-index: 0; pointer-events: none; }
     .todo-row { display: flex; align-items: flex-start; gap: 9px; padding: 8px 6px 8px 10px; }
     #todoPanel .todo-check { margin-top: 0; }
     #todoPanel .todo-main { gap: 3px; cursor: pointer; outline-offset: 3px; border-radius: 6px; }
@@ -10844,74 +10831,84 @@ function createHostRuntime({ bus, lifecycle, topology }) {
     el.replaceChildren(frag);
   }
 
-  function vanishRects(rects, accent = '#38bdf8') {
-    if (hostState.reducedMotion || !rects || !rects.length) return;
-    const canvas = document.createElement('canvas');
-    canvas.className = 'vanish-canvas';
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const w = hostState.winW;
-    const h = hostState.winH;
-    canvas.width = Math.floor(w * dpr);
-    canvas.height = Math.floor(h * dpr);
-    document.body.appendChild(canvas);
-    const ctx = canvas.getContext('2d');
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const particles = [];
-    const palette = [accent, '#e2e8f0', '#94a3b8'];
-    rects.forEach((r) => {
-      if (!r || r.width < 4 || r.height < 4) return;
-      const count = Math.min(34, Math.max(14, Math.round((r.width * r.height) / 520)));
-      for (let i = 0; i < count; i++) {
-        particles.push({
-          x: r.left + Math.random() * r.width,
-          y: r.top + Math.random() * r.height,
-          vx: 26 + Math.random() * 95,
-          vy: -28 + (Math.random() - 0.5) * 44,
-          size: 1.2 + Math.random() * 2.1,
-          life: 0,
-          maxLife: 0.34 + Math.random() * 0.24,
-          color: palette[i % palette.length]
-        });
-      }
-    });
-    if (!particles.length) {
-      canvas.remove();
+  // Round 62 — rows leaving a list (mail, notifications, clipboard, shelf). The row is lifted out and fades where it is;
+  // the rows below close up on small springs that keep their place and speed when more rows go before they have landed.
+  // The list is laid out once; every frame after that only moves finished pictures.
+  const ROW_ENTRY = ['stagger-enter', 'new-glow', 'shelf-bounce-in', 'jump-flash', 'nt-focus']; // entrance classes would hold or replay their own transform
+  // A spring worked out once and handed to the browser as a finished curve: it plays on the graphics side at the screen's full
+  // rate even while the page is busy. now() tells where it is and how fast, so the next one can take over from there.
+  // o: { y, v, w (rad/s), c (damping), a, va (a second value going to 1, for fading in), wait (s), frame(y, a) }
+  function glide(el, o) {
+    const HZ = 120, n = 4, h = 1 / HZ / n, w2 = o.w * o.w, c = o.c, wait = Math.max(0, o.wait || 0);
+    let y = o.y, v = o.v || 0, a = o.a ?? 1, va = o.va || 0;
+    const P = [[y, v, a, va]];
+    while (P.length < 180 && (Math.abs(y) > 0.1 || Math.abs(v) > 4 || a < 0.996)) {
+      for (let i = 0; i < n; i++) { v += (-w2 * y - c * v) * h; y += v * h; va += (-w2 * (a - 1) - 2 * o.w * va) * h; a += va * h; }
+      P.push([y, v, a, va]);
+    }
+    P.push([0, 0, 1, 0]);
+    const run = el.animate(P.map((s) => o.frame(s[0], Math.max(0, Math.min(1, s[2])))), { duration: ((P.length - 1) * 1000) / HZ, delay: wait * 1000, fill: 'both' });
+    const now = () => {
+      const s = (run.currentTime || 0) / 1000 - wait;
+      if (s <= 0) return { y: P[0][0], v: P[0][1], a: P[0][2], va: P[0][3], wait: -s };
+      const k = Math.min(P.length - 1, s * HZ), i = Math.min(P.length - 2, Math.floor(k)), f = k - i, m = (q) => P[i][q] + (P[i + 1][q] - P[i][q]) * f;
+      return { y: m(0), v: m(1), a: m(2), va: m(3), wait: 0 };
+    };
+    return { run, now, stop: () => run.cancel() };
+  }
+  // The leaving picture, played the same way; removes itself.
+  function fadeAway(el, to, ms, wait = 0) {
+    const bye = () => el.remove();
+    el.animate([{ opacity: getComputedStyle(el).opacity, transform: 'translate3d(0, 0, 0)' }, { opacity: 0, transform: to }], { duration: springD(ms), delay: springD(wait), easing: 'cubic-bezier(0.32, 0, 0.3, 1)', fill: 'both' }).finished.then(bye, bye);
+  }
+  const rowGlides = new Map(); // row -> its running glide
+  // o.commit: update data and counters (must not rebuild the list). o.empty: returns what to show when nothing is left.
+  function removeRows(list, els, o = {}) {
+    const gone = Array.from(els || []).filter((el) => el && el.parentElement === list && !el.classList.contains('row-ghost'));
+    const blank = () => {
+      const el = o.empty?.(); if (!el) return;
+      list.appendChild(el);
+      if (!hostState.reducedMotion) hbAnimate(el, [{ opacity: 0, transform: 'translate3d(0, 6px, 0)' }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }], { ...springT(300, true) });
+    };
+    if (!gone.length || hostState.reducedMotion) {
+      gone.forEach((el) => el.remove());
+      o.commit?.(); blank(); updateScrollEdgeFades(list);
       return;
     }
-    let lastT = 0;
-    function step(now) {
-      if (!lastT) lastT = now;
-      const dt = Math.min(0.032, Math.max(0.004, (now - lastT) / 1000));
-      lastT = now;
-      ctx.clearRect(0, 0, w, h);
-      let alive = 0;
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        p.life += dt;
-        if (p.life >= p.maxLife) continue;
-        alive += 1;
-        p.vx *= 1 - 1.4 * dt;
-        p.vy -= 18 * dt;
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        const alpha = Math.max(0, 1 - p.life / p.maxLife);
-        ctx.globalAlpha = alpha * 0.88;
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * (0.45 + 0.55 * alpha), 0, Math.PI * 2);
-        ctx.fill();
-      }
-      if (alive > 0) requestAnimationFrame(step);
-      else canvas.remove();
-    }
-    requestAnimationFrame(step);
-  }
-
-  function vanishElements(els, accent = '#38bdf8') {
-    const list = Array.from(els || []).filter((el) => el && el.isConnected);
-    if (!list.length) return;
-    vanishRects(list.map((el) => el.getBoundingClientRect()), accent);
+    const box = list.getBoundingClientRect();
+    const near = (top, h) => top + h > box.top - 200 && top < box.bottom + 200;
+    const from = gone.map((el) => el.getBoundingClientRect());
+    gone.forEach((el) => { rowGlides.get(el)?.stop(); rowGlides.delete(el); });
+    const stay = [...list.children].filter((el) => !gone.includes(el) && !el.classList.contains('row-ghost'));
+    const was = stay.map((el) => el.getBoundingClientRect().top); // where they are on screen, moving or not
+    gone.forEach((el) => el.remove());
+    const speed = stay.map((el) => { const g = rowGlides.get(el); if (!g) return null; const s = g.now(); g.stop(); rowGlides.delete(el); return s; });
+    stay.forEach((el) => { el.classList.remove(...ROW_ENTRY); el.style.transition = 'none'; el.style.transform = ''; });
+    o.commit?.();
+    const top0 = list.scrollTop; // a shorter list may have pulled it back
+    const now = stay.map((el) => { const q = el.getBoundingClientRect(); return [q.top, q.height]; });
+    let nth = 0;
+    stay.forEach((el, i) => {
+      el.style.transition = '';
+      const dy = was[i] - now[i][0], m = speed[i];
+      if (Math.abs(dy) < 0.5 || !(near(was[i], now[i][1]) || near(now[i][0], now[i][1]))) return;
+      const w = 16.5 / (window.__motion?.durScale || 1);
+      const g = glide(el, { y: dy, v: m ? m.v : 0, w, c: 1.74 * w, wait: m ? m.wait : 0.016 + Math.min(nth++, 6) * 0.01, frame: (y) => ({ transform: `translate3d(0, ${y.toFixed(2)}px, 0)` }) });
+      rowGlides.set(el, g);
+      g.run.onfinish = () => { if (rowGlides.get(el) === g) rowGlides.delete(el); g.stop(); };
+    });
+    gone.forEach((el, i) => {
+      const q = from[i];
+      if (!near(q.top, q.height)) return;
+      hbCancel(el);
+      ['clipId', 'shelfId', 'mailId', 'notifId', 'itemKey'].forEach((k) => { delete el.dataset[k]; });
+      el.classList.remove(...ROW_ENTRY); el.classList.add('row-ghost');
+      Object.assign(el.style, { top: `${(q.top - box.top + top0).toFixed(1)}px`, left: `${(q.left - box.left).toFixed(1)}px`, width: `${q.width.toFixed(1)}px`, height: `${q.height.toFixed(1)}px`, transform: '' });
+      list.appendChild(el);
+      fadeAway(el, o.archive ? 'translate3d(44px, 0, 0) scale(0.98)' : 'translate3d(0, 0, 0) scale(0.95)', o.archive ? 260 : 190, Math.min(i, 8) * 24);
+    });
+    setTimeout(blank, springD(150));
+    updateScrollEdgeFades(list);
   }
 
   // Skiper43: Shared Spring Tooltip
@@ -11153,19 +11150,10 @@ function createHostRuntime({ bus, lifecycle, topology }) {
         return;
       }
 
-      if (maxScroll <= 0) return;
-      const isTrackpadMicro = e.deltaMode === 0 && Math.abs(e.deltaY) < 38;
-      if (isTrackpadMicro || hostState.reducedMotion) return;
-
-      e.preventDefault();
-      const deltaPx = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
-      if (st.rafId === null) {
-        st.current = el.scrollTop;
-        st.target = el.scrollTop;
-      }
-      st.target = Math.max(0, Math.min(maxScroll, st.target + deltaPx * 0.88));
-      st.start();
-    }, { passive: false });
+      // Round 62: the list itself is moved by the browser, on its own thread and at the screen's full rate, whatever the page is
+      // busy with. (It used to be pushed along by this page, one step per frame.) Only a glide started from code is let go here.
+      if (st.rafId !== null) st.target = st.current;
+    }, { passive: true });
 
     lifecycle.listen(el, 'scroll', () => {
       if (st.rafId === null) {
@@ -12036,8 +12024,9 @@ function createHostRuntime({ bus, lifecycle, topology }) {
     setHtml: setHtmlIfChanged,
     getCachedPanelHeight: physics.getCachedPanelHeight,
     animateNumericEl,
-    vanishElements,
-    vanishRects,
+    removeRows,
+    glide,
+    fadeAway,
     upgradeTooltips,
     syncHotkeyTips,
     attachSmoothRubberScroll,
@@ -14617,6 +14606,7 @@ function initCenterIsland({ H, services, apis }) {
     const leftSpring = { p: 0, v: 0, target: 0, active: false, speed: 1.0 };
     const fusionSpring = { p: 0, v: 0, target: 0, active: false, speed: FUSION_SPRING_TUNING.speed };
     const fusionExpandSpring = { p: 0, v: 0, target: 0, active: false, speed: FUSION_SPRING_TUNING.expandSpeed };
+    const hostTopSpring = { p: LAYOUT_TOKENS.LEFT_HEIGHT_CALENDAR, v: 0, target: LAYOUT_TOKENS.LEFT_HEIGHT_CALENDAR, active: false }; // Round 62: height of the card above the task list
     const leftHeightSpring = { p: LAYOUT_TOKENS.LEFT_HEIGHT_HEATMAP, v: 0, target: LAYOUT_TOKENS.LEFT_HEIGHT_HEATMAP, active: false };
     const fusionHeightSpring = { p: LAYOUT_TOKENS.FUSED_EXPANDED_MIN_H, v: 0, target: LAYOUT_TOKENS.FUSED_EXPANDED_MIN_H, active: false };
     const bumpSpring = { x: 0, v: 0, active: false };
@@ -14634,7 +14624,7 @@ function initCenterIsland({ H, services, apis }) {
 
     // ===== Round 55 — time card: month calendar + the day's todos (one shared todo list: window.DockTodos) =====
     const timeCard = $('timeCardContent');
-    H.createReveal(timeCard, { spec: 'item', sel: '.cal-item', ...springGet(leftSpring), isOn: () => !timeCard.classList.contains('hidden') });
+    const timeReveal = H.createReveal(timeCard, { spec: 'item', sel: '.cal-item', ...springGet(leftSpring), isOn: () => !timeCard.classList.contains('hidden') });
     const TC = { y: 0, m: 0, sel: '', todayKey: '', wheelAcc: 0, wheelAt: 0, dir: 1, hold: null, settleT: 0 };
     const tcPad = (n) => String(n).padStart(2, '0');
     const tcKey = (d) => `${d.getFullYear()}-${tcPad(d.getMonth() + 1)}-${tcPad(d.getDate())}`;
@@ -14870,7 +14860,7 @@ function initCenterIsland({ H, services, apis }) {
         proxySpring.active ||
         fusionSpring.active ||
         fusionExpandSpring.active ||
-        leftHeightSpring.active ||
+        leftHeightSpring.active || hostTopSpring.active ||
         fusionHeightSpring.active ||
         bumpSpring.active ||
         leftRubber.active ||
@@ -14927,6 +14917,10 @@ function initCenterIsland({ H, services, apis }) {
         0.4,
         1.5
       )) anyActive = true;
+      if (hostTopSpring.active) { // same spring, same start: the list stays glued to the island's lower edge
+        if (H.stepScalarSpring(hostTopSpring, dt, curSpring.heightStiffness, 2 * Math.sqrt(curSpring.heightStiffness) * curSpring.heightDampingRatio, 0.4, 1.5)) anyActive = true;
+        drawHostTop();
+      }
       if (H.stepScalarSpring(
         fusionHeightSpring,
         dt,
@@ -14997,9 +14991,48 @@ function initCenterIsland({ H, services, apis }) {
     const ensurePhysicsLoop = H.kickPhysics;
     const kickSpring = H.kickSpring;
 
+    function drawHostTop() {
+      const list = leftEl.querySelector(':scope > .la-isl.on'), on = hostTopSpring.active && list;
+      if (list) list.style.translate = on ? `0 ${hostTopSpring.p.toFixed(2)}px` : ''; // at rest the stylesheet has the same value
+      leftExpandedInner.style.clipPath = on ? `inset(-24px -24px ${(hostTopSpring.target - hostTopSpring.p).toFixed(2)}px -24px)` : ''; // the card above is uncovered / covered by the list's edge
+    }
+    function paintIdlePlayer() { // placeholder record, muted title; play starts the demo track
+      $('musicCardContent').classList.add('is-idle');
+      xfadeText($('trackTitle'), IDLE_PLAYER.title);
+      xfadeText($('trackArtist'), IDLE_PLAYER.sub);
+      xfadeText($('lyricLine'), IDLE_PLAYER.lyric);
+      if ($('musicProgress')) $('musicProgress').style.width = '0%';
+      if ($('albumArt')) $('albumArt').style.transform = 'rotate(0deg)';
+      setPlayIcon($('btnPlayPause'), false, (pl) => playPauseSvgHtml(pl, 'w-6 h-6', 'fl'));
+    }
+    let leftCardMusic = null; // which card the island shows: null (not yet), false (calendar), true (player)
+    function swapLeftCard(music) {
+      if (leftCardMusic === music) return;
+      const first = leftCardMusic === null, tEl = $('timeCardContent'), mEl = $('musicCardContent');
+      const next = music ? mEl : tEl, old = music ? tEl : mEl, back = next.classList.contains('card-leaving');
+      leftCardMusic = music;
+      const hide = () => {
+        old.classList.remove('card-leaving', 'flex'); old.classList.add('hidden');
+        window.hbCancel(old); old.style.opacity = '';
+        if (old === mEl) paintIdlePlayer();
+      };
+      next.classList.remove('hidden', 'card-leaving'); next.classList.add('flex');
+      if (first || prefersReducedMotion || state.openMode !== 'left' || leftSpring.p < 0.5) { window.hbCancel(next); next.style.opacity = ''; hide(); return; }
+      const seen = (el) => { const v = +getComputedStyle(el).opacity; window.hbCancel(el); el.style.opacity = ''; el.style.transform = ''; return v; }; // pressed again half way: go on from what is on screen
+      const was = seen(old), at = back ? seen(next) : (seen(next), 0);
+      old.classList.add('card-leaving');
+      H.hbAnimate(old, [{ opacity: was }, { opacity: 0 }], { ...springT(130, true), fill: 'forwards' }).onfinish = () => { if (leftCardMusic === music) hide(); };
+      if (next === tEl && !back) timeReveal?.playLocal?.();
+      H.hbAnimate(next, next === tEl ? [{ opacity: at }, { opacity: 1 }] : [{ opacity: at, transform: back ? 'translate3d(0, 0, 0)' : 'translate3d(0, 10px, 0)' }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }], { ...springT(300, true), delay: back ? 0 : springD(55), fill: 'backwards' }); // after the old one is nearly gone, so the two never read on top of each other
+    }
+
     function syncLeftHeight(immediate = false) {
       const target = getLeftExpandedHeightTarget();
       leftHeightSpring.target = target;
+      const top = target - (window.TaskActivity?.islandExtra?.('left') || 0);
+      if (immediate || prefersReducedMotion) { hostTopSpring.p = top; hostTopSpring.v = 0; hostTopSpring.active = false; } else if (top !== hostTopSpring.target) hostTopSpring.active = true;
+      hostTopSpring.target = top;
+      drawHostTop();
       if (immediate || prefersReducedMotion) {
         leftHeightSpring.p = target;
         leftHeightSpring.v = 0;
@@ -15202,7 +15235,8 @@ function initCenterIsland({ H, services, apis }) {
             ctx.fillText(t.ch, t.x, t.y);
           });
         }
-        matrixTrail.rafId = requestAnimationFrame(tick);
+        // Round 62: slow and faint, so 60 pictures a second are plenty. Drawn at the screen's full rate it cost every list under it part of its frame.
+        matrixTrail.rafId = setTimeout(() => { matrixTrail.rafId = requestAnimationFrame(tick); }, 13);
       };
 
       matrixTrail.start = () => {
@@ -16634,6 +16668,26 @@ function initCenterIsland({ H, services, apis }) {
       if (tagEl) flashCheckFeedback(tagEl, '✓ 已复制', 1100);
     }
 
+    function clipBlank() {
+      const el = document.createElement('div');
+      el.className = 'text-center text-[11px] text-slate-400 py-6';
+      el.textContent = '暂无匹配的剪贴板记录';
+      return el;
+    }
+    // Rows leave in place (Round 62): the list is not built anew, so the others only move up.
+    function dropClips(rows, keep) {
+      const list = $('clipList');
+      H.removeRows(list, rows, {
+        commit: () => { state.clips = state.clips.filter(keep); syncPreviewPopover(); },
+        empty: () => (getFilteredClips().length || list.querySelector('.py-6') ? null : clipBlank())
+      });
+      const left = Array.from(list.querySelectorAll('.clip-item[data-clip-id]'));
+      const at = left.findIndex((el) => el.classList.contains('kbd-active'));
+      if (at >= 0) state.kbdClipIdx = at;
+      else if (state.kbdClipIdx >= 0) { state.kbdClipIdx = Math.min(state.kbdClipIdx, left.length - 1); left[state.kbdClipIdx]?.classList.add('kbd-active'); }
+      render();
+    }
+
     function renderClips(useFlip = false) {
       const list = $('clipList');
       const firstTops = new Map();
@@ -16650,7 +16704,7 @@ function initCenterIsland({ H, services, apis }) {
 
       list.innerHTML = '';
       if (!filtered.length) {
-        list.innerHTML = '<div class="text-center text-[11px] text-slate-400 py-6">暂无匹配的剪贴板记录</div>';
+        list.appendChild(clipBlank());
         syncPreviewPopover();
         return;
       }
@@ -16699,7 +16753,7 @@ function initCenterIsland({ H, services, apis }) {
           `;
         }
         left.addEventListener('click', () => {
-          state.kbdClipIdx = idx;
+          state.kbdClipIdx = Array.from(list.querySelectorAll('.clip-item[data-clip-id]')).indexOf(row);
           syncClipKbdHighlight();
           copyClipItem(item, left.querySelector('.clip-tag'));
         });
@@ -16754,15 +16808,12 @@ function initCenterIsland({ H, services, apis }) {
         del.dataset.tip = '删除条目';
         del.addEventListener('click', (e) => {
           e.stopPropagation();
-          H.vanishElements([row], '#fb7185');
-          state.clips = state.clips.filter((c) => c.id !== item.id);
+          dropClips([row], (c) => c.id !== item.id);
           if (services.bridge?.hasTauriGlobals) {
             services.bridge.invoke('clipboard_delete', { id: item.id }).catch((err) => {
               console.warn('[CenterIsland] clipboard_delete failed:', err);
             });
           }
-          renderClips(true);
-          render();
         });
         actions.appendChild(del);
 
@@ -17816,14 +17867,12 @@ function initCenterIsland({ H, services, apis }) {
       setT($('clipPillCount'), `${state.clips.length} 条`);
       setT($('shelfPillCount'), `${state.shelf.length} 项`);
 
-      $('timeCardContent').classList.toggle('hidden', Boolean(state.musicActive)); // Round 55: no music -> calendar + todos
-      $('timeCardContent').classList.toggle('flex', !state.musicActive);
-      $('musicCardContent').classList.toggle('hidden', !state.musicActive);
-      $('musicCardContent').classList.toggle('flex', Boolean(state.musicActive));
+      // Round 55: no music -> calendar + todos. Round 62: the player leaves as it is (nothing on it changes on the way out) and comes in already filled.
+      if (!state.musicActive) swapLeftCard(false);
       const chSingle = musicChangeFor('single');
-      if (chSingle.kind !== 'none') vinylSwap($('albumArt'), chSingle);
+      if (chSingle.kind !== 'none' && state.musicActive) vinylSwap($('albumArt'), chSingle);
       const tfxS = textFxFor(chSingle);
-      $('musicCardContent').classList.toggle('is-idle', !state.musicActive);
+      if (state.musicActive) $('musicCardContent').classList.remove('is-idle');
 
       const meshEl = $('musicAmbientMesh');
       if (state.musicActive) {
@@ -17862,7 +17911,7 @@ function initCenterIsland({ H, services, apis }) {
           const acc = m ? `rgb(${Math.round(m[1] * 0.6 + 102)}, ${Math.round(m[2] * 0.6 + 102)}, ${Math.round(m[3] * 0.6 + 102)})` : '';
           if (acc && acc !== window.__r14TrackAcc) {
             window.__r14TrackAcc = acc;
-            document.getElementById('desktopRoot')?.style.setProperty('--track-accent', acc);
+            document.querySelectorAll('#musicProgress, .eq-bar').forEach((el) => el.style.setProperty('--track-accent', acc)); // on the desktop itself it restyled every element of the page (~50 ms) at each new cover
           }
         }
         meshEl.style.setProperty('--ambient-c1', snap.artwork?.accentColors?.[0] || 'rgba(56, 189, 248, 0.32)');
@@ -17883,17 +17932,8 @@ function initCenterIsland({ H, services, apis }) {
         leftEl.style.borderColor = '';
         meshEl.classList.remove('active');
         syncVinylSpin();
-        // Idle player: placeholder record, muted title, play starts the demo track.
-        const setTxt = (id, t) => { const el = $(id); if (el && el.textContent !== t) el.textContent = t; };
-        void setTxt;
-        xfadeText($('trackTitle'), IDLE_PLAYER.title, tfxS(0));
-        xfadeText($('trackArtist'), IDLE_PLAYER.sub, tfxS(1));
-        xfadeText($('lyricLine'), IDLE_PLAYER.lyric, tfxS(2));
-        if ($('musicProgress')) $('musicProgress').style.width = '0%';
-        if ($('albumArt')) $('albumArt').style.transform = 'rotate(0deg)';
-        setPlayIcon($('btnPlayPause'), false, (pl) => playPauseSvgHtml(pl, 'w-6 h-6', 'fl'));
       }
-      if (state.musicActive) delete $('btnPlayPause').dataset.idle;
+      if (state.musicActive) { delete $('btnPlayPause').dataset.idle; swapLeftCard(true); }
 
       const exitModeKey = !isConnected ? 'off' : state.routingMode;
       if (!isConnected || state.routingMode === 'direct') {
@@ -18398,15 +18438,12 @@ function initCenterIsland({ H, services, apis }) {
       const unpinnedIds = new Set(state.clips.filter((c) => !c.pinned).map((c) => c.id));
       const targetEls = Array.from($('clipList').querySelectorAll('.clip-item[data-clip-id]'))
         .filter((el) => unpinnedIds.has(el.dataset.clipId));
-      H.vanishElements(targetEls, '#38bdf8');
-      state.clips = state.clips.filter((c) => c.pinned);
+      dropClips(targetEls, (c) => c.pinned);
       if (services.bridge?.hasTauriGlobals) {
         services.bridge.invoke('clipboard_clear_unpinned').catch((err) => {
           console.warn('[CenterIsland] clipboard_clear_unpinned failed:', err);
         });
       }
-      renderClips(true);
-      render();
       showToast('已清空未置顶的剪贴板记录');
     });
 
@@ -19172,6 +19209,23 @@ function initCenterIsland({ H, services, apis }) {
       });
     }
 
+    function shelfBlank() {
+      const box = document.createElement('div');
+      box.innerHTML = SHELF_DROP_HINT.replace('拖入更多', '将文件、文件夹、.txt 或快捷方式拖入此处暂存');
+      return box.firstElementChild;
+    }
+    function dropShelf(cards, keep) {
+      const grid = $('shelfGrid');
+      H.removeRows(grid, cards, {
+        commit: () => { state.shelf = state.shelf.filter(keep); syncPreviewPopover(); },
+        empty: () => { if (state.shelf.length || grid.querySelector('.shelf-drop-hint')) return null; grid.querySelector('.shelf-zone')?.remove(); return shelfBlank(); }
+      });
+      const left = Array.from(grid.querySelectorAll('.clip-item[data-shelf-id]'));
+      const at = left.findIndex((el) => el.classList.contains('kbd-active'));
+      if (at >= 0) state.kbdShelfIdx = at; else state.kbdShelfIdx = Math.min(state.kbdShelfIdx, left.length - 1);
+      render();
+    }
+
     function renderShelf() {
       const grid = $('shelfGrid');
       grid.innerHTML = '';
@@ -19181,7 +19235,7 @@ function initCenterIsland({ H, services, apis }) {
         state.kbdShelfIdx = sorted.length ? sorted.length - 1 : -1;
       }
       if (!sorted.length) {
-        grid.innerHTML = SHELF_DROP_HINT.replace('拖入更多', '将文件、文件夹、.txt 或快捷方式拖入此处暂存');
+        grid.appendChild(shelfBlank());
         syncPreviewPopover();
         return;
       }
@@ -19218,7 +19272,7 @@ function initCenterIsland({ H, services, apis }) {
             return;
           }
           if (e.target.closest('.shelf-pin') || e.target.closest('.shelf-del')) return;
-          state.kbdShelfIdx = idx;
+          state.kbdShelfIdx = Array.from(grid.querySelectorAll('.clip-item[data-shelf-id]')).indexOf(card);
           syncShelfKbdHighlight();
           triggerShelfItemAction(item);
         });
@@ -19264,11 +19318,8 @@ function initCenterIsland({ H, services, apis }) {
               }).then((res) => {
                 card.classList.remove('shelf-dragging-out');
                 if (res?.removeCard) {
-                  H.vanishElements([card], '#818cf8');
                   if (activePreview.id === item.id) closePreviewPopover();
-                  state.shelf = state.shelf.filter((x) => x.id !== item.id);
-                  renderShelf();
-                  render();
+                  dropShelf([card], (x) => x.id !== item.id);
                   showToast(`已拖出工作栏：${item.name}`);
                 } else if (res?.outcome === 'dropped' && item.pinned) {
                   showToast(`已复制拖出（固定项保留）：${item.name}`);
@@ -19305,11 +19356,8 @@ function initCenterIsland({ H, services, apis }) {
             card.classList.remove('shelf-dragging-out');
             $('dragTearHint').classList.remove('show');
             if (isOutsideShelf(e.clientX, e.clientY) && e.clientX > 0 && e.clientY > 0) {
-              H.vanishElements([card], '#818cf8');
               if (activePreview.id === item.id) closePreviewPopover();
-              state.shelf = state.shelf.filter((x) => x.id !== item.id);
-              renderShelf();
-              render();
+              dropShelf([card], (x) => x.id !== item.id);
               showToast(`已从工作栏拖出还原：${item.name}`);
             }
           });
@@ -19328,21 +19376,22 @@ function initCenterIsland({ H, services, apis }) {
 
         card.querySelector('.shelf-del').addEventListener('click', (e) => {
           e.stopPropagation();
-          H.vanishElements([card], '#fb7185');
           if (activePreview.id === item.id) closePreviewPopover();
-          state.shelf = state.shelf.filter((x) => x.id !== item.id);
+          dropShelf([card], (x) => x.id !== item.id);
           if (services.bridge?.hasTauriGlobals) {
             services.bridge.invoke('shelf_delete', { id: item.id }).catch((err) => {
               console.warn('[CenterIsland] shelf_delete failed:', err);
             });
           }
-          renderShelf();
-          render();
           showToast(`已移出 ${item.name}（不删除原文件）`);
         });
 
         grid.appendChild(card);
       });
+      const zone = document.createElement('div'); // the drop zone in the leftover space; a real element, so it can glide up with the cards
+      zone.className = 'shelf-zone'; zone.setAttribute('aria-hidden', 'true');
+      zone.textContent = '拖入更多文件、文件夹或快捷方式';
+      grid.appendChild(zone);
       state.lastNewShelfId = null;
       syncPreviewPopover();
     }
@@ -19361,15 +19410,12 @@ function initCenterIsland({ H, services, apis }) {
       const tempIds = new Set(state.shelf.filter((x) => !x.pinned).map((x) => x.id));
       const targetCards = Array.from($('shelfGrid').querySelectorAll('[data-shelf-id]'))
         .filter((el) => tempIds.has(el.dataset.shelfId));
-      H.vanishElements(targetCards, '#818cf8');
-      state.shelf = state.shelf.filter((x) => x.pinned);
+      dropShelf(targetCards, (x) => x.pinned);
       if (services.bridge?.hasTauriGlobals) {
         services.bridge.invoke('shelf_clear_unpinned').catch((err) => {
           console.warn('[CenterIsland] shelf_clear_unpinned failed:', err);
         });
       }
-      renderShelf();
-      render();
       showToast('已清理未固定的临时暂存项');
     });
 
@@ -19601,16 +19647,13 @@ function initCenterIsland({ H, services, apis }) {
           if (item && !item.pinned) {
             e.preventDefault();
             const row = $('clipList').querySelectorAll('.clip-item[data-clip-id]')[targetIdx];
-            if (row) H.vanishElements([row], '#38bdf8');
             if (activePreview.id === item.id) closePreviewPopover();
-            state.clips = state.clips.filter((c) => c.id !== item.id);
+            dropClips([row], (c) => c.id !== item.id);
             if (services.bridge?.hasTauriGlobals) {
               services.bridge.invoke('clipboard_delete', { id: item.id }).catch((err) => {
                 console.warn('[CenterIsland] clipboard_delete failed:', err);
               });
             }
-            renderClips(true);
-            render();
             showToast('已删除高亮剪贴板条目');
             return true;
           }
@@ -22808,34 +22851,7 @@ function initRightDock({ H, services, apis }) {
       } else {
         const cards = Array.from($('mailListContainer').querySelectorAll('.inbox-card'));
         flashCheckFeedback(btn, '✓ 已清空', 950);
-        if (!cards.length || prefersReducedMotion) {
-          state.notifs = [];
-          updatePillStrip();
-          renderMailPanel(false);
-          return;
-        }
-        H.vanishElements(cards, '#38bdf8');
-        let finished = 0;
-        cards.forEach((c, idx) => {
-          const anim = H.animateWithSpring(
-            c,
-            state.springPreset,
-            [
-              { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
-              { opacity: 0, transform: 'translate3d(28px, 0, 0) scale(0.95)' }
-            ],
-            240,
-            { delay: idx * 36, useSmooth: true, fill: 'forwards' }
-          );
-          anim.onfinish = () => {
-            finished += 1;
-            if (finished === cards.length) {
-              state.notifs = [];
-              updatePillStrip();
-              renderMailPanel(false);
-            }
-          };
-        });
+        dropInbox(cards, false, () => { state.notifs = []; });
       }
     });
 
@@ -22862,89 +22878,26 @@ function initRightDock({ H, services, apis }) {
       return true;
     }
 
-    // Native Web Animations API FLIP removal (100% compositor-driven, never coalesced or skipped)
-    function removeInboxCardWithFlip(cardEl, mutateStateFn) {
-      const container = $('mailListContainer');
-      const isMail = state.mailTab === 'mail';
-      if (!cardEl || prefersReducedMotion) {
-        mutateStateFn();
-        updatePillStrip();
-        renderMailPanel(false);
-        return;
-      }
-
-      // Cancel any in-flight FLIP animations before measuring so rapid clicks stay silky
-      const siblings = Array.from(container.querySelectorAll('.inbox-card[data-item-key]'))
-        .filter((el) => el !== cardEl);
-      siblings.forEach((el) => hbFinish(el));
-
-      // 1) Batch READ all current coordinates before touching DOM
-      const contRect = container.getBoundingClientRect();
-      const cardRect = cardEl.getBoundingClientRect();
-      H.vanishRects([cardRect], isMail ? '#38bdf8' : '#fb7185');
-      const oldTops = siblings.map((el) => el.getBoundingClientRect().top);
-
-      // 2) Mutate state & update counters without wiping container innerHTML
-      mutateStateFn();
-      updatePillStrip();
-      $('tabMailCount').textContent = state.mails.filter((m) => m.unread).length;
-      $('tabNotifCount').textContent = state.notifs.length;
-
-      // 3) Detach target card from flex flow in-place
-      cardEl.removeAttribute('data-item-key');
-      cardEl.removeAttribute('data-mail-id');
-      cardEl.removeAttribute('data-notif-id');
-      cardEl.classList.remove('stagger-enter', 'new-glow', 'feedback-lock');
-      cardEl.classList.add('inbox-card-exiting');
-
-      // 4) Single Batch READ of new sibling positions & clamped scrollTop after collapse
-      const moves = [];
-      for (let i = 0; i < siblings.length; i++) {
-        const el = siblings[i];
-        const dy = oldTops[i] - el.getBoundingClientRect().top;
-        if (Math.abs(dy) >= 0.5) moves.push({ el, dy });
-      }
-      cardEl.style.top = `${(cardRect.top - contRect.top + container.scrollTop).toFixed(1)}px`;
-      cardEl.style.left = `${(cardRect.left - contRect.left).toFixed(1)}px`;
-      cardEl.style.width = `${cardRect.width.toFixed(1)}px`;
-      cardEl.style.height = `${cardRect.height.toFixed(1)}px`;
-
-      // 5) Launch synchronized WAAPI animations directly on GPU compositor
-      const exitAnim = H.animateWithSpring(
-        cardEl,
-        state.springPreset,
-        [
-          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
-          { opacity: 0, transform: 'translate3d(28px, -2px, 0) scale(0.93)' }
-        ],
-        240,
-        { useSmooth: true, fill: 'forwards' }
-      );
-      exitAnim.onfinish = () => {
-        if (cardEl.isConnected) cardEl.remove();
-        const listEmpty = isMail ? !state.mails.length : !state.notifs.length;
-        if (listEmpty && state.mailTab === (isMail ? 'mail' : 'notif')) {
-          const empty = document.createElement('div');
-          empty.className = 'h-full flex flex-col items-center justify-center text-xs text-slate-400 gap-2';
-          empty.innerHTML = `<span>${isMail ? '收件箱已清空' : '暂无系统通知'}</span>`;
-          container.appendChild(empty);
-          H.animateWithSpring(empty, state.springPreset, [{ opacity: 0, transform: 'scale(0.95)' }, { opacity: 1, transform: 'scale(1)' }], 240, { useSmooth: true });
+    // Archive (glides off to the right) or delete (fades where it is); the list itself is not rebuilt.
+    function dropInbox(cards, archive, mutate) {
+      const list = $('mailListContainer'), tab = state.mailTab;
+      H.removeRows(list, cards, {
+        archive,
+        commit: () => {
+          mutate();
+          updatePillStrip();
+          syncDrawerMailBadge();
+          $('tabMailCount').textContent = state.mails.filter((m) => m.unread).length;
+          $('tabNotifCount').textContent = state.notifs.length;
+        },
+        empty: () => {
+          if (state.mailTab !== tab || (tab === 'mail' ? state.mails : state.notifs).length || list.querySelector(':scope > :not(.row-ghost)')) return null;
+          const el = document.createElement('div');
+          el.className = 'h-full flex flex-col items-center justify-center text-xs text-slate-400 gap-2';
+          el.innerHTML = `<span>${tab === 'mail' ? '收件箱已清空' : '暂无系统通知'}</span>`;
+          return el;
         }
-      };
-
-      for (let i = 0; i < moves.length; i++) {
-        const { el, dy } = moves[i];
-        H.animateWithSpring(
-          el,
-          state.springPreset,
-          [
-            { transform: `translate3d(0, ${dy.toFixed(1)}px, 0)` },
-            { transform: 'translate3d(0, 0, 0)' }
-          ],
-          360
-        );
-      }
-      updateScrollEdgeFades(container);
+      });
     }
 
     /* Round 59 — a mail unfolds / folds on the heartbeat. The list is laid out once, in its unfolded form; each frame then only
@@ -23060,18 +23013,14 @@ function initRightDock({ H, services, apis }) {
         const id = Number(delBtn.dataset.mailDel);
         const card = delBtn.closest('.inbox-card');
         if (state.expandedMailId === id) state.expandedMailId = null;
-        removeInboxCardWithFlip(card, () => {
-          state.mails = state.mails.filter((x) => x.id !== id);
-        });
+        dropInbox([card], true, () => { state.mails = state.mails.filter((x) => x.id !== id); });
         return;
       }
       const notifDel = e.target.closest('[data-notif-del]');
       if (notifDel) {
         const id = Number(notifDel.dataset.notifDel);
         const card = notifDel.closest('.inbox-card');
-        removeInboxCardWithFlip(card, () => {
-          state.notifs = state.notifs.filter((x) => x.id !== id);
-        });
+        dropInbox([card], false, () => { state.notifs = state.notifs.filter((x) => x.id !== id); });
         return;
       }
       const notifOpen = e.target.closest('[data-notif-open]');
@@ -28941,9 +28890,23 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     //      (tick, open, new step, another day …) starts from what is on screen and can be turned round half way
     const mv = new Map(); // row -> { y, vy, h, vh, x, vx, a, va, dl, y0, skin, fold, E }
     const rowsNow = () => [...listEl.children].filter((el) => !el.classList.contains('is-ghost'));
+    const takeBack = (m) => { if (!m.g) return; const s = m.g.now(); m.g.stop(); m.g = null; m.y = s.y; m.vy = s.v; m.a = s.a; m.va = s.va; m.dl = s.wait; };
+    // Round 62: when rows only change place (tick, delete, another day …) their springs play on the graphics side; when a card
+    // also changes its height, all of them stay on the page's heartbeat, so the edges keep together.
+    function send(el, m) {
+      const w = 15.5 / (window.__motion?.durScale || 1), base = el.classList.contains('is-done') ? 0.72 : 1, y0 = m.y0, fade = m.a < 1 || y0;
+      el.style.zIndex = y0 ? '0' : '1';
+      const g = m.g = window.UnifiedHost.glide(el, { y: m.y, v: m.vy, a: m.a, va: m.va, w, c: 1.72 * w, wait: m.dl, frame: (y, a) => {
+        const f = { translate: `0 ${y.toFixed(2)}px` };
+        if (fade) f.opacity = (base * a * (y0 ? 1 - 0.62 * Math.sin(Math.PI * Math.max(0, Math.min(1, y / y0))) : 1)).toFixed(3); // the card that travels dims while it passes under the others
+        return f;
+      } });
+      g.run.onfinish = () => { if (m.g === g && mv.get(el) === m) rest(el, m); };
+    }
     const extraOf = (el) => (el.classList.contains('is-open') ? el.querySelector('.todo-extra') : null);
     function change(fn, o = {}) {
       const anim = onShow() && !reduce(), was = new Map(), s0 = listEl.scrollTop;
+      mv.forEach(takeBack);
       if (anim) rowsNow().forEach((el) => {
         const m = mv.get(el), x = extraOf(el); if (x) el._E = x.offsetHeight;
         was.set(el, { y: el.offsetTop - s0 + (m ? m.y : 0), h: el.offsetHeight + (m ? m.h : 0), row: el.querySelector('.todo-row')?.offsetHeight || 0, x: m ? m.x : 0, open: Boolean(x),
@@ -28979,11 +28942,16 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       gone.forEach((el) => {
         const p = was.get(el), m = mv.get(el); if (m) rest(el, m); if (!p) return;
         el.classList.add('is-ghost'); el.style.top = `${(p.y + s1).toFixed(1)}px`; listEl.appendChild(el);
-        const a = hbAnimate(el, [{ opacity: el.classList.contains('is-done') ? 0.72 : 1, transform: 'translate3d(0, 0, 0)' }, { opacity: 0, transform: o.slide ? 'translate3d(26px, 0, 0)' : 'translate3d(0, -5px, 0)' }], { ...springT(o.slide ? 240 : 170, true), fill: 'forwards' });
-        const bye = () => el.remove(); if (a?.finished) a.finished.then(bye, bye); else bye();
+        window.UnifiedHost.fadeAway(el, o.slide ? 'translate3d(26px, 0, 0)' : 'translate3d(0, -5px, 0)', o.slide ? 220 : 160);
       });
-      mv.forEach((m, el) => draw(el, m));
-      window.hbRegister('todo:rows', step); window.hbKick();
+      const grows = (m) => m.skin || Math.abs(m.h) > 0.5 || Math.abs(m.x) > 0.5;
+      const tight = [...mv.values()].some((m) => grows(m) && !m.y0); // the travelling card passes under the others, so its own height binds nobody
+      let beat = false;
+      mv.forEach((m, el) => {
+        if (tight || grows(m)) { beat = true; el.style.willChange = 'translate, opacity'; draw(el, m); }
+        else { m.h = 0; m.x = 0; el.style.translate = ''; el.style.opacity = ''; send(el, m); }
+      });
+      if (beat) { window.hbRegister('todo:rows', step); window.hbKick(); }
       window.UnifiedHost?.updateScrollEdgeFades(listEl);
     }
     function dress(el, m) { // while its height moves the card's face is a separate sheet, so nothing inside is laid out again
@@ -29010,7 +28978,8 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     }
     function rest(el, m) {
       mv.delete(el);
-      el.style.translate = ''; el.style.opacity = ''; el.style.zIndex = '';
+      if (m.g) { m.g.stop(); m.g = null; }
+      el.style.translate = ''; el.style.opacity = ''; el.style.zIndex = ''; el.style.willChange = '';
       if (!m.skin) return;
       m.skin.remove();
       const x = el.querySelector('.todo-extra'); if (x) { x.style.clipPath = ''; x.style.translate = ''; x.firstElementChild.style.opacity = ''; x.firstElementChild.style.transform = ''; }
@@ -29021,6 +28990,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       const w = 15.5 / (prof?.durScale || 1), n = Math.max(1, Math.ceil(dt / 0.004)), h = dt / n;
       mv.forEach((m, el) => {
         if (!el.isConnected) { mv.delete(el); return; }
+        if (m.g) return;
         if (m.dl > 0) { m.dl -= dt; return; }
         for (let i = 0; i < n; i++) {
           m.vy += (-w * w * m.y - 1.72 * w * m.vy) * h; m.y += m.vy * h;
@@ -29030,7 +29000,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         }
         if (Math.abs(m.y) < 0.12 && Math.abs(m.vy) < 4 && Math.abs(m.h) < 0.12 && Math.abs(m.vh) < 4 && Math.abs(m.x) < 0.12 && m.a > 0.995) rest(el, m); else draw(el, m);
       });
-      return mv.size > 0;
+      return [...mv.values()].some((m) => !m.g);
     }
 
     // ---- actions
@@ -29663,7 +29633,8 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     .la-isl.on { display: block; }
     #leftIsland > .la-isl { position: absolute; left: 0; top: 0; translate: 0 274px; width: min(416px, calc(100vw - 24px)); padding: 0 10px 10px; z-index: 11; } /* under the calendar card (LEFT_HEIGHT_CALENDAR) */
     #leftIsland.has-music > .la-isl { translate: 0 146px; } /* under the player (LEFT_HEIGHT_MUSIC) */
-    #leftIsland.expanded > .la-isl { transition: translate calc(0.34s * var(--spring-dur-scale)) var(--smooth-ease); } /* music starts / stops while open: the list goes along */
+    /* Round 62: music starts / stops while the island is open. The card on top fades over to the other one while the list rides on the island's own height spring */
+    .left-expanded-inner > .card-leaving { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; }
     #fusionExpandedBody > .la-isl { padding: 0; }
     .la-isl-head { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-top: 1px solid var(--la-track); }
     .la-isl-head .task-title { font-size: 12px; font-weight: 700; }
