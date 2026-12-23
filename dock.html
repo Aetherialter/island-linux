@@ -26,9 +26,9 @@
       --in-oklab: ;
       --glass-bg: linear-gradient(
         168deg,
-        rgba(17, 19, 25, 0.94) 0%,
-        rgba(10, 11, 15, 0.97) 58%,
-        rgba(5, 6, 9, 0.99) 100%
+        rgba(17, 19, 25, 0.95) 0,
+        rgba(12, 13, 18, 0.97) 260px,
+        rgba(6, 7, 10, 0.99) 620px
       );
       --glass-card: linear-gradient(
         155deg,
@@ -60,9 +60,9 @@
         --in-oklab: in oklab;
         --glass-bg: linear-gradient(
           168deg var(--in-oklab),
-          rgba(17, 19, 25, 0.94) 0%,
-          rgba(10, 11, 15, 0.97) 58%,
-          rgba(5, 6, 9, 0.99) 100%
+          rgba(17, 19, 25, 0.95) 0,
+          rgba(12, 13, 18, 0.97) 260px,
+          rgba(6, 7, 10, 0.99) 620px
         );
         --glass-card: linear-gradient(
           155deg var(--in-oklab),
@@ -406,9 +406,9 @@
       border-radius: inherit;
       background: linear-gradient(
         155deg var(--in-oklab),
-        rgba(255, 255, 255, 0.07) 0%,
-        rgba(255, 255, 255, 0.015) 28%,
-        transparent 56%
+        rgba(255, 255, 255, 0.07) 0,
+        rgba(255, 255, 255, 0.015) 60px,
+        transparent 130px
       );
       mix-blend-mode: screen;
       pointer-events: none;
@@ -4579,6 +4579,8 @@
       border-radius: 27px; transform-origin: 0 0; pointer-events: auto; contain: layout paint;
     }
     #tbShell.is-animating { transition: none !important; }
+    #desktopRoot .tb-root.idle-dim #tbShell { opacity: var(--idle-op, 0.72); transition: opacity calc(0.55s * var(--spring-dur-scale)) var(--smooth-ease); }
+    .island-anchor.idle-dim #wallSkin { opacity: var(--idle-op, 0.72); }
     .tb-apron { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; transform-origin: 0 0; }
     .tb-root[data-mode="bottom"] .tb-apron { pointer-events: auto; }
     .tb-layer { position: absolute; left: 0; top: 0; width: 0; height: 0; }
@@ -4964,9 +4966,9 @@
     .win-desktop.wp-cream::before, .win-desktop.wp-cream::after { opacity: 0 !important; }
 
     #desktopRoot.glass-cream {
-      --cr-fill: rgba(250, 246, 238, 0.94);
+      --cr-fill: rgba(250, 246, 238, 0.96); /* Round 64: one surface colour — pills, open cards, panels */
       --cr-fill-solid: #faf6ee;
-      --cr-fill-exp: rgba(251, 248, 242, 0.97);
+      --cr-fill-exp: var(--cr-fill);
       --cr-card: #f2ebdf;
       --cr-card-hover: #ece3d4;
       --cr-card-light: #fffdf9;
@@ -5022,7 +5024,7 @@
       -webkit-backdrop-filter: none;
     }
     #desktopRoot.glass-cream .morph-island::before {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 38%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0, rgba(255, 255, 255, 0) 15px); /* px, not %: a tall card must not come out whiter than a pill */
       mix-blend-mode: normal;
       opacity: 0.6;
     }
@@ -5481,7 +5483,7 @@
       --nt-track: rgba(255, 255, 255, 0.10);
     }
     #desktopRoot.glass-cream .nt-deck, #desktopRoot.glass-cream #ntToast {
-      --nt-bg: #fbf8f2;
+      --nt-bg: var(--cr-fill-solid);
       --nt-line: rgba(92, 70, 40, 0.13);
       --nt-text: var(--cr-text, #2e2924);
       --nt-text-2: var(--cr-text-2, #5b5349);
@@ -7097,7 +7099,7 @@
 
     /* ===== Round 58: legibility + leftover cool colours on cream, see-through pills readable on light wallpaper ===== */
     #desktopRoot.glass-cream { --idle-op: 0.88; }
-    #desktopRoot.glass-cream :is(#pillTimeDate, .term-pill-path, #termPillStatusMeta) { color: var(--cr-text-2); }
+    #desktopRoot.glass-cream :is(#pillTimeDate, .term-pill-path, #termPillStatusMeta, .task-lbl) { color: var(--cr-text-2); }
     #desktopRoot.glass-cream #termPanelWindowList .text-slate-500 { color: #6b6256; }
     #desktopRoot.glass-cream :is(#tabMailCount, #tabNotifCount) { opacity: 1; }
     #desktopRoot.glass-cream #paneControl .cc-conn-dot { opacity: 1; }
@@ -7138,25 +7140,31 @@
     #desktopRoot.glass-cream .right-drag-tear-hint { border-color: rgba(201, 113, 77, 0.32); }
 
     /* 清透: collapsed pills carry a smoked tint, so white text holds on bright wallpaper. Still see-through. */
-    #desktopRoot.glass-clear .morph-island:not(.expanded),
+    /* Round 64: open cards wear the same tint and the same top light (in px) — only the blur behind them is stronger, for the small text. */
+    #desktopRoot.glass-clear .morph-island,
     #desktopRoot.glass-clear .hud-island {
-      background: linear-gradient(
-        158deg var(--in-oklab),
-        rgba(38, 50, 74, 0.34) 0%,
-        rgba(15, 23, 42, 0.40) 46%,
-        rgba(30, 41, 64, 0.36) 100%
-      );
-      backdrop-filter: blur(var(--lg-blur)) saturate(140%) brightness(0.74) contrast(1.04);
-      -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(140%) brightness(0.74) contrast(1.04);
+      background: rgba(20, 28, 46, 0.46);
+      backdrop-filter: blur(var(--lg-blur)) saturate(140%) brightness(0.74);
+      -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(140%) brightness(0.74);
     }
     #desktopRoot.glass-clear.lg-refract-on .morph-island:not(.expanded),
     #desktopRoot.glass-clear.lg-refract-on .hud-island {
-      backdrop-filter: url(#lgRefractPill) blur(var(--lg-blur)) saturate(140%) brightness(0.74) contrast(1.04);
-      -webkit-backdrop-filter: url(#lgRefractPill) blur(var(--lg-blur)) saturate(140%) brightness(0.74) contrast(1.04);
+      backdrop-filter: url(#lgRefractPill) blur(var(--lg-blur)) saturate(140%) brightness(0.74);
+      -webkit-backdrop-filter: url(#lgRefractPill) blur(var(--lg-blur)) saturate(140%) brightness(0.74);
     }
+    #desktopRoot.glass-clear .morph-island.expanded {
+      backdrop-filter: blur(calc(var(--lg-blur) + 12px)) saturate(140%) brightness(0.74);
+      -webkit-backdrop-filter: blur(calc(var(--lg-blur) + 12px)) saturate(140%) brightness(0.74);
+    }
+    #desktopRoot.glass-clear .morph-island::before {
+      background:
+        radial-gradient(144px 50px at 26px 0, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.08) 36%, transparent 66%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0, rgba(255, 255, 255, 0.02) 9px, transparent 22px, transparent calc(100% - 18px), rgba(255, 255, 255, 0.09) 100%);
+    }
+    #desktopRoot.glass-clear #leftIsland .cal-card { --cal-dim: rgba(248, 250, 252, 0.8); }
     #desktopRoot.glass-clear { --idle-op: 0.86; }
     #desktopRoot.glass-clear :is(.term-dock-expand-btn, #leftDrawer .ld-sec-sub) { color: rgba(248, 250, 252, 0.88); }
-    #desktopRoot.glass-clear .morph-island:not(.expanded) :is(.text-slate-300, .text-slate-400, .text-slate-400\/85, .text-slate-500, .term-pill-path, .term-pill-kbd, #termPillStatusMeta, #pillTimeDate) { color: rgba(248, 250, 252, 0.94); }
+    #desktopRoot.glass-clear .morph-island:not(.expanded) :is(.text-slate-300, .text-slate-400, .text-slate-400\/85, .text-slate-500, .term-pill-path, .term-pill-kbd, #termPillStatusMeta, #pillTimeDate, .task-lbl) { color: rgba(248, 250, 252, 0.94); }
 
     /* Unread hint at the left end of the right capsule (upright bar: between battery and tray) */
     #pillMailGroup { transition: opacity calc(0.14s * var(--spring-dur-scale)) var(--smooth-ease); }
@@ -7443,8 +7451,8 @@
         <button type="button" id="taskPill" class="task-pill" aria-label="实时活动 · 点击展开全部任务">
           <span class="task-ring"><svg viewBox="0 0 30 30" aria-hidden="true"><circle class="task-track" cx="15" cy="15" r="13"/><circle class="task-run" cx="15" cy="15" r="13"/></svg>
             <span class="task-ico"><span class="task-glyph"></span><span class="task-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12.5 4 4 8-9"/></svg></span></span></span>
-          <span class="task-val mono">0%</span>
-          <span class="task-n-badge mono"><span>+1</span></span>
+          <span class="task-val mono text-xs font-semibold text-white"><span>0%</span></span>
+          <span class="task-lbl text-[11px] text-slate-400"><span>下载</span></span>
         </button>
       </div>
       <div id="taskFusedIsland" class="morph-island fused-super-island is-shell-hidden" role="region" aria-label="实时活动与时间音乐联合条" title="点击展开 · 向外拽开分离">
@@ -7453,8 +7461,8 @@
           <span class="fusion-pill-zone task-cap-zone inline-flex items-center shrink-0">
             <span class="task-ring"><svg viewBox="0 0 30 30" aria-hidden="true"><circle class="task-track" cx="15" cy="15" r="13"/><circle class="task-run" cx="15" cy="15" r="13"/></svg>
               <span class="task-ico"><span class="task-glyph"></span><span class="task-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12.5 4 4 8-9"/></svg></span></span></span>
-            <span class="task-val mono text-[11px] font-semibold text-white">0%</span>
-            <span class="task-n-badge mono"><span>+1</span></span>
+            <span class="task-val mono text-xs font-semibold text-white"><span>0%</span></span>
+            <span class="task-lbl text-[11px] text-slate-400"><span>下载</span></span>
           </span>
           <span class="task-cap-div w-[1px] h-4 bg-white/15 shrink-0"></span>
           <div class="fusion-pill-zone task-cap-host inline-flex items-center min-w-0 flex-1"></div>
@@ -13912,7 +13920,7 @@ function createDragController({
 
   function abort({ blockClick = true } = {}) {
     const wasMoved = gesture.moved;
-    if (blockClick) gesture.clickBlockUntil = performance.now() + clickBlockMs;
+    if (blockClick) { gesture.held = true; gesture.clickBlockUntil = Infinity; } // the button is still down: blocked until it is let go
     gesture.active = false;
     gesture.source = null;
     gesture.moved = false;
@@ -13947,7 +13955,9 @@ function createDragController({
     if (onDragMove) onDragMove(gesture, rawDelta, e);
   });
 
+  lifecycle.listen(window, 'pointerdown', () => { if (gesture.held) { gesture.held = false; gesture.clickBlockUntil = 0; } }, true); // the release was missed (outside the window)
   function finish(e) {
+    if (gesture.held) { gesture.held = false; gesture.clickBlockUntil = performance.now() + clickBlockMs; }
     if (!gesture.active || (e && gesture.pointerId !== null && e.pointerId !== gesture.pointerId)) return;
     const snapshot = {
       source: gesture.source,
@@ -14090,18 +14100,21 @@ function createLiquidField() {
     let deg = 180;
     if (/^(-?[\d.]+deg|to |in )/.test(parts[0])) { const d = parts.shift().match(/(-?[\d.]+)deg/); if (d) deg = parseFloat(d[1]); }
     const stops = parts.map((p, i) => {
-      const at = p.match(/\s(-?[\d.]+)%$/);
-      return { color: at ? p.slice(0, at.index) : p, at: Math.min(1, Math.max(0, at ? at[1] / 100 : i / Math.max(1, parts.length - 1))) };
+      const at = p.match(/\s(-?[\d.]+)(%|px)$/);
+      return { color: at ? p.slice(0, at.index) : p, at: at && at[2] === 'px' ? +at[1] : Math.min(1, Math.max(0, at ? at[1] / 100 : i / Math.max(1, parts.length - 1))), px: Boolean(at && at[2] === 'px') };
     });
-    return stops.length > 1 ? { rad: deg * Math.PI / 180, stops } : null;
+    const len = stops.length > 1 && stops[stops.length - 1].px ? stops[stops.length - 1].at : 0; // px stops: a line of fixed length from the starting corner
+    if (len) stops.forEach((x) => { x.at = Math.min(1, x.px ? x.at / len : x.at); });
+    return stops.length > 1 ? { rad: deg * Math.PI / 180, stops, len } : null;
   }
-  function fillStyle(minX, minY, maxX, maxY) {
+  function fillStyle(ctx, minX, minY, maxX, maxY) {
     if (!mat.gradient) return mat.fill;
-    const { rad, stops } = mat.gradient;
+    const { rad, stops, len } = mat.gradient;
     const sx = Math.sin(rad); const sy = -Math.cos(rad);
     const half = (Math.abs((maxX - minX) * sx) + Math.abs((maxY - minY) * sy)) / 2;
     const cx = (minX + maxX) / 2; const cy = (minY + maxY) / 2;
-    const g = ctx.createLinearGradient(cx - sx * half, cy - sy * half, cx + sx * half, cy + sy * half);
+    const x0 = cx - sx * half; const y0 = cy - sy * half; const L = len || half * 2;
+    const g = ctx.createLinearGradient(x0, y0, x0 + sx * L, y0 + sy * L);
     for (const s of stops) g.addColorStop(s.at, s.color);
     return g;
   }
@@ -14126,10 +14139,15 @@ function createLiquidField() {
     const gradient = parseGradient(cs.backgroundImage);
     let fill = cs.backgroundColor;
     if (!fill || fill === 'rgba(0, 0, 0, 0)' || fill === 'transparent') fill = cream ? 'rgba(250,246,238,0.94)' : 'rgba(16,18,24,0.9)';
+    // a canvas cannot darken what is behind it the way backdrop-filter does: fold that brightness into the colour
+    const dark = +((cs.backdropFilter || '').match(/brightness\(([\d.]+)\)/) || [])[1] || 1;
+    const c = !gradient && dark < 1 && fill.match(/[\d.]+/g);
+    if (c) { const al = +(c[3] ?? 1); const a2 = 1 - dark * (1 - al); fill = `rgba(${[0, 1, 2].map((i) => Math.round(c[i] * al / a2)).join(',')},${a2.toFixed(3)})`; }
     const next = {
       fill, gradient, shadows, border: cs.borderTopColor, grain: null, grainAlpha: parseFloat(grain.opacity) || 0,
       grainBlend: grain.mixBlendMode === 'normal' ? 'source-over' : grain.mixBlendMode,
-      hi: cream ? { a: 0.33, stop: 0.38 } : { a: gradient ? 0 : 0.07, stop: 0.56 },
+      // the islands' own top light (.morph-island::before), in px as well
+      hi: cream ? { deg: 180, stops: [[0, 0.33], [15, 0]] } : root.classList.contains('glass-clear') ? { deg: 180, stops: [[0, 0.24], [9, 0.02], [22, 0]], glow: { x: 26, rx: 144, ry: 50, stops: [[0, 0.36], [0.36, 0.08], [0.66, 0]] } } : { deg: 155, stops: [[0, 0.07], [60, 0.015], [130, 0]] },
     };
     const url = (grain.backgroundImage.match(/url\("?([^")]+)"?\)/) || [])[1];
     if (url) {
@@ -14155,7 +14173,7 @@ function createLiquidField() {
     if (j) j.phase = 'off';
     if (specs.delete(key)) schedule();
   }
-  function endAll() { joints.forEach((_, key) => end(key)); }
+  function endAll() { joints.forEach((_, key) => end(key)); wallEnd(); }
   const active = (key) => Boolean(joints.get(key) && joints.get(key).phase !== 'off');
   const merging = (key) => Boolean(joints.get(key) && joints.get(key).phase === 'merge');
 
@@ -14416,17 +14434,31 @@ function createLiquidField() {
       ctx.restore();
     }
     ctx.restore();
-    ctx.fillStyle = fillStyle(minX, minY, maxX, maxY);
+    skin(ctx, path, { minX, maxX, minY, maxY }, { x: minX, y: minY, w: maxX - minX, h: maxY - minY }, frame, shape.pieces);
+  }
+  // fill, top light, grain, inner light and rim of one silhouette; `b` places the gradients, `area` is what gets covered
+  function skin(ctx, path, b, area, frame, pieces, veil = null) {
+    const { minY, maxY } = b;
+    ctx.fillStyle = fillStyle(ctx, b.minX, minY, b.maxX, maxY);
     ctx.fill(path);
     ctx.save();
     ctx.clip(path);
-    const hi = ctx.createLinearGradient(0, minY, 0, minY + (maxY - minY) * mat.hi.stop);
-    hi.addColorStop(0, `rgba(255,255,255,${mat.hi.a})`); hi.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = hi; ctx.fillRect(minX, minY, maxX - minX, maxY - minY);
+    const hr = mat.hi.deg * Math.PI / 180; const hl = mat.hi.stops[mat.hi.stops.length - 1][0];
+    const hi = ctx.createLinearGradient(b.minX, minY, b.minX + Math.sin(hr) * hl, minY - Math.cos(hr) * hl);
+    for (const [at, al] of mat.hi.stops) hi.addColorStop(at / hl, `rgba(255,255,255,${al})`);
+    ctx.fillStyle = hi; ctx.fillRect(area.x, area.y, area.w, area.h);
+    const gl = mat.hi.glow;
+    if (gl) { // clear glass: the soft oval light near the upper left end
+      ctx.save(); ctx.translate(b.minX + gl.x, minY); ctx.scale(1, gl.ry / gl.rx);
+      const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, gl.rx);
+      for (const [at, al] of gl.stops) rg.addColorStop(at, `rgba(255,255,255,${al})`);
+      ctx.fillStyle = rg; ctx.fillRect(-gl.rx, -gl.rx, gl.rx * 2, gl.rx * 2); ctx.restore();
+    }
+    if (veil) { ctx.fillStyle = veil; ctx.fillRect(area.x, area.y, area.w, area.h); }
     if (mat.grain && mat.grainAlpha > 0) {
       ctx.save();
       ctx.globalAlpha = mat.grainAlpha; ctx.globalCompositeOperation = mat.grainBlend;
-      ctx.fillStyle = ctx.createPattern(mat.grain, 'repeat'); ctx.fillRect(minX, minY, maxX - minX, maxY - minY);
+      ctx.fillStyle = ctx.createPattern(mat.grain, 'repeat'); ctx.fillRect(area.x, area.y, area.w, area.h);
       ctx.restore();
     }
     for (const s of mat.shadows) {
@@ -14437,7 +14469,7 @@ function createLiquidField() {
       ctx.save(); ctx.clip(rim); ctx.fillStyle = s.color; ctx.fill(band, 'evenodd'); ctx.restore();
     }
     ctx.strokeStyle = mat.border; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke(path);
-    for (const p of shape.pieces) {
+    for (const p of pieces) {
       if (!p.rim || !(p.rimA > 0.01)) continue;
       ctx.save();
       ctx.beginPath(); ctx.rect(p.x - 1, minY - 1, p.w + 2, maxY - minY + 2); ctx.clip();
@@ -14447,9 +14479,221 @@ function createLiquidField() {
     ctx.restore();
   }
 
+  /* ---- Round 63: the wall joint — a drop leaving the side of an OPEN card. Pill and card are two distance fields
+     melted by a smooth union: the card's corner swells, a neck forms, thins and snaps, both tips spring back. The card
+     keeps its own surface; a small canvas on top of its edge draws only the drop, the neck and the opened rim. ---- */
+  const WALL_K = 44; const WALL_SNAP = 14; // reach of the melt / gap at which the neck lets go
+  const wall = { on: false, phase: 'off', k: 0, kv: 0, jx: 0, jv: 0, t: 0, gap: 0, min: 0, peak: 0, prog: 0, spec: null };
+  let wc = null; let wx = null; let wcW = 0; let wcH = 0;
+  function wallShow(spec) { // spec: { pill, card } in anchor-local px, anchor (viewport), els, host, prog 0→1
+    const g = spec.card.x - (spec.pill.x + spec.pill.w);
+    if (!wall.on) {
+      const late = !spec.hold && spec.prog > 0.9 && g > 5; // the drop is already out: nothing to tear
+      Object.assign(wall, { on: true, phase: late ? 'split' : 'joined', k: 0, kv: 0, jx: 0, jv: 0, t: 0, min: g, peak: g });
+      if (!mat) readMaterial(); // kept fresh by the theme observer; not read inside a frame
+    }
+    if (spec.hold && wall.phase === 'split') { wall.phase = 'joined'; wall.kv = 0; }
+    wall.gap = g; wall.prog = spec.prog;
+    if (g < wall.min) { wall.min = g; wall.peak = g; } else wall.peak = Math.max(wall.peak, g);
+    wall.spec = spec;
+    schedule();
+  }
+  function wallEnd() { if (!wall.on) return; wall.on = false; wall.phase = 'off'; wall.spec = null; schedule(); }
+  function wallStep(dt, profile) {
+    if (!wall.on) return false;
+    const h = Math.min(0.032, Math.max(0, dt)) / 2; // two half steps: stiff springs stay smooth at 60 Hz too
+    for (let i = 0; i < 2 && wall.on; i++) {
+      wall.t += h;
+      if (wall.phase === 'joined') {
+        const g = wall.gap;
+        const want = WALL_K * (1 - 0.32 * smooth(2, WALL_SNAP, g));
+        wall.k += (want - wall.k) * Math.min(1, h * 26 * profile.speedScale);
+        if (!wall.spec.hold && (g > WALL_SNAP || (g > 5 && g < wall.peak - 0.6) || (wall.prog > 0.985 && wall.t > 0.12))) {
+          wall.phase = 'split'; wall.kv = -wall.k * 7;
+          wall.jx = 0; wall.jv = profile.jellyAmp * Math.sqrt(profile.jellyStiffness) * 1.5;
+        }
+      } else {
+        const K = profile.rubberStiffness * 1.5; const C = 2 * Math.sqrt(K) * 0.92;
+        wall.kv += (-K * wall.k - C * wall.kv) * h; wall.k = Math.max(0, wall.k + wall.kv * h);
+        wall.jv += (-profile.jellyStiffness * wall.jx - profile.jellyDamping * wall.jv) * h; wall.jx += wall.jv * h;
+        if (wall.k < 0.4 && Math.abs(wall.jx) < 0.006 && Math.abs(wall.jv) < 0.12) { wallEnd(); return false; }
+      }
+    }
+    return true;
+  }
+  // signed distance to a rounded box; its outward normal is left in nX / nY
+  let nX = 0; let nY = 0;
+  function boxDist(px, py, b) {
+    const dx = px - b.cx; const dy = py - b.cy;
+    const qx = Math.abs(dx) - b.hw + b.r; const qy = Math.abs(dy) - b.hh + b.r;
+    if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy) || 1; nX = (dx < 0 ? -qx : qx) / l; nY = (dy < 0 ? -qy : qy) / l; return l - b.r; }
+    if (qx > qy) { nX = dx < 0 ? -1 : 1; nY = 0; return qx - b.r; }
+    nX = 0; nY = dy < 0 ? -1 : 1; return qy - b.r;
+  }
+  function melt(px, py, A, B, k) { // smooth union that only swells where the two outlines face or cross (none where they run along each other)
+    const a = boxDist(px, py, A); const ax = nX; const ay = nY;
+    const b = boxDist(px, py, B);
+    const m = Math.min(a, b);
+    const kk = k * (1 - (ax * nX + ay * nY)) / 2;
+    if (kk < 0.05) return m;
+    const h = Math.max(kk - Math.abs(a - b), 0) / kk;
+    return m - h * h * kk / 4;
+  }
+  function contour(A, B, k, x0, y0, nx, ny, st) { // marching squares → closed loops
+    const f = new Float32Array(nx * ny);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const rim = i === 0 || j === 0 || i === nx - 1 || j === ny - 1;
+      const v = melt(x0 + i * st, y0 + j * st, A, B, k);
+      f[j * nx + i] = rim ? Math.max(v, 0.5) : v;
+    }
+    const next = new Map(); const pt = new Map(); // edge id: horizontal 2n, vertical 2n + 1
+    const edge = (n, vert) => {
+      const id = n * 2 + (vert ? 1 : 0);
+      if (!pt.has(id)) {
+        const m = n + (vert ? nx : 1); const t = f[n] / (f[n] - f[m]);
+        const i = n % nx; const j = (n - i) / nx;
+        pt.set(id, vert ? [x0 + i * st, y0 + (j + t) * st] : [x0 + (i + t) * st, y0 + j * st]);
+      }
+      return id;
+    };
+    for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+      const n = j * nx + i;
+      const c = (f[n] < 0 ? 1 : 0) | (f[n + 1] < 0 ? 2 : 0) | (f[n + nx + 1] < 0 ? 4 : 0) | (f[n + nx] < 0 ? 8 : 0);
+      if (c === 0 || c === 15) continue;
+      const T = () => edge(n, false); const R = () => edge(n + 1, true); const D = () => edge(n + nx, false); const L = () => edge(n, true);
+      // the inside stays on the right of the walk
+      if (c === 1) next.set(L(), T()); else if (c === 2) next.set(T(), R()); else if (c === 3) next.set(L(), R());
+      else if (c === 4) next.set(R(), D()); else if (c === 6) next.set(T(), D()); else if (c === 7) next.set(L(), D());
+      else if (c === 8) next.set(D(), L()); else if (c === 9) next.set(D(), T()); else if (c === 11) next.set(D(), R());
+      else if (c === 12) next.set(R(), L()); else if (c === 13) next.set(R(), T()); else if (c === 14) next.set(T(), L());
+      else if (c === 5) { next.set(L(), T()); next.set(R(), D()); } else if (c === 10) { next.set(T(), R()); next.set(D(), L()); }
+    }
+    const path = new Path2D();
+    while (next.size) {
+      const start = next.keys().next().value; let id = start; let first = true;
+      do {
+        const p = pt.get(id);
+        if (first) path.moveTo(p[0], p[1]); else path.lineTo(p[0], p[1]);
+        first = false;
+        const to = next.get(id); next.delete(id); id = to;
+      } while (id !== undefined && id !== start);
+      path.closePath();
+    }
+    return path;
+  }
+  function wallCanvas() {
+    if (wc) return;
+    wc = document.createElement('canvas'); wc.id = 'wallSkin'; wc.setAttribute('aria-hidden', 'true');
+    document.getElementById('islandAnchor').appendChild(wc);
+    wx = wc.getContext('2d');
+  }
+  function warmWall() { // once, while idle: canvas, shadow and grain are ready before the first drop
+    if (wc || !mat || !document.getElementById('islandAnchor')) return;
+    wallCanvas();
+    wall.spec = { pill: { x: -300, y: 0, w: 108, h: 40 }, card: { x: -186, y: 0, w: 416, h: 274, r: 24 }, anchor: { x: 640, y: 14 }, z: 26, els: [], rim: '' };
+    wall.k = 30; wall.gap = 6; wall.jx = 0; paintWall();
+    // and the pill-sized host (the last task drawn into the closed time island), a step per idle moment
+    let i = 0; const spec = wall.spec; wall.spec = null; wall.k = 0;
+    const step = () => {
+      if (wall.on) return;
+      wall.spec = { ...spec, pill: { x: -294 + 22 * i, y: 0, w: 108 - 11 * i, h: 38 }, card: { x: -186, y: 0, w: 222, h: 40, r: 20 } }; wall.k = 44; wall.gap = 0; paintWall();
+      wall.spec = null; wall.k = 0;
+      if (++i < 5) setTimeout(() => (window.requestIdleCallback || setTimeout)(step), 60);
+    };
+    setTimeout(() => (window.requestIdleCallback || setTimeout)(step), 60);
+  }
+  function paintWall() {
+    const { pill, card, anchor, z } = wall.spec;
+    wallCanvas();
+    if (!mat) return;
+    // the drop rings like jelly after the snap: most of the give is on the side that was pulled
+    const jx = Math.max(-0.12, Math.min(0.12, wall.jx)); const dw = jx * Math.min(100, pill.w);
+    const out = Math.max(0, -dw * 0.7); const room = Math.max(0, wall.gap - 4); const cut = out > room ? room / out : 1;
+    const pw = pill.w - dw * cut; const ph = pill.h * (1 + 0.6 * jx);
+    const px = pill.x + dw * 0.3 * cut; const cy = pill.y + pill.h / 2;
+    const A = { cx: px + pw / 2, cy, hw: pw / 2, hh: ph / 2, r: Math.min(ph, pw) / 2 };
+    const B = { cx: card.x + card.w / 2, cy: card.y + card.h / 2, hw: card.w / 2, hh: card.h / 2, r: Math.min(card.r, card.h / 2) };
+    const st = 2; const REACH = 48; // how far along the card's edges the melt can be seen
+    const x0 = Math.min(px, card.x) - 10; const y0 = Math.min(cy - ph / 2, card.y) - 12;
+    const nx = Math.ceil((card.x + REACH - x0) / st) + 1; const ny = Math.ceil((Math.max(cy + ph / 2, card.y + Math.min(card.h, 40)) + 40 - y0) / st) + 1;
+    const path = contour(A, B, wall.k, x0, y0, nx, ny, st);
+    const x1 = x0 + (nx - 1) * st; const y1 = y0 + (ny - 1) * st;
+    // the card's own area, let in by its 1px rim exactly where the melt runs past it (so no line is left across the neck)
+    const own = new Path2D(); const inset = (x, y, ux, uy) => {
+      const e = 2.3 * smooth(0.15, 1.6, -melt(x, y, A, B, wall.k));
+      return [x + ux * e, y + uy * e];
+    };
+    const cl = card.x; const ct = card.y; const cr = B.r; const far = x1 + 40; const low = Math.min(y1 + 20, card.y + card.h - cr);
+    const cb = ct + card.h; const long = low < y1; // the lower left corner is inside the window (pills, the small player)
+    own.moveTo(far, ct);
+    for (let x = Math.min(x1, cl + card.w - cr); x > cl + cr; x -= 2) own.lineTo(...inset(x, ct, 0, 1));
+    for (let i = 0; i <= 18; i++) { const a = (i / 18) * Math.PI / 2; const ux = Math.sin(a); const uy = Math.cos(a); own.lineTo(...inset(cl + cr - cr * ux, ct + cr - cr * uy, ux, uy)); }
+    for (let y = ct + cr + 2; y < low; y += 2) own.lineTo(...inset(cl, y, 1, 0));
+    if (long) {
+      for (let i = 0; i <= 18; i++) { const a = (i / 18) * Math.PI / 2; const ux = Math.cos(a); const uy = -Math.sin(a); own.lineTo(...inset(cl + cr - cr * ux, cb - cr - cr * uy, ux, uy)); }
+      for (let x = cl + cr + 2; x < Math.min(x1, cl + card.w - cr); x += 2) own.lineTo(...inset(x, cb, 0, -1));
+      own.lineTo(far, cb);
+    } else { own.lineTo(cl, low + 40); own.lineTo(far, low + 40); }
+    own.closePath();
+    // canvas: whole device pixels in the viewport
+    const dpr = window.devicePixelRatio || 1;
+    const L = Math.floor(anchor.x + x0 - 58) - anchor.x; const T = Math.floor(anchor.y + y0 - 14) - anchor.y;
+    const W = Math.ceil((x1 - L + 4) / 64) * 64; const Hh = Math.ceil((y1 - T + 60) / 32) * 32;
+    if (W > wcW || Hh > wcH || wc.width !== Math.round(wcW * dpr)) {
+      wcW = Math.max(wcW, W); wcH = Math.max(wcH, Hh);
+      wc.width = Math.round(wcW * dpr); wc.height = Math.round(wcH * dpr);
+      wc.style.width = `${wcW}px`; wc.style.height = `${wcH}px`;
+    }
+    wc.style.transform = `translate3d(${L}px, ${T}px, 0)`; wc.style.zIndex = z;
+    wx.setTransform(1, 0, 0, 1, 0, 0); wx.clearRect(0, 0, wc.width, wc.height);
+    wx.setTransform(dpr, 0, 0, dpr, -L * dpr, -T * dpr);
+    const frame = () => { const f = new Path2D(); f.rect(L, T, wcW, wcH); return f; };
+    wx.save();
+    const free = frame(); free.addPath(own); wx.clip(free, 'evenodd');
+    // the drop's own shadow grows in as it comes out from under the card
+    const shade = smooth(0.1, 0.95, (card.x - px) / Math.max(1, pw));
+    if (shade > 0.01) {
+      wx.save();
+      const outside = frame(); outside.addPath(path); wx.clip(outside, 'evenodd');
+      const body = new Path2D(); body.roundRect(px, cy - ph / 2, pw, ph, A.r);
+      const FAR = 20000;
+      wx.globalAlpha = shade;
+      for (let i = mat.shadows.length - 1; i >= 0; i--) {
+        const s = mat.shadows[i]; if (s.inset) continue;
+        wx.save();
+        wx.shadowColor = s.color; wx.shadowBlur = s.blur * dpr; wx.shadowOffsetX = (s.x + FAR) * dpr; wx.shadowOffsetY = s.y * dpr;
+        wx.translate(-FAR, 0); wx.fillStyle = '#000'; wx.fill(body);
+        wx.restore();
+      }
+      wx.restore();
+    }
+    const win = new Path2D(); win.rect(x0 + st, y0 + st, x1 - x0 - 2 * st, y1 - y0 - 2 * st); wx.clip(win);
+    // pill and card share one colour; only the dark theme's corner light differs (each starts its own), so it runs across the neck
+    wall.veil = null;
+    if (mat.hi.deg === 155) {
+      const veil = wx.createLinearGradient(cl - 40, 0, cl + 1, 0);
+      for (const t of [0, 0.25, 0.5, 0.75, 1]) veil.addColorStop(t, `rgba(255,255,255,${0.045 * t * t * (3 - 2 * t)})`);
+      wall.veil = veil;
+    } else if (mat.hi.glow) { // clear glass lets the card's own shadow through: lift it where the neck lies on it
+      const lift = smooth(50, 140, card.h) * 0.6 + 0.4; const veil = wx.createLinearGradient(cl - 30, 0, cl + 1, 0);
+      for (const t of [0, 0.4, 0.7, 0.88, 1]) veil.addColorStop(t, `rgba(255,248,236,${0.15 * lift * t * t * t})`);
+      wall.veil = veil;
+    }
+    const rim = wall.spec.rim && wall.spec.rim.match(/[\d.]+/g); // the playing card's album colour
+    if (rim && rim.length >= 3) {
+      const veil = wx.createLinearGradient(cl - 30, 0, cl + 1, 0); const edge = wx.createLinearGradient(cl - 30, 0, cl + 1, 0);
+      for (const t of [0, 0.25, 0.5, 0.75, 1]) { const e = t * t * (3 - 2 * t); veil.addColorStop(t, `rgba(${rim[0]},${rim[1]},${rim[2]},${0.12 * e * smooth(50, 140, card.h)})`); edge.addColorStop(t, `rgba(${rim[0]},${rim[1]},${rim[2]},${(rim[3] ?? 1) * e})`); }
+      wall.veil = veil; wall.edge = edge;
+    } else wall.edge = null;
+    skin(wx, path, { minX: px, maxX: px + pw, minY: cy - ph / 2, maxY: cy + ph / 2 }, { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, frame, [], wall.veil);
+    if (wall.edge) { wx.clip(path); wx.strokeStyle = wall.edge; wx.lineWidth = 2; wx.stroke(path); }
+    wx.restore();
+  }
+
   function flush() {
     queued = false;
     const next = new Set(); let dim = false;
+    if (wall.on && wall.spec) wall.spec.els.forEach((el) => el && next.add(el));
     specs.forEach((s) => { s.els.forEach((el) => el && next.add(el)); dim = dim || s.dim; });
     if (specs.size) {
       paint();
@@ -14458,6 +14702,7 @@ function createLiquidField() {
     } else if (canvas) canvas.style.visibility = 'hidden';
     next.forEach((el) => { if (!skinned.has(el)) el.classList.add('lq-skinned'); });
     const gone = [...skinned].filter((el) => !next.has(el));
+    if (wall.on && wall.spec) { paintWall(); if (wc) wc.style.visibility = 'visible'; } else if (wc) wc.style.visibility = 'hidden';
     if (gone.length) { // hand the material back without letting the islands' shadow transition fade it in
       gone.forEach((el) => { el.classList.add('lq-noanim'); el.classList.remove('lq-skinned'); });
       requestAnimationFrame(() => requestAnimationFrame(() => gone.forEach((el) => el.classList.remove('lq-noanim'))));
@@ -14468,9 +14713,10 @@ function createLiquidField() {
 
   if (typeof window !== 'undefined') {
     setTimeout(readMaterial, 0);
+    setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { if (!wall.on) warmWall(); }), 900);
     window.__liquid = { state: () => [...specs.keys()], shapes: () => [...specs.entries()].map(([k, s]) => ({ k, A: s.A, B: s.B, floor: s.floor, conn: s.conn, tau: s.tau, wob: s.wob })) }; // read by the recording scripts
   }
-  return { tear, merge, end, endAll, step, show, active, merging };
+  return { tear, merge, end, endAll, step, show, active, merging, wallShow, wallStep, wallEnd };
 }
 
 // A tear is ONE spring: the fusion spring itself, underdamped on the selected preset. Its overshoot past "apart" is the
@@ -14593,10 +14839,10 @@ function initCenterIsland({ H, services, apis }) {
     // Round 39: the task island (实时活动) is one more centre island — same springs, renderer, drag controller, open/close.
     const taskEl = $('taskIsland');
     const taskFusedEl = $('taskFusedIsland');
-    const TASK_W = 92;            // collapsed
+    const TASK_W = 108;           // collapsed
     const TASK_EXPANDED_W = 300;  // open (grows left / down from its top-right corner)
     const TASK_GAP = 8;           // rest gap to its host (same as left ↔ proxy)
-    const TASK_ZONE = 86;         // its zone inside the fused capsule
+    const TASK_ZONE = 100;        // its zone inside the fused capsule
     const taskState = { shown: false, fused: false, leaving: false, opening: false };
     const leftExpandedInner = $('leftExpandedInner');
     const nodeDomMap = new Map();
@@ -14865,7 +15111,7 @@ function initCenterIsland({ H, services, apis }) {
         bumpSpring.active ||
         leftRubber.active ||
         fusionRubber.active ||
-        taskShowSpring.active || taskSpring.active || taskFusionSpring.active || taskHeightSpring.active || taskEnter.on ||
+        taskShowSpring.active || taskSpring.active || taskFusionSpring.active || taskHeightSpring.active || taskEnter.on || taskGulp.on || taskLag.on || taskWallLive ||
         dragPhys.active ||
         Boolean(activeDrag && activeDrag.active && activeDrag.moved);
       if (!hadActive) return false;
@@ -14893,8 +15139,11 @@ function initCenterIsland({ H, services, apis }) {
       if (H.stepNormalizedSpring(fusionExpandSpring, dt)) anyActive = true;
       if (H.stepNormalizedSpring(taskShowSpring, dt, { onDone: onTaskShowSettled })) anyActive = true;
       if (stepTaskEnter(dt, curSpring)) anyActive = true;
+      if (stepTaskGulp(dt, curSpring)) anyActive = true;
       if (liquid.step('p12', dt, curSpring)) anyActive = true;
       if (liquid.step('task', dt, curSpring)) anyActive = true;
+      taskLagDt = dt; if (stepTaskLag(dt, curSpring)) anyActive = true;
+      if (liquid.wallStep(dt, curSpring)) { anyActive = true; taskWallLive = true; } else if (taskWallLive) { taskWallLive = false; taskEnter.free = true; taskLag.free = true; }
       if (H.stepNormalizedSpring(taskSpring, dt)) anyActive = true;
       if (H.stepNormalizedSpring(taskFusionSpring, dt, taskFusionSpring.tear ? TEAR_SPRING : {
         stiffnessMul: taskFusionSpring.target === 1 ? FUSION_SPRING_TUNING.mergeStiffnessMul : 1,
@@ -15566,7 +15815,8 @@ function initCenterIsland({ H, services, apis }) {
       drawTaskIsland(tk);
       { // the task island ↔ its host (time / music island, or the 1+2 bar): same liquid surface
         const t = tk.joint; const at = (p) => ({ ...p, x: anchorViewportX + p.x, y: LAYOUT_TOKENS.TOP_Y + p.y });
-        if (!t.waiting) liquid.show('task', at(t.task), { ...at(t.host), rim: t.bar ? null : leftEl.style.borderColor }, { prog: t.prog, drag: t.drag, allow: t.allow && !$('islandAnchor').classList.contains('peeking'), els: [taskEl, taskFusedEl, t.bar ? fusedEl : leftEl], dim: $('islandAnchor').classList.contains('idle-dim') });
+        if (tk.wall) { liquid.end('task'); liquid.wallShow({ ...tk.wall, anchor: { x: anchorViewportX, y: LAYOUT_TOKENS.TOP_Y }, z: 26, els: [taskEl], rim: t.bar ? null : leftEl.style.borderColor }); } else liquid.wallEnd();
+        if (!t.waiting && !tk.wall) liquid.show('task', at(t.task), { ...at(t.host), rim: t.bar ? null : leftEl.style.borderColor }, { prog: t.prog, drag: t.drag, allow: t.allow && !$('islandAnchor').classList.contains('peeking'), els: [taskEl, taskFusedEl, t.bar ? fusedEl : leftEl], dim: $('islandAnchor').classList.contains('idle-dim') });
       }
 
       if (!state.dockRight) {
@@ -15939,12 +16189,13 @@ function initCenterIsland({ H, services, apis }) {
       const exS = exiting ? 0.55 + 0.45 * exE : 1;
       let sw = w0 * exS;
       let sh = h0 * exS;
-      const right0 = hX - TASK_GAP + dTask + hostPull * 0.34 - tearThrow(taskFusionSpring); // + magnetic lean toward a pulled host; the tear overshoot
+      const hostX0 = hX; if (taskLag.on) taskLag.hostV = Math.min(0, (hostX0 - taskLag.host) / Math.max(0.002, taskLagDt)); taskLag.host = hostX0;
+      const right0 = (taskLag.on ? Math.min(taskLag.r, hX + TASK_SINK) : hX - TASK_GAP) + dTask + hostPull * 0.34 - tearThrow(taskFusionSpring); // + magnetic lean toward a pulled host; the tear overshoot
       let x0 = Math.max(g.minLocalX, right0 - sw);
       let y0 = g.leftY + (h0 - sh) / 2;
       // Approach (shared with left ↔ proxy): whichever island is dragged stops at contact, a small gap short of the other
       let hostPush = 0;
-      if (tfpC < 0.05 && tpC < 0.05 && hostOpenK < 0.02 && !taskEnter.on) {
+      if (tfpC < 0.05 && tpC < 0.05 && hostOpenK < 0.02 && !taskEnter.on && !taskLag.on) {
         const hostLeftNow = hX + hostAttract;
         const over = approachContact(x0 + sw, hostLeftNow, (Math.abs(dTask) > 0.1 || hostPull > 0.1) ? 2 : 6); // drag: stop at contact; give-way: 6px
         if (over > 0) { if (hostPull > pullIn) hostPush = over; else x0 -= over; }
@@ -15956,8 +16207,14 @@ function initCenterIsland({ H, services, apis }) {
         const s = taskEnter.s;
         if (taskEnter.t < taskEnter.delay) { enterAlpha = 0; face = 0; } else {
           sw = TASK_W * (0.5 + 0.5 * clampTask01(s)); sh = 40;
-          x0 = hX + 3 + (-(TASK_GAP + TASK_W) - 3) * s; y0 = g.leftY + (40 - sh) / 2;
-          enterAlpha = 1; nudge = -2.6 * Math.sin(Math.PI * clampTask01(s)); face = smoothstep(0.72, 1, s);
+          x0 = hX + 3 + (-(TASK_GAP + TASK_W) - 3) * s;
+          if (taskEnter.exit && taskEnter.join) sw = hX + 40 - x0; // out of the joined bar: one body, never a gap
+          y0 = g.leftY + (40 - sh) / 2;
+          enterAlpha = 1; nudge = -2.6 * Math.sin(Math.PI * clampTask01(s)); face = smoothstep(taskEnter.exit ? 0.42 : taskEnter.back ? 0.5 : taskEnter.pull !== null ? 0.6 : 0.72, taskEnter.exit ? 0.86 : 1, s);
+        }
+        if (hostOpenK >= 0.02) taskEnter.wall = true;
+        if (taskEnter.wall && enterAlpha && !(taskEnter.exit && taskEnter.join)) { // the pull stretches the drop: thinner while it is held, round again once free
+          sh = 40 - 5 * Math.sin(Math.PI * clampTask01(s) ** 1.3); y0 = hY + (40 - sh) / 2; nudge *= 0.7;
         }
       }
 
@@ -15973,15 +16230,18 @@ function initCenterIsland({ H, services, apis }) {
       const alpha = (enterAlpha ?? (exiting ? exE ** 1.3 : smoothstep(0.08, 0.62, tsC))) * (fuseIdle ? 1 : pairUnderAlpha);
 
       // The host's share (applied by renderIslands to the left island or the 1+2 bar)
-      const patchOn = (Math.abs(tfpX) > 0.001 || pullIn > 0.1 || hostPull > 0.1 || hostPush > 0 || nudge !== 0) && hostOpenK < 0.02;
-      const px = (hostAttract + hostPush + nudge) * (1 - tfpC) + ((capL + capW * aT + 1 - 10 * q) - hX) * tfpX + taskPull;
-      const pw = (capW * (1 - aT) - 1 - 6 * q - hW) * tfpS + hostStretch * (1 - tfpC);
-      const ph = (42 + 3.4 * q - hH) * tfpC - hostSquashY * (1 - tfpC);
+      const patchOn = (Math.abs(tfpX) > 0.001 || pullIn > 0.1 || hostPull > 0.1 || hostPush > 0) && hostOpenK < 0.02 || nudge !== 0 || taskGulp.on;
+      const gulp = taskGulp.x; // open card: only a nudge; pill: pushed along and a little longer
+      const shut = hostOpenK < 0.02;
+      const px = shut ? gulp * 0.35 + (hostAttract + hostPush + nudge) * (1 - tfpC) + ((capL + capW * aT + 1 - 10 * q) - hX) * tfpX + taskPull : gulp * 0.5 + nudge;
+      const pw = shut ? gulp + (capW * (1 - aT) - 1 - 6 * q - hW) * tfpS + hostStretch * (1 - tfpC) : 0;
+      const ph = shut ? (42 + 3.4 * q - hH) * tfpC - hostSquashY * (1 - tfpC) - gulp * 0.16 : 0;
       const hostUnder = fuseIdle ? 1 : Math.max(pairUnderAlpha, hostOpenK);
 
       // The capsule: the shared envelope growth (+ split stretch / pinch); while the host opens it hands over to it
       const hostDL = hX + (patchOn ? px : 0);
       const hostDW = hW + (patchOn ? pw : 0);
+      if (tfpC < 0.05) taskState.dx = x - hX;
       taskState.gap = hostDL - (x + w); // contact gap for the next frame's hand-off
       const hostIsBar = fp > 0.5;
       const joint = {
@@ -15993,6 +16253,9 @@ function initCenterIsland({ H, services, apis }) {
         task: { name: 'task', x, y, w, h, r },
         host: { name: hostIsBar ? 'fused' : 'left', x: hostDL, y: hY, w: hostDW, h: hH + (patchOn ? ph : 0), r: hR }
       };
+      const pulling = !taskEnter.on && !taskLag.on && hostOpenK > 0.5 && pullIn > 1.5; // dragged towards the open card
+      const wallOn = alpha > 0.5 && tpC < 0.02 && !exiting && (tfpC < 0.02 || taskEnter.exit) && ((taskEnter.on && taskEnter.wall && !joint.waiting && !taskEnter.free) || (taskLag.on && !taskLag.free) || taskWallLive || pulling);
+      const wall = wallOn ? { pill: joint.task, card: joint.host, prog: taskEnter.on ? clampTask01(taskEnter.s) : (taskLag.on ? 0 : 1), hold: taskEnter.back || taskEnter.pull !== null || pulling } : null;
       const outerL = Math.min(x, hostDL);
       const outerR = Math.max(x + w, hostDL + hostDW);
       const env = computeEnvelopeGrowth({
@@ -16015,7 +16278,7 @@ function initCenterIsland({ H, services, apis }) {
       const shellOn = shellAlpha >= 0.5;
       const textFade = shellOn ? 0 : (isMerging ? 1 : 0.7 + 0.3 * (1 - smoothstep(0.42, 0.78, tfpC)));
       const capContent = shellOn ? (isMerging ? 0.7 + 0.3 * smoothstep(0.2, 0.55, tfpC) : 1) : 0;
-      return { x, y, w, h, r, alpha, exS, tpC, tfpC, zoneK, patchOn, px, pw, ph, pr: tfpC, hostUnder, cap, textFade, capContent, hostText: Math.max(textFade, hostOpenK), face, joint };
+      return { x, y, w, h, r, alpha, exS, tpC, tfpC, zoneK, patchOn, px, pw, ph, pr: tfpC, hostUnder, cap, textFade, capContent, hostText: Math.max(textFade, hostOpenK), face, joint, wall };
     }
 
     const taskBodyEl = $('taskBody');
@@ -16033,13 +16296,15 @@ function initCenterIsland({ H, services, apis }) {
         taskEl.style.opacity = tk.alpha.toFixed(3);
         taskEl.classList.toggle('is-shell-hidden', !on);
         taskEl.style.pointerEvents = (tk.alpha > 0.5 && tk.tfpC < 0.5 && taskState.shown) ? 'auto' : 'none';
-        taskEl.style.zIndex = tk.tpC > 0.01 ? '21' : ((taskEnter.on || (taskShowSpring.target === 1 && taskShowSpring.p < 0.995)) ? '14' : '20'); // at rest: same layer as the other islands (14 only while it slides out from / back behind the host)
+        taskEl.style.zIndex = tk.tpC > 0.01 ? '21' : tk.wall ? '27' : ((taskEnter.on || (taskShowSpring.target === 1 && taskShowSpring.p < 0.995)) ? '14' : '20'); // at rest: same layer as the other islands (14 only while it slides out from / back behind the host)
         // the time island's own content curve: the card fades with the open spring, never ahead of the shape
         taskBodyEl.style.opacity = (Math.max(0, Math.min(1, (tk.tpC - 0.18) / 0.82)) * (1 - tk.tfpC)).toFixed(3);
         taskEl.style.setProperty('--tpk', smoothstep(0, 0.25, tk.tpC).toFixed(3));
         const pf = tk.textFade * tk.face;
         taskPillEl.style.opacity = pf < 1 ? pf.toFixed(3) : '';
-        taskPillEl.style.transform = pf < 1 ? `scale(${(0.86 + 0.14 * pf).toFixed(3)})` : '';
+        // the face keeps to the drop's left end while its width changes: drawn in with it, not cut off by its edge
+        const slip = taskEnter.on ? TASK_W - tk.w : 0;
+        taskPillEl.style.transform = (pf < 1 || Math.abs(slip) > 0.05) ? `translateX(${slip.toFixed(2)}px) scale(${(0.86 + 0.14 * pf).toFixed(3)})` : '';
         taskEl.classList.toggle('is-animating', taskEnter.on || taskShowSpring.active || taskSpring.active || taskHeightSpring.active || taskFusionSpring.active || dragPhys.active);
       }
       const c = tk.cap;
@@ -16083,23 +16348,93 @@ function initCenterIsland({ H, services, apis }) {
         ensurePhysicsLoop();
       }
     }
-    const taskEnter = { on: false, t: 0, delay: 0, s: 0, v: 0 };
+    const taskEnter = { on: false, t: 0, delay: 0, s: 0, v: 0, wall: false, free: false, back: false, pull: null, exit: false };
     function startTaskEnter() {
-      Object.assign(taskEnter, { on: true, t: 0, delay: state.dockRight ? 80 : 0, s: 0, v: 0 });
+      Object.assign(taskEnter, { on: true, t: 0, delay: state.dockRight ? 80 : 0, s: 0, v: 0, wall: false, free: false, back: false, pull: null, exit: false });
+      taskLag.on = false; liquid.wallEnd();
       taskShowSpring.p = 1; taskShowSpring.v = 0; taskShowSpring.target = 1; taskShowSpring.active = false;
       liquid.tear('task', { gSnap: state.dockRight ? 12 : 15 });
     }
+    const hostOpenNow = () => !prefersReducedMotion && Math.max(leftSpring.p, fusionExpandSpring.p) > 0.3;
+    function startTaskAbsorb(exit = false) { // the host takes the pill back in: the same move, backwards. exit: for good (the last task is done)
+      const s = taskEnter.on ? taskEnter.s : (3 - (taskState.dx ?? -(TASK_W + TASK_GAP))) / (TASK_GAP + TASK_W + 3);
+      // leaving starts with a small breath outwards, then it goes
+      Object.assign(taskEnter, { on: true, t: 1, delay: 0, s, v: taskEnter.on ? taskEnter.v : (exit ? 1.1 : 0), wall: true, free: false, back: true, pull: null, exit, join: false });
+      taskLag.on = false;
+    }
+    // open + fused: the task list is held and drawn to the left — the drop swells out of the card's corner as far as the hand goes
+    const TASK_PULL = 58; // hand travel at which it lets go
+    function startTaskPull() {
+      if (prefersReducedMotion || !taskState.fused || !taskState.shown || !hostOpenNow() || (taskEnter.on && !taskEnter.back)) return;
+      if (!taskEnter.on) { restTaskFusion(false); Object.assign(taskEnter, { on: true, t: 1, delay: 0, s: 0, v: 0, wall: true, free: false, exit: false }); }
+      taskEnter.back = false; taskEnter.pull = 0; ensurePhysicsLoop();
+    }
+    function endTaskPull() { if (taskEnter.pull === null) return; taskEnter.pull = null; taskEnter.back = true; ensurePhysicsLoop(); } // let go too early: back in
+    // the host swallows it: pushed along a little and swelling, then at rest
+    const taskGulp = { x: 0, v: 0, on: false };
+    function stepTaskGulp(dt, profile) {
+      if (!taskGulp.on) return false;
+      const h = dt * profile.speedScale / 2; const k = profile.jellyStiffness * 0.9; const c = profile.jellyDamping * 1.5;
+      for (let i = 0; i < 2; i++) { taskGulp.v += (-k * taskGulp.x - c * taskGulp.v) * h; taskGulp.x += taskGulp.v * h; }
+      if (Math.abs(taskGulp.x) < 0.03 && Math.abs(taskGulp.v) < 1) Object.assign(taskGulp, { x: 0, v: 0, on: false });
+      return true;
+    }
+    function restTaskFusion(on) { Object.assign(taskFusionSpring, { p: on ? 1 : 0, v: 0, target: on ? 1 : 0, active: false, tear: false }); }
     function stepTaskEnter(dt, profile) {
       if (!taskEnter.on) return false;
+      if (taskEnter.pull !== null) { // in the hand
+        const h = dt / 2; const goal = 0.56 * (1 - Math.exp(-Math.max(0, taskEnter.pull) / 44)); const k = 900; const c = 2 * Math.sqrt(k);
+        for (let i = 0; i < 2; i++) { taskEnter.v += (-k * (taskEnter.s - goal) - c * taskEnter.v) * h; taskEnter.s += taskEnter.v * h; }
+        return true;
+      }
+      if (taskEnter.back) {
+        const h = dt * profile.speedScale / 2; const k = profile.stiffness * (taskEnter.exit ? 0.66 : 0.8); const c = 2 * Math.sqrt(k) * 0.96;
+        for (let i = 0; i < 2; i++) { taskEnter.v += (-k * (taskEnter.s + 0.04) - c * taskEnter.v) * h; taskEnter.s += taskEnter.v * h; }
+        if (!taskEnter.gulped && taskEnter.s < 0.3) { taskEnter.gulped = true; taskGulp.on = true; taskGulp.v += taskEnter.exit ? 95 : 60; }
+        if (taskEnter.s < 0.01) {
+          const exit = taskEnter.exit;
+          taskEnter.on = false; taskEnter.back = false; taskEnter.exit = false; taskEnter.gulped = false; liquid.wallEnd();
+          if (exit) {
+            restTaskFusion(false); Object.assign(taskShowSpring, { p: 0, v: 0, target: 0, active: false });
+            onTaskShowSettled();
+          } else { restTaskFusion(true); syncTaskLayout('task-fused'); }
+        }
+        return true;
+      }
       taskEnter.t += dt * 1000;
       if (taskEnter.t >= taskEnter.delay) {
         const h = dt * profile.speedScale;
-        const k = profile.stiffness * 0.56;
-        const c = 2 * Math.sqrt(k) * (profile.damping / (2 * Math.sqrt(profile.stiffness))) * 0.8;
-        taskEnter.v += (-k * (taskEnter.s - 1) - c * taskEnter.v) * h;
-        taskEnter.s += taskEnter.v * h;
+        // out of an open card the drop is heavier: it leaves a little slower and swings further before it settles
+        const k = profile.stiffness * (taskEnter.wall ? 0.5 : 0.56);
+        const c = 2 * Math.sqrt(k) * (profile.damping / (2 * Math.sqrt(profile.stiffness))) * (taskEnter.wall ? 0.92 : 0.8);
+        for (let i = 0; i < 2; i++) {
+          taskEnter.v += (-k * (taskEnter.s - 1) - c * taskEnter.v) * h / 2;
+          taskEnter.s += taskEnter.v * h / 2;
+        }
         if (Math.abs(taskEnter.s - 1) < 0.004 && Math.abs(taskEnter.v) < 0.04) { taskEnter.on = false; taskEnter.s = 1; syncTaskLayout('task-island'); }
       }
+      return true;
+    }
+    // The time island opens with the task island beside it: the growing card runs into the pill, they melt for a moment,
+    // and the pill is flung off — a mass on a spring towards its rest gap, stopped by the card's edge
+    const taskLag = { on: false, r: 0, v: 0, host: 0, hostV: 0, free: false };
+    let taskWallLive = false; let taskLagDt = 0.008;
+    const TASK_SINK = 9; // how deep the card's edge may take the pill in
+    function startTaskLag() {
+      if (prefersReducedMotion || !taskState.shown || taskState.fused || taskEnter.on || taskFusionSpring.active || taskLag.on || taskSpring.p > 0.02) return;
+      taskLag.on = true; taskLag.r = taskLag.host - TASK_GAP; taskLag.v = 0; taskLag.hostV = 0; taskLag.free = false;
+    }
+    function stepTaskLag(dt, profile) {
+      if (!taskLag.on) return false;
+      const h = dt * profile.speedScale / 2;
+      const k = profile.stiffness * 0.62; const c = 2 * Math.sqrt(k) * (profile.damping / (2 * Math.sqrt(profile.stiffness))) * 0.7;
+      for (let i = 0; i < 2; i++) {
+        taskLag.v += (-k * (taskLag.r - (taskLag.host - TASK_GAP)) - c * taskLag.v) * h;
+        taskLag.r += taskLag.v * h;
+        const wallAt = taskLag.host + TASK_SINK;
+        if (taskLag.r > wallAt) { taskLag.r = wallAt; taskLag.v = Math.min(taskLag.v, taskLag.hostV); } // pushed along by the card
+      }
+      if (!leftSpring.active && !fusionExpandSpring.active && Math.abs(taskLag.r - (taskLag.host - TASK_GAP)) < 0.06 && Math.abs(taskLag.v) < 2) { taskLag.on = false; return false; }
       return true;
     }
     function setTaskShown(on) {
@@ -16111,27 +16446,64 @@ function initCenterIsland({ H, services, apis }) {
         taskState.leaving = false;
         // 右上角: the terminal starts giving way first, then the island comes out (no overlap on the way)
         if (prefersReducedMotion) kickSpring(taskShowSpring, 1);
+        else if (taskEnter.on && taskEnter.exit) { Object.assign(taskEnter, { back: false, exit: false, gulped: false, free: false }); taskShowSpring.p = 1; taskShowSpring.target = 1; ensurePhysicsLoop(); } // a new task while it was leaving: turn round
         else { startTaskEnter(); ensurePhysicsLoop(); } // the liquid split-off (右上角: starts after the terminal has begun to give way)
       } else {
         if (!taskState.shown) return;
         if (state.openMode === 'task') setOpenMode('none');
         taskState.shown = false;
         taskState.leaving = true; // neighbours hold their places until the island has gone
-        const exit = () => {
+        const exit = () => { // reduced motion: a plain fade
           if (taskState.shown) return;
-          taskEnter.on = false;
-          liquid.end('task');
+          taskEnter.on = false; taskLag.on = false;
+          liquid.end('task'); liquid.wallEnd();
           taskShowSpring.speed = 1.0;
           kickSpring(taskShowSpring, 0);
           taskState.leaving = false; // Round 46: neighbours start closing the gap now, held off the shrinking edge by contact
           syncTaskLayout('task-island');
         };
-        // fused: tear apart first (the normal tear), then the island's normal exit
-        if (taskState.fused) { setTaskFused(false, 0); setTimeout(exit, prefersReducedMotion ? 0 : springD(460)); return; }
-        exit();
+        if (taskState.fused && hostOpenNow()) { // it only lives in the open host's list: nothing to tear off
+          taskState.fused = false; taskState.leaving = false; Object.assign(taskEnter, { on: false, back: false, pull: null }); liquid.wallEnd(); restTaskFusion(false);
+          Object.assign(taskShowSpring, { p: 0, v: 0, target: 0, active: false });
+          setTimeout(() => window.TaskActivity?.onFuse?.(false), 0);
+          renderIslands(); onTaskShowSettled(); syncTaskLayout('task-island');
+          return;
+        }
+        if (prefersReducedMotion) { if (taskState.fused) setTaskFused(false, 0); exit(); return; }
+        // Round 64: the last task goes back where it came from — drawn into the time island, which swallows it.
+        // Out of the joined bar it does not split off first: its half simply runs into the time half.
+        const wasFused = taskState.fused; let capText = null;
+        if (wasFused) {
+          taskState.fused = false; liquid.end('task');
+          taskEnter.on = false; taskState.dx = 3 - 0.87 * (TASK_GAP + TASK_W + 3);
+          capText = state.fusedMode ? null : capTextRects();
+          restTaskFusion(false); // no tear: the joined bar just draws in from its left end
+          setTimeout(() => window.TaskActivity?.onFuse?.(false), 0);
+        }
+        liquid.end('task');
+        startTaskAbsorb(true); taskEnter.join = wasFused; if (wasFused) taskEnter.v = 0;
+        taskState.leaving = false; // neighbours follow at once, held off the pill by contact
+        ensurePhysicsLoop(); syncTaskLayout('task-island');
+        if (capText) { renderIslands(); slideHostText(capText); }
         return;
       }
       syncTaskLayout('task-island');
+    }
+    // the joined bar becomes the time island again: its clock glides to its own place, the little icon goes out
+    function capTextRects() {
+      const h = taskFusedEl.querySelector('.task-cap-host'); const c = h?.querySelector('.mono'); const i = h?.firstElementChild;
+      return c && i ? { x: c.getBoundingClientRect().left, icon: i.cloneNode(true), ir: i.getBoundingClientRect() } : null;
+    }
+    function slideHostText(from) {
+      const clock = $('pillTimeClock'); const d = from.x - clock.getBoundingClientRect().left;
+      if (!Number.isFinite(d) || Math.abs(d) > 120) return;
+      [clock, $('pillTimeDate')].forEach((el) => hbAnimate(el, [{ transform: `translateX(${d.toFixed(1)}px)` }, { transform: 'translateX(0px)' }], { ...springT(360, true) }));
+      if (leftEl.classList.contains('has-music')) { const eq = leftPillBar.querySelector('.pill-music-eq'); eq.style.transition = 'none'; hbAnimate(eq, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1, offset: 1 }], { ...springT(380, true) }); setTimeout(() => { eq.style.transition = ''; }, 600); return; } // the record is already in place; its bars come in once the clock has passed
+      const bar = leftPillBar.getBoundingClientRect(); const g = from.icon;
+      g.style.cssText += `;position:absolute;left:${(from.ir.left - bar.left).toFixed(1)}px;top:${((bar.height - from.ir.height) / 2).toFixed(1)}px;margin:0;pointer-events:none;`;
+      leftPillBar.appendChild(g);
+      hbAnimate(g, [{ opacity: 1, transform: 'translateX(0px) scale(1)' }, { opacity: 0, transform: 'translateX(12px) scale(0.5)' }], { ...springT(180, true), fill: 'forwards' });
+      setTimeout(() => g.remove(), 420);
     }
     function onTaskShowSettled() {
       if (taskShowSpring.target !== 0) return;
@@ -16146,16 +16518,26 @@ function initCenterIsland({ H, services, apis }) {
       if (on === taskState.fused) return false;
       if (on && (!taskState.shown || state.openMode === 'task')) return false;
       taskState.fused = on;
-      if (on) {
+      const open = hostOpenNow(); let kick = !open; // open host: the liquid move alone carries it, the fusion spring only rests at either end
+      if (on && open) { startTaskAbsorb(); ensurePhysicsLoop(); }
+      else if (on) {
         taskFusionSpring.v = Math.max(taskFusionSpring.v, computeFusionBoostV(impulse));
         liquid.merge('task');
         armMerge(taskFusionSpring, FUSION_SPRING_TUNING.speed);
       } else {
-        liquid.tear('task', { gSnap: 15, flick: impulse });
-        armTear(taskFusionSpring, impulse);
-        ensureDragPhysLoop();
+        // pulled apart while the host is open: it comes out of the card like a new task does
+        if (open || (taskEnter.on && taskEnter.back)) { // (or the host has just closed while it was being taken in)
+          kick = false; restTaskFusion(false);
+          if (taskEnter.on) Object.assign(taskEnter, { back: false, pull: null, gulped: false, free: false }); else startTaskEnter(); // half way out already (turned round, or in the hand): carry on from there
+          if (impulse < 0) taskEnter.v = Math.max(taskEnter.v, Math.min(7, -impulse / 160));
+          ensurePhysicsLoop();
+        } else {
+          liquid.tear('task', { gSnap: 15, flick: impulse });
+          armTear(taskFusionSpring, impulse);
+          ensureDragPhysLoop();
+        }
       }
-      kickSpring(taskFusionSpring, on ? 1 : 0);
+      if (kick) kickSpring(taskFusionSpring, on ? 1 : 0); // also while it is still coming out: fusing at once must not get lost
       syncTaskLayout('task-fused');
       setTimeout(() => window.TaskActivity?.onFuse?.(on), 0);
       return true;
@@ -16264,6 +16646,7 @@ function initCenterIsland({ H, services, apis }) {
       }
       syncAmbientAndHalo(state.sysProxy || state.tunMode);
       syncVinylSpin();
+      if (expanded && fusionExpandSpring.p < 0.3) startTaskLag();
       kickSpring(fusionExpandSpring, expanded ? 1 : 0);
       syncCenterYield();
       syncCenterTopology();
@@ -16398,6 +16781,7 @@ function initCenterIsland({ H, services, apis }) {
         vinylSpin.vel = 0;
       }
 
+      if (mode === 'left' && wasLeftClosed && leftSpring.p < 0.3) startTaskLag();
       kickSpring(proxySpring, mode === 'proxy' ? 1 : 0);
       kickSpring(leftSpring, mode === 'left' ? 1 : 0);
       kickSpring(taskSpring, mode === 'task' ? 1 : 0);
@@ -18136,6 +18520,7 @@ function initCenterIsland({ H, services, apis }) {
         dragGesture.source = g.source;
         dragGesture.moved = true;
         ensureDragPhysLoop();
+        if (g.source === 'task-pull') { startTaskPull(); window.TaskActivity?.pull?.(0); return; }
         $('dragTearHint').textContent = (g.source === 'fusion-split' || g.source === 'task-split')
           ? '继续向外拉拽即可撕裂回双岛'
           : '继续拉近即可融合为控制条';
@@ -18262,6 +18647,20 @@ function initCenterIsland({ H, services, apis }) {
             dragPhys.taskSplit.target = 0;
             setTaskFused(false, vx);
           }
+        } else if (g.source === 'task-pull') { // Round 64: out of the open card
+          const out = Math.max(0, -rawDx);
+          if (taskEnter.pull !== null) taskEnter.pull = out;
+          window.TaskActivity?.pull?.(out);
+          ensurePhysicsLoop();
+          if (out >= TASK_PULL || (out >= LAYOUT_TOKENS.SPLIT_TRIGGER_FAST_DX && g.v < -LAYOUT_TOKENS.SPLIT_TRIGGER_VX)) {
+            const vx = g.v;
+            centerDrag.abort();
+            dragGesture.active = false;
+            dragGesture.source = null;
+            dragGesture.moved = false;
+            window.TaskActivity?.pull?.(null);
+            setTaskFused(false, vx);
+          }
         } else if (g.source === 'fusion-split') {
           dragPhys.split.target = softRubber(rawDx, LAYOUT_TOKENS.DRAG_SPLIT_LIMIT);
           if (rawDx < 0 && taskState.shown && !taskState.fused && !taskState.leaving && state.openMode !== 'task') { // Round 40: host → task
@@ -18299,6 +18698,7 @@ function initCenterIsland({ H, services, apis }) {
         dragGesture.source = null;
         dragGesture.moved = false;
         $('dragTearHint').classList.remove('show');
+        if (source === 'task-pull') { endTaskPull(); window.TaskActivity?.pull?.(null); return; }
         if (source === 'left') {
           dragPhys.left.v += vx * 0.35;
           dragPhys.left.target = 0;
@@ -18335,6 +18735,13 @@ function initCenterIsland({ H, services, apis }) {
       if (state.openMode !== 'none' || e.target.closest('button') || state.fusionExpanded) return;
       centerDrag.start('fusion-split', e, fusedEl);
     });
+    const holdOpenCard = (e) => { // Round 64: open + fused — draw the task island out with the mouse
+      if (!taskState.fused || !taskState.shown || prefersReducedMotion || !hostOpenNow()) return;
+      if (e.target.closest('button:not(.cal-day), input, textarea, a, select, [role="slider"], .cal-check, #musicProgress, .lyric-line')) return;
+      centerDrag.start('task-pull', e, e.currentTarget);
+    };
+    leftEl.addEventListener('pointerdown', (e) => { if (state.openMode === 'left') holdOpenCard(e); });
+    fusedEl.addEventListener('pointerdown', (e) => { if (state.fusionExpanded) holdOpenCard(e); });
     $('taskPill').addEventListener('pointerdown', (e) => { // Round 39
       if (state.openMode === 'task' || !taskState.shown || taskState.fused) return;
       centerDrag.start('task', e, taskEl);
@@ -18405,8 +18812,11 @@ function initCenterIsland({ H, services, apis }) {
     $('btnCloseMusic').addEventListener('click', (e) => { e.stopPropagation(); setOpenMode('none'); });
     $('btnCloseTime').addEventListener('click', (e) => { e.stopPropagation(); setOpenMode('none'); });
     $('leftMiniPill').addEventListener('click', (e) => { e.stopPropagation(); setOpenMode('left'); });
+    let leftDown = null;
+    leftEl.addEventListener('pointerdown', (e) => { leftDown = [e.clientX, e.clientY]; }, true);
     leftEl.addEventListener('click', (e) => {
-      if (!e.target || !document.contains(e.target)) return;
+      if (!e.target || !document.contains(e.target) || centerDrag?.isClickBlocked()) return;
+      if (leftDown && e.detail && Math.hypot(e.clientX - leftDown[0], e.clientY - leftDown[1]) > 8) return; // dragged across the card, not a click on it
       if (
         state.openMode === 'left' &&
         !e.target.closest('.music-ctrl-btn') &&
@@ -19903,6 +20313,7 @@ function initCenterIsland({ H, services, apis }) {
       },
       onIdleDimChange: (dim) => {
         $('islandAnchor').classList.toggle('idle-dim', dim);
+        $('tbRoot')?.classList.toggle('idle-dim', dim);
       },
       onResize: (winW) => {
         cachedWinW = winW;
@@ -29545,77 +29956,80 @@ window.TerminalIslandAPI = apiRegistry.terminal;
   <style id="taskIslandCss">
     /* ===== Round 39: task island (实时活动) — a plain .morph-island: shape, border and shadow are the islands' own.
        Geometry / springs / drag / open-close live in the centre renderer; this sheet only styles the content. ===== */
+    /* Round 63: one family with the time island — a bold number + light small text, centred; the calendar's single accent; no badge */
     #taskIsland, #taskFusedIsland, .la-isl {
-      --la-text: #f2efe9; --la-text-2: rgba(242, 239, 233, 0.66); --la-track: rgba(255, 255, 255, 0.14);
-      --la-line: var(--glass-border, rgba(255, 255, 255, 0.12)); --la-badge-bg: #f2efe9; --la-badge-fg: #16181e;
-      --la-ok: #4f9a6a; --la-err: #d0533f;
+      --la-text: #f1f5f9; --la-text-2: rgba(148, 163, 184, 0.9); --la-track: rgba(255, 255, 255, 0.14); --la-fill: rgba(255, 255, 255, 0.08);
+      --la-line: rgba(255, 255, 255, 0.10); --la-acc: #e0795a; --la-err: #e5604c;
     }
     #desktopRoot.glass-cream :is(#taskIsland, #taskFusedIsland, .la-isl) {
-      --la-text: var(--cr-text); --la-text-2: var(--cr-text-3); --la-track: rgba(92, 70, 40, 0.13);
-      --la-line: var(--cr-line); --la-badge-bg: var(--cr-text); --la-badge-fg: var(--cr-fill-solid);
-      --la-ok: #4f8a5f; --la-err: #c4493a;
+      --la-text: var(--cr-text); --la-text-2: var(--cr-text-3); --la-track: rgba(92, 70, 40, 0.13); --la-fill: rgba(92, 70, 40, 0.07);
+      --la-line: var(--cr-line); --la-acc: #c9714d; --la-err: #c4493a;
     }
+    #desktopRoot.glass-clear :is(#taskIsland, #taskFusedIsland, .la-isl) { --la-text-2: rgba(248, 250, 252, 0.8); }
     #taskIsland { color: var(--la-text); transform-origin: 100% 0; touch-action: none; }
     #taskIsland .task-pill {
-      position: absolute; top: 0; right: 0; width: 92px; height: 40px; z-index: 3;
-      display: flex; align-items: center; gap: 7px; padding: 0 12px 0 11px;
+      position: absolute; top: 0; right: 0; width: 108px; height: 40px; z-index: 3;
+      display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0;
       background: none; border: 0; color: inherit; cursor: pointer; touch-action: none;
     }
     #taskIsland.expanded .task-pill { cursor: default; }
-    #taskIsland .task-body { position: absolute; top: 0; right: 0; width: var(--task-xw, 300px); padding: 0 8px 8px; z-index: 2; }
-    #taskIsland .task-head { height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 96px 0 8px; cursor: pointer; }
-    #taskIsland .task-title { font-size: 12.5px; font-weight: 700; }
-    #taskIsland .task-n { font-size: 10.5px; color: var(--la-text-2); font-variant-numeric: tabular-nums; }
+    #taskIsland .task-body { position: absolute; top: 0; right: 0; width: var(--task-xw, 300px); padding: 0 6px 8px; z-index: 2; }
+    #taskIsland .task-head { height: 40px; display: flex; align-items: center; gap: 6px; padding: 0 96px 0 8px; cursor: pointer; }
+    :is(#taskIsland, .la-isl) .task-title { font-size: 12.5px; font-weight: 600; }
+    :is(#taskIsland, .la-isl) .task-n { font-size: 12px; color: var(--la-text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    :is(#taskIsland, .la-isl) .task-n::before { content: '·'; margin-right: 6px; }
     /* content: like the time island's card — always laid out, faded by the open spring in the renderer (cardFade), clipped by the island */
     #taskIsland .stagger-item { opacity: 1; transform: none; transition: none; pointer-events: none; }
     #taskIsland.expanded .stagger-item { pointer-events: auto; }
-    /* ring + value (+N badge on the ring's top-left) — same in the island and in the fused capsule */
-    :is(#taskIsland, #taskFusedIsland) .task-ring { position: relative; width: 26px; height: 26px; flex: none; color: var(--la-tone, #c9714d); }
-    #taskFusedIsland .task-ring { width: 24px; height: 24px; }
+    /* a small ring, the number, a light word — same in the island and in the fused capsule */
+    :is(#taskIsland, #taskFusedIsland) .task-ring { position: relative; width: 16px; height: 16px; flex: none; color: var(--la-tone, var(--la-acc)); transition: color calc(0.26s * var(--spring-dur-scale)) var(--smooth-ease); }
     :is(#taskIsland, #taskFusedIsland) .task-ring > svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-    :is(#taskIsland, #taskFusedIsland) .task-ring circle { fill: none; stroke-width: 2.6; }
+    :is(#taskIsland, #taskFusedIsland) .task-ring circle { fill: none; stroke-width: 3.8; }
     :is(#taskIsland, #taskFusedIsland) .task-track { stroke: var(--la-track); }
     :is(#taskIsland, #taskFusedIsland) .task-run { stroke: currentColor; stroke-linecap: round; transition: stroke-dashoffset 0.32s linear; }
+    :is(#taskIsland, #taskFusedIsland).is-swap .task-run { transition: stroke-dashoffset calc(0.46s * var(--spring-dur-scale)) var(--smooth-ease); }
     :is(#taskIsland, #taskFusedIsland) .task-ico { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-    :is(#taskIsland, #taskFusedIsland) .task-ico svg { width: 13px; height: 13px; }
-    #taskFusedIsland .task-ico svg { width: 12px; height: 12px; }
+    :is(#taskIsland, #taskFusedIsland) .task-ico svg { width: 9px; height: 9px; }
     :is(#taskIsland, #taskFusedIsland) .task-glyph, :is(#taskIsland, #taskFusedIsland) .task-check {
-      position: absolute; display: flex; transition: opacity calc(0.18s * var(--spring-dur-scale)) var(--smooth-ease), transform calc(0.34s * var(--spring-dur-scale)) var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1)); }
-    :is(#taskIsland, #taskFusedIsland) .task-check { opacity: 0; transform: scale(0.4); }
+      position: absolute; display: flex; align-items: center; justify-content: center; transition: opacity calc(0.18s * var(--spring-dur-scale)) var(--smooth-ease), transform calc(0.34s * var(--spring-dur-scale)) var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1)); }
+    /* done: the ring fills in and ticks, like a ticked todo in the calendar */
+    :is(#taskIsland, #taskFusedIsland) .task-check { inset: 0; border-radius: 50%; background: currentColor; opacity: 0; transform: scale(0.4); }
+    :is(#taskIsland, #taskFusedIsland) .task-check svg { color: #fff; stroke-width: 3.6; }
     :is(#taskIsland, #taskFusedIsland).is-done .task-check { opacity: 1; transform: scale(1); }
     :is(#taskIsland, #taskFusedIsland).is-done .task-glyph { opacity: 0; transform: scale(0.5); }
-    :is(#taskIsland, #taskFusedIsland).is-done .task-ring { color: var(--la-ok); }
-    :is(#taskIsland, #taskFusedIsland)[data-tone="err"] :is(.task-ring, .task-val) { color: var(--la-err); }
-    :is(#taskIsland, #taskFusedIsland) .task-rec-dot { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #e0483e; animation: laRecPulse 1.6s ease-in-out infinite; }
+    :is(#taskIsland, #taskFusedIsland)[data-tone="err"] .task-val { color: var(--la-err); }
+    :is(#taskIsland, #taskFusedIsland) .task-rec-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: laRecPulse 1.6s ease-in-out infinite; }
     @keyframes laRecPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.82); } }
-    #taskIsland .task-val { font-size: 12px; font-weight: 600; min-width: 32px; font-variant-numeric: tabular-nums; }
-    #taskFusedIsland .task-val { min-width: 30px; font-variant-numeric: tabular-nums; }
-    :is(#taskIsland, #taskFusedIsland) .task-n-badge {
-      position: absolute; left: 5px; top: 3px; min-width: 16px; height: 13px; padding: 0 4px; border-radius: 7px; overflow: hidden;
-      display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; line-height: 1;
-      background: var(--la-badge-bg); color: var(--la-badge-fg);
-      opacity: 0; transform: scale(0.5); transition: opacity calc(0.18s * var(--spring-dur-scale)) var(--smooth-ease), transform calc(0.36s * var(--spring-dur-scale)) var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1)); pointer-events: none; }
-    #taskFusedIsland .task-n-badge { left: -7px; top: -5px; }
-    :is(#taskIsland, #taskFusedIsland) .task-n-badge.on { opacity: 1; transform: scale(1); }
-    #taskIsland .task-n-badge.on { opacity: calc(1 - var(--tpk, 0)); transform: scale(calc(1 - 0.5 * var(--tpk, 0))); }
-    :is(#taskIsland, #taskFusedIsland) .task-n-badge span { display: block; }
+    :is(#taskIsland, #taskFusedIsland) .task-val { position: relative; display: block; line-height: 16px; overflow: hidden; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    :is(#taskIsland, #taskFusedIsland) .task-lbl { display: grid; min-width: 22px; line-height: 16px; overflow: hidden; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    :is(#taskIsland, #taskFusedIsland) .task-lbl span { grid-area: 1 / 1; display: block; }
+    :is(#taskIsland, #taskFusedIsland) .task-val span { display: block; }
+    :is(#taskIsland, #taskFusedIsland) .task-val .out { position: absolute; right: 0; top: 0; }
+    /* open: the head already counts the tasks, so the light word leaves and the ring + number take its place at the right */
+    #taskIsland .task-lbl { opacity: calc(1 - var(--tpk, 0)); }
+    #taskIsland :is(.task-ring, .task-val) { translate: calc(var(--tpk, 0) * 25px) 0; }
     /* Round 50: while a split / fuse is live the islands carry only their content; #liquidSkin draws the one surface */
     #liquidSkin { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; visibility: hidden; will-change: transform; }
+    #wallSkin { position: absolute; left: 0; top: 0; pointer-events: none; visibility: hidden; will-change: transform; }
     #lqProbe { position: fixed; left: -999px; top: -999px; width: 40px; height: 40px; visibility: hidden; pointer-events: none; transition: none; }
     #desktopRoot .lq-skinned { background: transparent !important; border-color: transparent !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; transition: none !important; }
     #desktopRoot .lq-skinned::before, #desktopRoot .lq-skinned::after, #desktopRoot .lq-skinned > .grain-overlay { opacity: 0 !important; }
     #desktopRoot .lq-noanim { transition: none !important; }
     /* the fused capsule: the 1+2 bar's own zones; the task zone folds away (--tz) when the last task leaves */
     #taskFusedIsland { z-index: 22; }
-    #taskFusedIsland .task-cap-zone { position: relative; gap: 6px; opacity: clamp(0, calc((var(--tz, 1) - 0.6) * 2.5), 1); margin-right: calc((var(--tz, 1) - 1) * 80px); }
+    #taskFusedIsland .task-cap-zone { position: relative; gap: 6px; opacity: clamp(0, calc((var(--tz, 1) - 0.6) * 2.5), 1); margin-right: calc((var(--tz, 1) - 1) * 93px); }
     #taskFusedIsland .task-cap-div { opacity: clamp(0, calc((var(--tz, 1) - 0.6) * 2.5), 1); }
     #taskFusedIsland .task-cap-host { gap: 8px; }
     #taskFusedIsland .task-cap-host .la-cap-proxy { display: inline-flex; align-items: center; gap: 6px; flex: none; }
     /* list rows */
     :is(#taskIsland, .la-isl) .la-row { display: grid; grid-template-columns: 30px 1fr; gap: 3px 10px; align-items: center; padding: 8px 8px 9px; border-radius: 12px; }
     :is(#taskIsland, .la-isl) .la-row + .la-row { border-top: 1px solid var(--la-track); border-radius: 0 0 12px 12px; }
-    :is(#taskIsland, .la-isl) .la-row.is-primary { background: color-mix(in srgb, var(--la-track) 45%, transparent); }
-    :is(#taskIsland, .la-isl) .la-row-ico { grid-row: span 3; width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--la-tone); background: color-mix(in srgb, var(--la-tone) 13%, transparent); }
+    :is(#taskIsland, .la-isl) .la-row.is-primary { background: var(--la-fill); }
+    :is(#taskIsland, .la-isl) .la-row.is-primary + .la-row { border-top-color: transparent; }
+    :is(#taskIsland, .la-isl) .la-row-ico { grid-row: span 3; width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--la-text-2); background: var(--la-fill); }
+    :is(#taskIsland, .la-isl) .la-row:is(.is-primary, [data-tone="err"]) .la-row-ico { color: var(--la-tone); background: color-mix(in srgb, var(--la-tone) 13%, transparent); }
+    :is(#taskIsland, .la-isl) .la-row.is-ok .la-row-ico { color: #fff; background: var(--la-tone); }
+    :is(#taskIsland, .la-isl) .la-row.is-ok { cursor: pointer; }
     :is(#taskIsland, .la-isl) .la-row-ico svg { width: 16px; height: 16px; }
     :is(#taskIsland, .la-isl) .la-row-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     :is(#taskIsland, .la-isl) .la-row-sub { font-size: 10.5px; color: var(--la-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
@@ -29624,7 +30038,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     :is(#taskIsland, .la-isl) .la-bar i { display: block; height: 100%; background: var(--la-tone); transform-origin: 0 50%; transform: scaleX(0); transition: transform 0.32s linear; }
     :is(#taskIsland, .la-isl) .la-acts { display: flex; gap: 6px; margin-top: 3px; }
     :is(#taskIsland, .la-isl) .la-acts button { font-size: 10.5px; font-weight: 600; padding: 3px 10px; border-radius: 8px; border: 1px solid var(--la-line); background: transparent; color: var(--la-text); cursor: pointer; }
-    :is(#taskIsland, .la-isl) .la-acts button.pri { background: var(--la-err); border-color: transparent; color: #fff; }
+    :is(#taskIsland, .la-isl) .la-acts button.pri { background: var(--la-acc); border-color: transparent; color: #fff; }
     :is(#taskIsland, .la-isl) .task-list { max-height: 292px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-top: 2px; }
     :is(#taskIsland, .la-isl) .task-list::-webkit-scrollbar { display: none; }
     :is(#taskIsland, .la-isl) .task-list.can-more { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent); }
@@ -29636,9 +30050,11 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     /* Round 62: music starts / stops while the island is open. The card on top fades over to the other one while the list rides on the island's own height spring */
     .left-expanded-inner > .card-leaving { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; }
     #fusionExpandedBody > .la-isl { padding: 0; }
-    .la-isl-head { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-top: 1px solid var(--la-track); }
-    .la-isl-head .task-title { font-size: 12px; font-weight: 700; }
-    .la-isl-head .task-n { font-size: 10.5px; color: var(--la-text-2); font-variant-numeric: tabular-nums; }
+    .la-isl-head { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 8px; border-top: 1px solid var(--la-line); }
+    .la-isl { cursor: grab; }
+    .la-isl .la-row:not(.is-ok) { cursor: grab; }
+    .la-out { margin-left: auto; padding: 4px 2px 4px 8px; font-size: 11px; line-height: 14px; color: var(--la-acc); cursor: pointer; opacity: 0; transform: translateX(5px); transition: opacity calc(0.18s * var(--spring-dur-scale)) var(--smooth-ease), transform calc(0.26s * var(--spring-dur-scale)) var(--spring-ease); }
+    .la-isl:hover .la-out { opacity: 1; transform: none; }
     .la-isl .la-st { opacity: 0; transform: translate3d(0, 8px, 0); transition: opacity calc(0.11s * var(--spring-dur-scale)) var(--smooth-ease), transform calc(0.14s * var(--spring-dur-scale)) var(--spring-ease); }
     :is(#leftIsland.expanded, #fusedIsland.expanded) .la-isl .la-st { opacity: 1; transform: none;
       transition: opacity calc(0.22s * var(--spring-dur-scale, 1)) var(--smooth-ease) calc(var(--d, 0s) + 0.08s), transform calc(calc(0.30s * var(--spring-dur-scale)) * var(--spring-dur-scale, 1)) var(--spring-ease, cubic-bezier(0.32, 1.18, 0.45, 1)) calc(var(--d, 0s) + calc(0.08s * var(--spring-dur-scale))); }
@@ -29656,7 +30072,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       const $q = (r, s) => r.querySelector(s);
       const pill = $q(islEl, '.task-pill'); const headEl = $q(islEl, '.task-head'); const headN = $q(islEl, '.task-n');
       const listEl = $q(islEl, '.task-list');
-      const faces = [islEl, capEl].map((root) => ({ root, run: $q(root, '.task-run'), glyph: $q(root, '.task-glyph'), val: $q(root, '.task-val'), badge: $q(root, '.task-n-badge') }));
+      const faces = [islEl, capEl].map((root) => ({ root, run: $q(root, '.task-run'), glyph: $q(root, '.task-glyph'), val: $q(root, '.task-val'), num: $q(root, '.task-val > span'), lbl: $q(root, '.task-lbl') }));
       const capHost = $q(capEl, '.task-cap-host');
       const RING = 2 * Math.PI * 13;
       faces.forEach((f) => { f.run.style.strokeDasharray = RING.toFixed(2); });
@@ -29668,6 +30084,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         build: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><path d="m8 10 2.6 2.4L8 14.8"/><path d="M13 15h3.5"/></svg>',
         copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.6"/><path d="M15.5 8.5V6.6A2.1 2.1 0 0 0 13.4 4.5H6.6a2.1 2.1 0 0 0-2.1 2.1v6.8a2.1 2.1 0 0 0 2.1 2.1h1.9"/></svg>',
         rec: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3"/></svg>',
+        ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12.5 4 4 8-9"/></svg>',
         err: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6.5v7"/><path d="M12 17.5h.01"/></svg>',
       };
       // each kind has a few believable variants; a new task takes the next one not already running
@@ -29699,10 +30116,10 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         return { name: v.name, total: v.total, rate: () => v.r[0] + Math.random() * v.r[1] };
       };
       const KINDS = {
-        download: { tone: '#c9714d', label: '下载完成', fail: '网络连接中断（ECONNRESET），已下载部分已保留' },
-        build: { tone: '#5d8a63', label: '编译完成', fail: 'error[E0308]: mismatched types · src/dock/spring.rs:42' },
-        copy: { tone: '#7b6aa8', label: '复制完成', fail: '目标磁盘空间不足（KINGSTON 剩余 212 MB）' },
-        rec: { tone: '#e0483e', label: '录屏已保存', fail: '屏幕捕获被系统中断（PipeWire 会话已结束）' },
+        download: { tone: 'var(--la-acc)', word: '下载', label: '下载完成', fail: '网络连接中断（ECONNRESET），已下载部分已保留' },
+        build: { tone: 'var(--la-acc)', word: '编译', label: '编译完成', fail: 'error[E0308]: mismatched types · src/dock/spring.rs:42' },
+        copy: { tone: 'var(--la-acc)', word: '复制', label: '复制完成', fail: '目标磁盘空间不足（KINGSTON 剩余 212 MB）' },
+        rec: { tone: 'var(--la-err)', word: '录屏', label: '录屏已保存', fail: '屏幕捕获被系统中断（PipeWire 会话已结束）' },
       };
 
       const tasks = []; // newest first
@@ -29714,7 +30131,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       const pillMsg = (p) => window.SysFX?.show({ owner: 'right', kind: 'live', icon: p.icon, title: p.label, sub: p.sub, tone: p.tone });
 
       /* ---------- the face: ring, value, glyph (island + capsule) ---------- */
-      const glyphHtml = (t) => (t.failed ? I.err : (t.kind === 'rec' ? '<span class="task-rec-dot"></span>' : I[t.kind]));
+      const glyphHtml = (t) => (t.failed ? I.err : (t.kind === 'rec' ? '<span class="task-rec-dot"></span>' : '')); // the light word names the kind
       function paintFace(t) {
         const tone = t.failed ? 'var(--la-err)' : KINDS[t.kind].tone;
         faces.forEach((f) => {
@@ -29730,33 +30147,53 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         if (t.failed) { v = '失败'; off = 0; }
         else if (t.kind === 'rec') { v = fmt(t.elapsed); off = RING * (1 - ((t.elapsed % 60) / 60)); }
         else { const p = t.total ? t.done / t.total : 0; v = `${Math.floor(p * 100)}%`; off = RING * (1 - p); }
-        faces.forEach((f) => { f.val.textContent = v; f.run.style.strokeDashoffset = off.toFixed(2); });
+        const from = shownVal; shownVal = { id: t.id, v };
+        faces.forEach((f) => { f.num.textContent = v; f.run.style.strokeDashoffset = off.toFixed(2); });
+        if (from.id === t.id) slideApart(textW(v) - textW(from.v));
       }
-      function faceSwap(fn) { // the next task takes over: a quick cross-fade of the ring + value only
-        const els = faces.flatMap((f) => [f.run.closest('.task-ring'), f.val]);
-        if (reduce()) { fn(); return; }
-        const outs = els.map((el) => hbAnimate(el, [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0.9)' }], { ...springT(130, true), fill: 'forwards' }));
-        outs[0].onfinish = () => { // the old face has let go (heartbeat): swap, then the new one arrives
-          fn();
-          els.forEach((el) => { hbCancel(el); hbAnimate(el, [{ opacity: 0, transform: 'scale(0.86)' }, { opacity: 1, transform: 'scale(1)' }], { ...springT(260, true) }); });
-        };
+      // the row is centred: when the number gets wider or narrower its neighbours slide to their new place instead of jumping
+      const textW = (v) => [...v].reduce((w, c) => w + (c === '%' ? 9.8 : c === ':' ? 2.8 : c > '\u2000' ? 12 : 6.8), 0);
+      function slideApart(dw) {
+        if (Math.abs(dw) < 1 || reduce()) return;
+        faces.forEach((f) => [[f.run.closest('.task-ring'), dw / 2], [f.lbl, -dw / 2]].forEach(([el, dx]) => hbAnimate(el, [{ transform: `translateX(${dx}px)` }, { transform: 'translateX(0px)' }], { ...springT(300, true) })));
       }
-      // +N: exactly one number; the old one slides out and is always removed
-      let countShown = 0;
-      function paintCount() {
-        const n = Math.max(0, tasks.length - 1);
-        faces.forEach((f) => f.badge.classList.toggle('on', n > 0));
-        if (n === countShown) return;
-        const up = n > countShown; countShown = n;
+      let shownVal = { id: 0, v: '' };
+      let swapT = 0;
+      let inSwap = false;
+      function setNum(v) { faces.forEach((f) => { f.num.textContent = v; }); shownVal = { id: shownVal.id, v }; }
+      function faceSwap(fn, up = true) { // another task (or ✓) takes over: the ring sweeps to its place, the number rolls — never an empty face
+        const old = shownVal.v;
+        if (!reduce()) { faces.forEach((f) => f.root.classList.add('is-swap')); clearTimeout(swapT); swapT = setTimeout(() => faces.forEach((f) => f.root.classList.remove('is-swap')), 700); }
+        inSwap = true; fn(); inSwap = false;
+        const v = shownVal.v;
+        if (reduce() || !old || v === old) return;
         faces.forEach((f) => {
-          f.badge.querySelectorAll('span.out').forEach((x) => x.remove());
-          const old = f.badge.querySelector('span');
-          const nu = document.createElement('span'); nu.textContent = `+${n || 1}`;
-          if (!old || reduce() || !n) { f.badge.replaceChildren(nu); return; }
-          f.badge.appendChild(nu);
-          old.classList.add('out'); old.style.position = 'absolute';
-          hbAnimate(old, [{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${up ? -9 : 9}px)`, opacity: 0 }], { ...springT(220, true), fill: 'forwards' }).onfinish = () => old.remove();
-          hbAnimate(nu, [{ transform: `translateY(${up ? 9 : -9}px)`, opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { ...springT(300, true) });
+          f.val.querySelectorAll('.out').forEach((x) => x.remove());
+          const ghost = document.createElement('span'); ghost.className = 'out'; ghost.textContent = old; f.val.prepend(ghost);
+          hbAnimate(ghost, [{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${up ? -11 : 11}px)`, opacity: 0 }], { ...springT(220, true), fill: 'forwards' });
+          setTimeout(() => ghost.remove(), 420);
+          hbAnimate(f.num, [{ transform: `translateY(${up ? 11 : -11}px)`, opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { ...springT(300, true) });
+        });
+        slideApart(textW(v) - textW(old));
+      }
+      // the light word: what the one task is, or how many there are; the old word slides out and is always removed
+      let lblShown = ''; let countShown = 0;
+      function paintLabel() {
+        const n = tasks.length; const t = primary() || doneWait;
+        const text = n > 1 ? `${n} 项` : (t ? KINDS[t.kind].word : lblShown);
+        const up = n >= countShown; countShown = n;
+        if (text === lblShown) return;
+        const first = !lblShown; lblShown = text;
+        faces.forEach((f) => {
+          f.lbl.querySelectorAll('span.out').forEach((x) => x.remove());
+          const old = f.lbl.querySelector('span');
+          const nu = document.createElement('span'); nu.textContent = text;
+          if (!old || first || reduce()) { f.lbl.replaceChildren(nu); return; }
+          f.lbl.appendChild(nu);
+          old.classList.add('out');
+          hbAnimate(old, [{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${up ? -11 : 11}px)`, opacity: 0 }], { ...springT(220, true), fill: 'forwards' });
+          setTimeout(() => old.remove(), 420);
+          hbAnimate(nu, [{ transform: `translateY(${up ? 11 : -11}px)`, opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { ...springT(300, true) });
         });
       }
 
@@ -29784,6 +30221,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       /* ---------- list rows (the island's panel, and the host island's section while fused) ---------- */
       function subLine(t) {
         if (t.failed) return t.reason;
+        if (t.finishing) return t === doneWait ? '已完成 · 点一下收起' : '已完成';
         if (t.kind === 'rec') return `录制中 · ${fmt(t.elapsed)}`;
         const left = Math.max(0, (t.total - t.done) / Math.max(0.1, t.cur));
         if (t.kind === 'build') return `第 ${Math.floor(t.done)}/${t.total} 步 · 约 ${Math.ceil(left)} 秒`;
@@ -29792,34 +30230,44 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       }
       const isl = document.createElement('div');
       isl.className = 'la-isl'; isl.setAttribute('aria-label', '实时活动');
-      isl.innerHTML = '<div class="la-isl-head la-st" style="--d:0.02s"><span class="task-title">实时活动</span><span class="task-n mono"></span></div><div class="task-list" role="list"></div>';
+      isl.innerHTML = '<div class="la-isl-head la-st" style="--d:0.02s"><span class="task-title">实时活动</span><span class="task-n mono"></span><span class="la-out" title="按住往左拖，或点一下，任务岛就分出来">← 分出</span></div><div class="task-list" role="list"></div>';
       const islN = isl.querySelector('.task-n'); const islList = isl.querySelector('.task-list');
-      let islH = 0;
+      let islH = 0; let islBye = 0; let pulled = 0;
       function islSync() { // event-time: the section lives in the host island only while fused
-        const want = CT.isFused() && tasks.length > 0;
+        const want = CT.isFused() && listed().length > 0;
         const host = CT.hostFused() ? document.getElementById('fusionExpandedBody') : leftEl;
         if (want && host && isl.parentElement !== host) host.appendChild(isl);
-        isl.classList.toggle('on', want);
+        const leaves = !want && isl.classList.contains('on') && !reduce() && (isl.closest('.morph-island')?.classList.contains('expanded') ?? false);
+        isl.style.position = isl.style.top = isl.style.left = isl.style.width = '';
+        clearTimeout(islBye);
+        if (leaves) { // the card closes up over it: it fades on the way, never a blank hole
+          if (CT.hostFused()) { const t = isl.offsetTop; const l = isl.offsetLeft; const w = isl.offsetWidth; Object.assign(isl.style, { position: 'absolute', top: `${t}px`, left: `${l}px`, width: `${w}px` }); } // out of the flow, so the bar can already close up
+          hbAnimate(isl, [{ opacity: 1 }, { opacity: 0 }], { ...springT(170, true), fill: 'forwards' });
+          islBye = setTimeout(() => { hbCancel(isl); isl.classList.remove('on'); isl.style.position = isl.style.top = isl.style.left = isl.style.width = ''; }, 260);
+        } else { if (want) hbCancel(isl); isl.classList.toggle('on', want); }
         islH = want && !CT.hostFused() ? Math.ceil(isl.offsetHeight) : 0;
         CT.syncHostHeights();
       }
       const syncMore = (L) => L.classList.toggle('can-more', L.scrollHeight - L.scrollTop - L.clientHeight > 4);
+      isl.querySelector('.la-out').addEventListener('click', (e) => { e.stopPropagation(); if (!CT.clickBlocked() && CT.isFused()) CT.fuse(false, 0); });
       [listEl, islList].forEach((L) => L.addEventListener('scroll', () => syncMore(L), { passive: true }));
+      const listed = () => (tasks.length ? tasks : (doneWait ? [doneWait] : []));
       function rowsHtml(cls = 'stagger-item') {
-        const p = primary();
-        return tasks.map((t, i) => `
-          <div class="la-row ${cls}${t === p ? ' is-primary' : ''}" data-id="${t.id}" ${t.failed ? 'data-tone="err"' : ''} style="--la-tone:${t.failed ? 'var(--la-err)' : KINDS[t.kind].tone};--d:${(0.05 + i * 0.03).toFixed(2)}s">
-            <span class="la-row-ico">${t.failed ? I.err : I[t.kind]}</span>
+        const p = primary() || doneWait;
+        return listed().map((t, i) => `
+          <div class="la-row ${cls}${t === p ? ' is-primary' : ''}${t.finishing ? ' is-ok' : ''}" data-id="${t.id}" ${t.failed ? 'data-tone="err"' : ''} style="--la-tone:${t.failed ? 'var(--la-err)' : KINDS[t.kind].tone};--d:${(0.05 + i * 0.03).toFixed(2)}s">
+            <span class="la-row-ico">${t.failed ? I.err : t.finishing ? I.ok : I[t.kind]}</span>
             <span class="la-row-name">${t.name}</span>
             <span class="la-row-sub">${subLine(t)}</span>
             ${t.failed ? '<span class="la-acts"><button type="button" class="pri" data-act="retry">重试</button><button type="button" data-act="close">关闭</button></span>'
-              : `<span class="la-bar"><i style="transform:scaleX(${t.kind === 'rec' ? 1 : (t.total ? t.done / t.total : 0).toFixed(4)})"></i></span>`}
+              : `<span class="la-bar"><i style="transform:scaleX(${t.kind === 'rec' || t.finishing ? 1 : (t.total ? t.done / t.total : 0).toFixed(4)})"></i></span>`}
           </div>`).join('');
       }
       function paintList() {
         const n = liveCount();
-        if (n) { headN.textContent = `${n} 项进行中`; islN.textContent = `${n} 项进行中`; } // never "0 项"
-        if (!tasks.length) return; // leaving: keep the last rows until the island is gone
+        const head = n ? `${n} 项进行中` : (doneWait ? '已完成' : ''); // never "0 项"
+        if (head) { headN.textContent = head; islN.textContent = head; }
+        if (!listed().length) return; // leaving: keep the last rows until the island is gone
         const html = rowsHtml();
         listEl.innerHTML = html; syncMore(listEl);
         if (CT.isFused()) { islList.innerHTML = rowsHtml('la-st'); syncMore(islList); }
@@ -29837,9 +30285,9 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       }
       function refresh(structure = true) {
         const p = primary();
-        if (p && p.id !== shownId) { if (shownId == null) paintFace(p); else faceSwap(() => paintFace(p)); }
+        if (p && p.id !== shownId) { if (inSwap || !shownVal.v) paintFace(p); else faceSwap(() => paintFace(p)); }
         else if (p) paintValue(p);
-        paintCount();
+        paintLabel();
         if (structure) paintList(); else tickList();
       }
 
@@ -29888,7 +30336,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         const k = KINDS[t.kind];
         const sub = t.kind === 'rec' ? `~/Videos/录屏 ${new Date().toTimeString().slice(0, 5).replace(':', '-')}.mp4 · ${fmt(t.elapsed)}`
           : t.kind === 'build' ? 'target/release/linux-dock' : t.kind === 'copy' ? '1.64 GB → /run/media/aether/KINGSTON' : `~/Downloads/${t.name}`;
-        return { label: k.label, sub, icon: `<span style="color:${k.tone};display:flex">${I[t.kind]}</span>`, tone: 'ok' };
+        return { label: k.label, sub, icon: `<span style="color:${t.kind === 'rec' ? '#d9503f' : '#c9714d'};display:flex">${I[t.kind]}</span>`, tone: 'ok' };
       }
       const afterClose = (fn) => { if (!CT.isOpen()) { fn(); return; } CT.open(false); setTimeout(fn, reduce() ? 0 : 380); };
       function leave() { // the last task is gone: the island exits the way islands do (the capsule folds its task zone first)
@@ -29907,7 +30355,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         // "last" = nothing else still running (tasks already in their ✓ hold don't count) — never depends on which face is shown
         if (liveCount() > 0) { // not the last one: the row leaves, the count ticks, a pill as usual
           if (t.id === shownId) {
-            faces.forEach((f) => { f.run.style.strokeDashoffset = '0'; f.val.textContent = t.kind === 'rec' ? fmt(t.elapsed) : '100%'; f.root.classList.add('is-done'); });
+            faceSwap(() => { setNum(t.kind === 'rec' ? fmt(t.elapsed) : '100%'); faces.forEach((f) => { f.run.style.strokeDashoffset = '0'; f.root.classList.add('is-done'); }); });
             setTimeout(() => {
               drop(t); pillMsg(p);
               if (!tasks.length) { if (!doneWait) leave(); return; }
@@ -29923,10 +30371,12 @@ window.TerminalIslandAPI = apiRegistry.terminal;
           holdId = t.id;
           if (t.id !== shownId) paintFace(t);
           shownId = t.id;
-          faces.forEach((f) => { f.run.style.strokeDashoffset = '0'; f.val.textContent = '完成'; f.root.classList.add('is-done'); });
+          faceSwap(() => { setNum('完成'); faces.forEach((f) => { f.run.style.strokeDashoffset = '0'; f.root.classList.add('is-done'); }); });
           drop(t); pillMsg(p);
           if (liveCount()) { holdId = 0; faces.forEach((f) => f.root.classList.remove('is-done')); shownId = null; refresh(true); return; } // a new task arrived meanwhile
           if (!tasks.length) doneWait = t; // else another task is still in its ✓ hold: it drops right after
+          paintLabel();
+          if (doneWait) paintList();
         });
       }
       function dismiss() { // Round 46: a click on the finished island — it leaves (fused: tears off first)
@@ -29962,6 +30412,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       });
       headEl.addEventListener('click', (e) => { e.stopPropagation(); CT.open(false); });
       [listEl, islList].forEach((L) => L.addEventListener('click', (e) => {
+        if (doneWait && !CT.clickBlocked()) { e.stopPropagation(); dismiss(); return; } // the ticked last row: put it away
         const b = e.target.closest('[data-act]'); if (!b) return;
         e.stopPropagation();
         const t = tasks.find((x) => String(x.id) === b.closest('.la-row').dataset.id); if (!t) return;
@@ -29971,14 +30422,14 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       let moreAt = 0;
       window.TaskActivity = {
         // called by the centre code (event time)
-        islandExtra: (host) => (host === 'left' && CT.isFused() && !CT.hostFused() && tasks.length ? islH : 0),
+        islandExtra: (host) => (host === 'left' && CT.isFused() && !CT.hostFused() && listed().length ? islH : 0),
         beforeHostOpen() { paintList(); },
         onFuse(on) { capKey = ''; if (on) { paintCap(); islList.innerHTML = rowsHtml('la-st'); } islSync(); },
         onHostChange() { capKey = ''; if (CT.isFused()) { paintCapHost(); islSync(); } },
         onHidden() { // the island has gone: reset its face for the next task
           if (tasks.length && !closing) return;
-          closing = false; doneWait = null; holdId = 0; shownId = null; countShown = 0;
-          faces.forEach((f) => { f.root.classList.remove('is-done'); f.badge.classList.remove('on'); f.badge.replaceChildren(Object.assign(document.createElement('span'), { textContent: '+1' })); });
+          closing = false; doneWait = null; holdId = 0; shownId = null; countShown = 0; lblShown = ''; shownVal = { id: 0, v: '' };
+          faces.forEach((f) => f.root.classList.remove('is-done'));
           listEl.innerHTML = ''; islList.innerHTML = ''; islSync();
           if (tasks.length) { refresh(true); CT.show(true); }
         },
@@ -29992,6 +30443,11 @@ window.TerminalIslandAPI = apiRegistry.terminal;
             if (V[kind].some((x) => !used.has(x.name))) return add(kind);
           }
           return null;
+        },
+        pull(d) { // held by hand: the list gives a little; null = let go
+          if (d === null) { if (pulled && isl.classList.contains('on')) hbAnimate(isl, [{ transform: `translateX(${pulled}px)` }, { transform: 'translateX(0px)' }], { ...springT(320, true) }); pulled = 0; isl.style.transform = ''; return; }
+          pulled = d > 0 ? +(-9 * (1 - Math.exp(-d / 50))).toFixed(1) : 0;
+          isl.style.transform = pulled ? `translateX(${pulled}px)` : '';
         },
         toggleFuse() { if (!tasks.length || closing) return false; return CT.fuse(!CT.isFused(), 0); },
         state: () => ({ ...CT.state(), tasks: tasks.map((t) => ({ id: t.id, kind: t.kind, name: t.name, failed: t.failed, p: t.total ? +(t.done / t.total).toFixed(3) : t.elapsed })) }),
