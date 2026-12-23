@@ -2125,7 +2125,6 @@
       .hud-content-wrap.soft-swap,
       .eq-bar,
       .lyric-pill-track.scrolling,
-      .gh-grid.wave-animate .gh-col .gh-cell,
       .sonar-ripple {
         animation: none !important;
       }
@@ -2463,16 +2462,6 @@
       outline: 1.5px solid #ffffff;
       box-shadow: 0 0 10px rgba(57, 211, 83, 0.92), 0 0 0 1px rgba(15, 23, 42, 0.45);
       z-index: 3;
-    }
-
-    @keyframes ghWaveIn {
-      0% { opacity: 0; transform: scale(0.45); }
-      70% { opacity: 1; transform: scale(1.08); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-    .gh-grid.wave-animate .gh-col .gh-cell {
-      animation: ghWaveIn 0.34s var(--spring-ease) both;
-      animation-delay: calc(var(--col-idx, 0) * 12ms);
     }
 
     .gh-0 { background: rgba(255, 255, 255, 0.06); }
@@ -4454,7 +4443,7 @@
     /* while the bar is out, whatever would reach the bottom stops above it */
     html:not([data-runtime="tauri"]) #desktopRoot.console-open { --demo-reserve: 144px; }
     #desktopRoot.console-open #ntToast { bottom: 196px; }
-    #desktopRoot.layout-cornered.left-drawer-open #demoCard:not(.is-collapsed) { translate: -66px 0; }
+    #desktopRoot.layout-cornered #demoCard.beside-drawer:not(.is-collapsed) { translate: -66px 0; }
     @media (prefers-reduced-motion: reduce) {
       #demoCard, #demoCard.is-collapsed, .demo-dock-pill { transition-duration: 0.01s !important; transition-delay: 0s !important; }
     }
@@ -4686,7 +4675,7 @@
     #desktopRoot.glass-cream #demoCard .tbpos-btn[aria-pressed="true"] { background: rgba(201, 113, 77, 0.14); border-color: rgba(201, 113, 77, 0.34); color: var(--cr-text); }
     /* bottom dock: the console rises above it */
     #desktopRoot.tb-at-bottom #demoCard:not(.is-collapsed) { translate: 0 -36px; }
-    #desktopRoot.tb-at-bottom.layout-cornered.left-drawer-open #demoCard:not(.is-collapsed) { translate: -66px -36px; }
+    #desktopRoot.tb-at-bottom.layout-cornered #demoCard.beside-drawer:not(.is-collapsed) { translate: -66px -36px; }
     html[data-runtime="tauri"] .tb-root, html[data-runtime="tauri"] .tb-tip { display: none !important; }
     @media (prefers-reduced-motion: reduce) {
       .tb-dot, .tb-tip-card, #tbMenu { transition-duration: 0.01s !important; }
@@ -4957,7 +4946,7 @@
     .music-card-clock > div:last-child { margin-top: 4px; font-size: 10px; color: rgba(148, 163, 184, 0.92); white-space: nowrap; }
 
     /* Coexistence: hide the console pill while the drawer is open */
-    #desktopRoot.left-drawer-open .demo-dock-pill.is-shown {
+    #desktopRoot .demo-dock-pill.beside-drawer.is-shown {
       opacity: 0;
       transform: translateX(-10px) scale(0.92);
       pointer-events: none;
@@ -7399,6 +7388,35 @@
 
     /* time card: a todo's time follows its text */
     #leftIsland .cal-time { font-style: normal; font-size: 11px; margin-left: 6px; opacity: 0.68; white-space: nowrap; }
+    /* ===== Round 61: the side drawer waits off-screen, fully painted ("parked"), instead of being hidden and painted anew at every opening.
+       Opening is then one move of a finished picture. (Tab skips it while parked: it is aria-hidden, see Round 58.) ===== */
+    #leftDrawer, #leftDrawer.is-warming { visibility: visible; opacity: 0.004; pointer-events: auto; /* off-screen anyway; switching it would restyle everything inside */ }
+    #leftDrawer.is-open { opacity: 1; }
+    /* once after loading, page by page: in its open place at an invisible strength, so every picture is already on the graphics card */
+    #leftDrawer.is-warming { transform: translate3d(calc(-1 * var(--ld-edge, 0px)), 0, 0); pointer-events: none; }
+    #leftDrawer:not(.is-open):not(.is-warming) {
+      transition:
+        transform calc(0.38s * var(--spring-dur-scale)) var(--smooth-ease),
+        opacity calc(0.24s * var(--spring-dur-scale)) var(--smooth-ease) calc(0.1s * var(--spring-dur-scale)) !important;
+    }
+    #leftDrawer .ld-reveal { will-change: transform, opacity; } /* stays its own picture: merging it back after the fade-in meant painting it all again */
+    #leftDrawer:not(.is-open) .ld-reveal { opacity: 0.004; }
+    /* The pages that are not showing cost every other animation a little while the drawer is away: put aside when parked, back once it has landed */
+    #leftDrawer.is-open .ltab-pane:not(.pane-clip-active) {
+      transition: opacity calc(0.2s * var(--spring-dur-scale)) var(--smooth-ease), transform calc(0.3s * var(--spring-dur-scale)) var(--smooth-ease), visibility 0s linear 0.95s !important;
+    }
+    #leftDrawer:not(.is-open):not(.is-warming) .ltab-pane:not(.pane-clip-active) { visibility: hidden; transition: visibility 0s linear 0.45s !important; }
+    /* The heatmap arrives once, column after column from the left, while the drawer lands (it used to show, vanish and draw again) */
+    #leftDrawer .gh-col { opacity: 0.004; transform: translateY(9px); transition: opacity 0s linear 0.4s, transform 0s linear 0.4s; }
+    #leftDrawer.is-open .gh-col {
+      opacity: 1; transform: none; will-change: auto;
+      transition: opacity calc(0.3s * var(--spring-dur-scale)) var(--smooth-ease), transform calc(0.44s * var(--spring-dur-scale)) var(--spring-ease);
+      transition-delay: calc((0.16s + var(--col-idx, 0) * 0.011s) * var(--spring-dur-scale));
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #leftDrawer:not(.is-open):not(.is-warming) { transition-duration: 0.01s !important; transition-delay: 0s !important; }
+      #leftDrawer .gh-col, #leftDrawer.is-open .gh-col { transition: none; transform: none; }
+    }
     #proxyIsland:not(.expanded) .animate-spin { animation-play-state: paused; }
     #proxyIsland .header-extra { filter: none !important; }
     #islandAnchor .import-confirm:not(.show) { transition-property: opacity, transform; }
@@ -8790,7 +8808,7 @@
          Side Drawer (right edge): 邮件 / 粘贴板 / 工作栏 + 活力图 card (Alt+D · right-edge hover)
          =================================================================== -->
     <div id="leftDrawerHotzone" class="left-drawer-hotzone" aria-hidden="true"></div>
-    <aside id="leftDrawer" class="morph-island left-drawer" role="dialog" aria-label="侧边抽屉" aria-hidden="true" tabindex="-1">
+    <aside id="leftDrawer" class="morph-island left-drawer expanded" role="dialog" aria-label="侧边抽屉" aria-hidden="true" tabindex="-1">
       <div class="grain-overlay"></div>
       <div class="ld-body">
         <div class="ld-reveal" style="--row:0">
@@ -15107,6 +15125,13 @@ function initCenterIsland({ H, services, apis }) {
         ro.observe(tile);
       }
 
+      (window.requestIdleCallback || ((f) => setTimeout(f, 900)))(() => { // the first text a canvas ever draws is slow: get it over with while idle
+        if (prefersReducedMotion || matrixTrail.rafId || matrixTrail.w < 10) return;
+        matrixTrail.ctx.font = '10px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        matrixTrail.ctx.fillStyle = 'rgba(169, 83, 47, 0.01)';
+        matrixTrail.ctx.fillText(matrixTrail.chars, 20, 20);
+      }, { timeout: 4000 });
+
       tile.addEventListener('pointermove', (e) => {
         if (prefersReducedMotion) return;
         const rect = tile.getBoundingClientRect(); // smooth-ok: one-shot canvas size measure (only while the canvas has no size yet)
@@ -15188,20 +15213,6 @@ function initCenterIsland({ H, services, apis }) {
           matrixTrail.rafId = requestAnimationFrame(tick);
         }
       };
-    }
-
-    let heatmapWaveTimer = null;
-    function triggerHeatmapWave() {
-      if (prefersReducedMotion) return;
-      const grid = $('ghGrid');
-      clearTimeout(heatmapWaveTimer);
-      grid.classList.remove('wave-animate');
-      void grid.offsetWidth;
-      grid.classList.add('wave-animate');
-      // Remove wave-animate after completion so animation fill-mode never overrides :hover / .selected scale
-      heatmapWaveTimer = setTimeout(() => {
-        grid.classList.remove('wave-animate');
-      }, 650);
     }
 
     const DEFAULT_HEATMAP_TIP = '近22周 · 418 次活跃';
@@ -18313,12 +18324,11 @@ function initCenterIsland({ H, services, apis }) {
     window.addEventListener('leftdrawer:change', (e) => {
       clearTimeout(drawerFxTimer);
       if (e.detail?.open) {
-        // Lists are already rendered; the heatmap ripple + matrix trail start once the slide has landed.
+        // Lists are already rendered, the heatmap columns come in with the slide (CSS); the matrix trail starts once it has landed.
         drawerFxTimer = setTimeout(() => {
           if (!drawerIsOpen()) return;
-          triggerHeatmapWave();
           if (matrixTrail.start) matrixTrail.start();
-        }, 360);
+        }, 900);
       } else {
         closePreviewPopover();
         $('leftDrawer')?.classList.remove('drop-active');
@@ -29344,6 +29354,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     let hoverOpenTimer = 0;
     let leaveCloseTimer = 0;
 
+    const besides = [...document.querySelectorAll('#demoCard, .demo-dock-pill')];
     const setOpen = (open, by = 'click') => {
       clearTimeout(hoverOpenTimer);
       clearTimeout(leaveCloseTimer);
@@ -29353,12 +29364,16 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       }
       isOpen = open;
       openedBy = open ? by : null;
-      drawer.classList.remove('is-warming');
+      if (drawer.classList.contains('is-warming')) { // opened during the warm-up: start from the parked place all the same
+        drawer.style.setProperty('transition', 'none', 'important');
+        drawer.classList.remove('is-warming');
+        void drawer.offsetWidth;
+        drawer.style.removeProperty('transition');
+      }
       pages.forEach((p) => p.classList.remove('is-prewarm'));
       drawer.classList.toggle('is-open', open);
-      drawer.classList.toggle('expanded', open);
       drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
-      root?.classList.toggle('left-drawer-open', open);
+      besides.forEach((el) => el.classList.toggle('beside-drawer', open)); // the two that make room (marking the whole desktop restyled everything)
       window.dispatchEvent(new CustomEvent('leftdrawer:change', { detail: { open, by } }));
       if (open) {
         if (by === 'key') {
@@ -29368,15 +29383,14 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       } else {
         if (drawer.contains(document.activeElement)) {
           if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
-          else document.activeElement.blur();
+          if (drawer.contains(document.activeElement)) document.activeElement.blur(); // nothing to go back to (the page itself): just let go
         }
         lastFocus = null;
       }
     };
     const toggle = (by) => setOpen(!isOpen, by);
 
-    // Warm-up: during the hover dwell the drawer is made "visible" off-screen at opacity 0 so its
-    // layers are painted before it slides; also once at idle after load so the very first open is smooth.
+    // Warm-up, once at idle after load: see #leftDrawer.is-warming. After that the parked drawer stays painted.
     const warm = () => { if (!isOpen) drawer.classList.add('is-warming'); };
     const unwarm = () => { if (!isOpen) drawer.classList.remove('is-warming'); };
     const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 600));
@@ -29398,10 +29412,9 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       clearTimeout(leaveCloseTimer);
       if (isOpen) return;
       clearTimeout(hoverOpenTimer);
-      warm();
       hoverOpenTimer = setTimeout(() => setOpen(true, 'hover'), HOVER_DWELL_MS);
     });
-    hotzone.addEventListener('pointerleave', () => { clearTimeout(hoverOpenTimer); unwarm(); });
+    hotzone.addEventListener('pointerleave', () => clearTimeout(hoverOpenTimer));
     drawer.addEventListener('pointerenter', () => clearTimeout(leaveCloseTimer));
     drawer.addEventListener('pointerleave', (e) => {
       if (!isOpen || openedBy !== 'hover') return;
