@@ -6,6 +6,7 @@
 
 > **行号基准**：`dock.html`，共 **30,503 行**，内容与 `main@a0054c7`（2026-12-22）逐字节一致。本文所有行号都以这一版为准；原型以后再改，用 `git show a0054c7:dock.html` 仍能取到这一版对照。
 > **原型后来修掉的毛病（2026-12-22）**：各模块"原型的缺口"表里有 7 条已在 `dock.html` 里修好：Round 1 第 3 条、Round 7 第 1 条、Round 8 第 1 条、Round 9 第 1、2、9 条、Round 11 第 1 条。表里写的是 `a0054c7` 那一版的样子，原生端的要求不变，可以拿修好的原型对照效果。
+> **原型后来换掉的动画（2026-12-22）**：开关音乐时的切换（Round 2 §3.5、Round 7 §3.5）、归档与各处删除（Round 9 §3.4–§3.7）、列表滚动（Round 5 §3.5）、展开邮件的阴影（Round 9 §3.1）。这些条目的行号列写"**新**"：`a0054c7` 里还是旧样子，**以表里写的为准**，不要照旧版做。"新"后面跟的是函数名，在当前的 `dock.html` 里搜得到；想看效果就直接打开当前的 `dock.html`。
 > **源码一旦改动，行号可能漂移。** 每轮开工前先用本文给出的锚点（函数名、选择器、`id`）做一次 grep 核对；发现漂移就先修正本文，再动笔。
 > **配套文件**：`01-global-design-tokens.md`（全局 Token）。新会话开工只需加载 `00`、`01` 和当轮的 `round-0N-*.md`。
 > **行号约定**：DOM 节点的起始行指**元素标签所在行**，不含它上方的 HTML 注释；结束行指闭合标签所在行。CSS 区间不含 `</style>` 行。
@@ -255,7 +256,7 @@
 | CSS | 12–176 | `tokens.css` |
 | CSS | 369–523 | 岛基座、颗粒、环境光、共享关键帧（`01` §5） |
 | CSS | 655–664 | `.digit-roll-char` 数字滚动（`01` §5.3） |
-| CSS | 678–686 | `.vanish-canvas` 粒子消散画布（z 96；由 `vanishRects` / `vanishElements` 10846–10922 绘制） |
+| CSS | 678–686 | `.vanish-canvas` 粒子消散画布（z 96；由 `vanishRects` / `vanishElements` 10846–10922 绘制）。**后来整个去掉了，不要移植**，改法见 Round 9 §3.5 |
 | CSS | 1133–1157 | 交错显现的通用样式（右 Dock、中置、终端共用） |
 | CSS | 4451–4516 | Polish 交错显现增强、Round 54 内容显现 = 岛自身弹簧进度的函数 |
 | CSS | 6063–6085 | Round 14：全局圆角阶梯 `--r-xs/sm/md/lg`、`--focus-ring` 覆盖、键盘焦点环（`01` §5.1、§8） |
@@ -476,7 +477,7 @@
 | JS | 19676–19779 | 投放区判定 `isPointInLeftIslandDropZone` 19676；`native:clip-added` 19688；`native:file-drag-over` / `-leave` / `file-drop` 19701–19731（`shelf_add_paths` 19716）；原生运行时启动时拉取 `clipboard_list` 19748、`shelf_list` 19758；`native:hotkey` 的 `clipboard` / `shelf` 动作 19769 起（同一监听里的 `leftIsland` / `proxy` 归 Round 2 / 3；`native:proxy-traffic` 19732 归 Round 3） |
 | JS | 20855–20919 | 抽屉内邮件开合与角标；`toggleMailInDrawer` 20915 |
 | JS | 21663–21874 | `renderMailPanel` |
-| JS | 22771–23086 | 邮件事件：`markMailAsReadAnimated` 22830（只变颜色）、`removeInboxCardWithFlip` 22853、Round 59 展开 / 收起弹簧 `foldMail` 22942 与 `stepMailFolds` 23019（步进器 `mail:fold`，中途再点从当前位置折返） |
+| JS | 22771–23086 | 邮件事件：`markMailAsReadAnimated` 22830（只变颜色）、`removeInboxCardWithFlip` 22853（后来换成 `dropInbox` + `removeRows`，见 Round 9 §3.4）、Round 59 展开 / 收起弹簧 `foldMail` 22942 与 `stepMailFolds` 23019（步进器 `mail:fold`，中途再点从当前位置折返） |
 | JS | 23984 | `native:hotkey` 的 `notifications` 动作 → `toggleMailInDrawer()` |
 | JS | 28706–29190 | 待办页签（Round 60）：分组 `GROUPS` 28717（过期 / 今天 / 明天 / 本周 / 以后 / 无期限，已完成单列）、今天进度 `paintToday` 28799、卡片 `paintCard` / `paintExtra`、每行两根弹簧的列表运动（步进器 `todo:rows`，注册于 28973）、输入时识别日期时间 `parse` 29104、清除后可撤销；持久化键 `dockDemo.todos.v1` 28712；`window.DockTodos` 29182（`forDay`、`dates`、`activeCount`、`toggle`、`parse`） |
 | JS | 29192–29479 | 抽屉开合 `setOpen` 29358、逐页预热 29393–29406、热区（停留 260ms 打开、离开 420ms 收起）、Alt+D、宽度比例（持久化键 `dockDemo.leftDrawerWidth` 29265；`window.LeftDrawerAPI` 29477）。关闭时焦点若还在抽屉里则放开 |
@@ -866,3 +867,4 @@
 | 2026-12-22 | **Round 1 完成**：新增 `round-01-taskbar.md`（六章，含启动提示词）；§4.11.3 的让位方案定稿；§4.7 定下任务栏在原生端加入"点击外部收起"的白名单；§3.6 更正 6202–6207 为已失效的旧底栏样式 |
 | 2026-12-22 | **Round 2–11 全部完成**：新增 `round-02` … `round-11` 十份说明（六章，含启动提示词），行号逐条核对过；新增 §2.1 待选问题汇总、§4.9.4 新增动作表；更正 §2 里 Round 2、Round 11 的范围和 §3.6 里已停用的滚轮切换。全部内容都**没有在 Ubuntu 实机上试过** |
 | 2026-12-22 | **原型修掉 7 处毛病**（Round 1 / 7 / 8 / 9 / 11 缺口表里的 7 条），文档行号仍以 `a0054c7` 为准，不随这次改动移动 |
+| 2026-12-22 | **补入原型后来换掉的动画**：Round 2 / 5 / 7 / 9 的相关条目改写，行号列标"新"；粒子消散画布不再移植；四份启动提示词各加一句，说明这些条目以表格为准 |

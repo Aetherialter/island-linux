@@ -513,7 +513,7 @@ closing 时 p < 0 → p = 0 且 v 不为负
 | 5 … 30（岛内层） | `#demoCard` 5（4339）、`.ld-body` 5、`.ev-body` 5、`.ev-pv-stage` 5、`.vinyl-xfade` 5；`.vinyl-shell::after`、`.shared-album-proxy::after` 6；`.dock-body-stage`、`.left-pill-bar`、`.left-expanded-inner`、`.island-inner` 10；`#leftIsland > .la-isl` 11；`.fusion-pill-content`、`.fusion-expanded-body`、`.term-pill-content` 12；`.proxy-mini-status` 14；`.dock-pill-strip`、融合扫光 `::after` 20；`#taskFusedIsland` 22；`#fusedIsland` 24；`.shared-album-proxy` 25；`#rightFusedIsland` 26；`#fusedAlbumProxy` 30 |
 | 38 … 49（桌面浮层） | `.clear-glass-lens` 38；`.morph-island::after`、`.demo-dock-pill`、`.ev-scrim` 40；`.import-confirm` 42；`.left-drawer-hotzone` 43；`#leftDrawer` 44；`#centerPeekStrip`、`#rightPeekStrip`、`.liquid-tap-ripple`、`.drag-tear-hint` 45；`.term-desktop-window`、`#terminalWindowsLayer` 48；`.term-desktop-window.is-focused` 49 |
 | 50 … 62（顶层岛与通知） | `.island-anchor`、`.drop-vortex`、`#liquidSkin`、`.tb-root` 50；`.terminal-island` 51；`#islandAnchor`、`.fused-super-island` 52；`.terminal-island.expanded` 53；`#rightDockAnchor`、`.fused-super-island.expanded` 54；`.clip-popover`、`.right-dock-anchor` 55；`.right-drag-tear-hint`、`.ev-panel` 56；`.tb-tip`、`#clipPopover`、`.nt-deck` 60；`#toast`、`#ntToast` 61；`.hud-island` 62 |
-| 88 … 120（全屏覆盖） | `.desktop-nightlight-veil` 88；`.desktop-brightness-veil` 90；`.skiper-tooltip` 95；`.vanish-canvas` 96；`.power-sim-overlay` 120 |
+| 88 … 120（全屏覆盖） | `.desktop-nightlight-veil` 88；`.desktop-brightness-veil` 90；`.skiper-tooltip` 95；`.vanish-canvas` 96（后来去掉，不移植）；`.power-sim-overlay` 120 |
 | 9000+（菜单） | `#trayMenu` 9000（6574）；`#tbMenu` 9001（4639） |
 
 **覆盖关系**（上表同一节点出现两个值时，以这里为准）：
