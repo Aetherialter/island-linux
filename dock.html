@@ -1740,21 +1740,6 @@
       min-height: 0;
       overflow: hidden;
     }
-    .inbox-card.read-sweep::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: linear-gradient(108deg, transparent 10%, rgba(52, 211, 153, 0.22) 45%, rgba(125, 211, 252, 0.18) 58%, transparent 86%);
-      transform: translateX(-115%);
-      pointer-events: none;
-      animation: cardReadSweep 0.62s var(--smooth-ease) forwards;
-    }
-    @keyframes cardReadSweep {
-      0% { transform: translateX(-115%); opacity: 0.9; }
-      65% { opacity: 1; }
-      100% { transform: translateX(115%); opacity: 0; }
-    }
     .mail-status-pill {
       display: inline-flex;
       align-items: center;
@@ -2132,7 +2117,6 @@
       .inbox-card.stagger-enter,
       .list-row.stagger-enter,
       .inbox-card.jump-flash,
-      .inbox-card.read-sweep::after,
       .mail-status-pill.is-just-read,
       .qs-icon-pop,
       .qs-sub-swap,
@@ -7219,6 +7203,94 @@
     #desktopRoot.glass-cream :is(.unread-badge:not(.dnd-muted), .ld-tab-badge, .tray-badge-pill) { background: #b45a39; }
     #desktopRoot.glass-cream .unread-badge.dnd-muted { background: rgba(92, 70, 40, 0.16); color: var(--cr-text-2); }
     #desktopRoot.glass-cream #calAllTodos { color: #a5512f; }
+    /* ===== Round 59 ===== */
+    /* One status dot: #proxyMiniDot is drawn in both states; the title keeps an empty seat for it. */
+    #proxyIsland .proxy-mini-status { left: 0; right: auto; width: 0; }
+    #proxyHeaderLeft { padding-right: 104px !important; }
+    #proxyHeaderLeft #capsuleDot { visibility: hidden; }
+    #proxyHeaderLeft #capsuleDot::after { animation: none; }
+    /* what slides inside the shrinking time capsule has its own layer: it moves in fractions of a pixel, not in steps */
+    #leftIsland .pill-time-group { will-change: transform; }
+    #leftIsland #pillTimeClock { will-change: scale; }
+    #leftIsland #pillTimeDate { will-change: opacity; }
+    #leftMiniPill > .mini-dot-w { right: auto; width: 0; will-change: transform, opacity; }
+    /* loops nobody can see do not run */
+    #leftIsland:not(.has-music) .eq-bar, .is-shell-hidden .eq-bar,
+    .is-shell-hidden .fusion-proxy-dot::after { animation: none !important; }
+    /* The island clips its own corners. Inner layers that *inherited* the radius made every child restyle on every frame of
+       every open / close (about 1ms a frame); square ones look the same behind the clip. */
+    .morph-island::before, .morph-island::after,
+    .morph-island > :is(.proxy-ambient-mesh, .dock-ambient-mesh, .music-ambient-mesh, .grain-overlay) { border-radius: 0; }
+    /* the wide soft shadow switches once instead of being re-blurred on every frame: at the start when opening, near the end when closing */
+    .morph-island.is-animating { transition-duration: calc(0.35s * var(--spring-dur-scale)), 1ms !important; transition-delay: 0s !important; }
+    .morph-island.is-animating:not(.expanded) { transition-delay: 0s, calc(0.26s * var(--spring-dur-scale)) !important; }
+    /* panel content on its own layers: the growing frame only uncovers it */
+    #proxyIsland .stagger-item, #proxyIsland .header-extra, #proxyHeaderLeft { will-change: transform, opacity; }
+    /* title row of the proxy panel keeps the open panel's width: collapsing covers it instead of squeezing the name to "H…" */
+    #proxyHeaderLeft { width: calc(min(456px, 100vw - 24px) - 30px) !important; flex: none; }
+    #proxyIsland .header-extra { right: auto; left: 14px; width: calc(min(456px, 100vw - 24px) - 30px); justify-content: flex-end; transform-origin: calc(100% - 43px) 50%; pointer-events: none; }
+    #proxyIsland.expanded .header-extra { pointer-events: none; }
+    #proxyIsland.expanded .header-extra > * { pointer-events: auto; }
+
+    /* Calendar: the selected day is one travelling tile */
+    #leftIsland .cal-cursor { position: absolute; left: 0; top: 0; width: 24px; height: 24px; opacity: 0; transition: opacity calc(0.16s * var(--spring-dur-scale)) var(--smooth-ease); pointer-events: none; will-change: transform; }
+    #leftIsland .cal-cursor.on { opacity: 1; }
+    #leftIsland .cal-cursor b {
+      position: absolute; inset: 0; border-radius: 8px; will-change: transform, opacity;
+      background: color-mix(in srgb, var(--cal-acc) 15%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cal-acc) 82%, transparent);
+      transition: inset calc(0.26s * var(--spring-dur-scale)) var(--spring-ease), background-color calc(0.2s * var(--spring-dur-scale)) var(--smooth-ease), box-shadow calc(0.2s * var(--spring-dur-scale)) var(--smooth-ease);
+    }
+    #leftIsland .cal-cursor.on-today b { inset: -2px; border-radius: 9px; background: color-mix(in srgb, var(--cal-acc) 26%, transparent); box-shadow: inset 0 0 0 1.5px transparent; }
+    #leftIsland .cal-day.is-sel .cal-num { box-shadow: none; color: var(--cal-acc); font-weight: 700; }
+    #desktopRoot.glass-cream #leftIsland .cal-day.is-sel:not(.is-today) .cal-num { color: #a5512f; }
+    #leftIsland .cal-day.is-today.is-sel .cal-num { box-shadow: none; color: #fff; }
+    #desktopRoot #leftIsland .cal-day.is-sel:hover .cal-num { outline-color: transparent; transform: scale(1.08); box-shadow: none; }
+    #desktopRoot #leftIsland .cal-day:active .cal-num { transform: scale(0.88); }
+    #leftIsland .cal-day.is-sel.is-out { opacity: 1; }
+    #leftIsland .cal-day.has-todo::after { transition: transform calc(0.24s * var(--spring-dur-scale)) var(--spring-ease); }
+    #leftIsland .cal-day.has-todo.is-sel::after { transform: translateY(1.5px); }
+    #leftIsland .cal-todo-head { transition: color calc(0.3s * var(--spring-dur-scale)) var(--smooth-ease); }
+    #leftIsland .cal-todo-head.is-all-done { color: var(--cal-acc); }
+    #desktopRoot.glass-cream #leftIsland .cal-todo-head.is-all-done { color: #a5512f; }
+
+    /* Ticking a todo (time card + drawer): the box dips, colour fills it from the middle, a thin ring opens and fades,
+       the tick draws, the line runs through the text */
+    #leftIsland .cal-check, .todo-check { position: relative; }
+    #leftIsland .cal-check::before, .todo-check::before {
+      content: ''; position: absolute; inset: -1.6px; border-radius: inherit; background: var(--cal-acc, #e0795a); transform: scale(0); opacity: 0;
+      transition: transform calc(0.3s * var(--spring-dur-scale)) var(--spring-ease), opacity calc(0.12s * var(--spring-dur-scale)) linear;
+    }
+    #desktopRoot.glass-cream .todo-check::before { background: #c9714d; }
+    #leftIsland .cal-check svg, .todo-check svg { position: relative; }
+    #leftIsland .cal-todo.is-done .cal-check::before, .todo-card:is(.is-done, .is-checking) .todo-check::before { transform: scale(1); opacity: 1; }
+    #desktopRoot #leftIsland .cal-todo.is-done .cal-check, #desktopRoot .todo-card:is(.is-done, .is-checking) .todo-check { background: transparent; }
+    #leftIsland .cal-todo.is-done .cal-check svg { transition-delay: calc(0.1s * var(--spring-dur-scale)); }
+    #leftIsland .cal-check::after, .todo-check::after { content: ''; position: absolute; inset: -2px; border-radius: inherit; border: 1.5px solid var(--cal-acc, #e0795a); opacity: 0; pointer-events: none; }
+    #leftIsland .cal-todo.just-done .cal-check, .todo-card.is-checking .todo-check { animation: r59Dip calc(0.42s * var(--spring-dur-scale)) var(--smooth-ease) both; }
+    #leftIsland .cal-todo.just-done .cal-check::after, .todo-card.is-checking .todo-check::after { animation: r59Ring calc(0.56s * var(--spring-dur-scale)) var(--smooth-ease) calc(0.09s * var(--spring-dur-scale)) both; }
+    @keyframes r59Dip { 0% { transform: scale(1); } 28% { transform: scale(0.8); } 66% { transform: scale(1.1); } 100% { transform: scale(1); } }
+    @keyframes r59Ring { 0% { transform: scale(0.8); opacity: 0.55; } 100% { transform: scale(1.9); opacity: 0; } }
+    #leftIsland .cal-todo-text > span, .todo-text span { transition: background-size calc(0.42s * var(--spring-dur-scale)) var(--smooth-ease), opacity calc(0.34s * var(--spring-dur-scale)) var(--smooth-ease); }
+    #leftIsland .cal-todo.is-done .cal-todo-text > span, .todo-card:is(.is-done, .is-checking) .todo-text span { transition-delay: calc(0.14s * var(--spring-dur-scale)); }
+
+    /* Mail: opens like a sheet; becoming read is only a change of colour */
+    .inbox-card[data-mail-id] .mail-avatar::after {
+      content: ''; position: absolute; right: -1px; top: -1px; width: 9px; height: 9px; border-radius: 50%; background: #e0795a;
+      box-shadow: 0 0 0 2px var(--ld-card-ring, rgba(15, 23, 42, 0.9)); transform: scale(0); opacity: 0;
+      transition: transform calc(0.3s * var(--spring-dur-scale)) var(--smooth-ease), opacity calc(0.24s * var(--spring-dur-scale)) var(--smooth-ease);
+    }
+    .inbox-card[data-mail-id].unread .mail-avatar::after { transform: scale(1); opacity: 1; }
+    #mailListContainer { overflow-anchor: none; } /* the fold places every card itself */
+    .inbox-card .mail-preview-brief, .inbox-card .mail-expand-grid { transition: none; }
+    .inbox-card.is-unfolded .mail-expand-grid { grid-template-rows: 1fr; opacity: 1; }
+    .inbox-card.is-folding .mail-expand-inner { overflow: visible; }
+    .inbox-card.is-folding .mail-preview-brief { position: absolute; max-height: 20px; margin-top: 2px; }
+    #desktopRoot .inbox-card.is-folding:not(.mail-skin) { background: transparent; border-color: transparent; box-shadow: none; transition: none; will-change: translate; }
+    .inbox-card.fold-rest { transition: none !important; }
+    #desktopRoot .inbox-card.mail-skin { position: absolute; inset: -1px; margin: 0; padding: 0; z-index: -1; pointer-events: none; animation: none; }
+    #proxyIsland:not(.expanded) .animate-spin { animation-play-state: paused; }
+    #proxyIsland .header-extra { filter: none !important; }
+    #islandAnchor .import-confirm:not(.show) { transition-property: opacity, transform; }
   </style>
 </head>
 <body>
@@ -9839,8 +9911,12 @@ function createPhysicsEngine(hostState) {
       const list = opts.sel ? [...root.querySelectorAll(opts.sel)] : [root];
       c.items = list.map((el) => ({ el, lv: opts.spec === 'item' ? Math.min(5, rvLevel(el)) : 0, o: -1, t: -1 }));
       if (opts.spec === 'item' && list[0]) { // travel direction of this root (set by the stylesheet), read once per collect
-        const cs = getComputedStyle(list[0]);
-        c.dx = parseFloat(cs.getPropertyValue('--dx')) || 0; c.dy = parseFloat(cs.getPropertyValue('--dy')) || 0;
+        const lay = root.closest('.is-vertical') ? 'v' : 'h'; // and once per layout: this read restyles the page mid-start
+        if (c.lay !== lay) {
+          c.lay = lay;
+          const cs = getComputedStyle(list[0]);
+          c.dx = parseFloat(cs.getPropertyValue('--dx')) || 0; c.dy = parseFloat(cs.getPropertyValue('--dy')) || 0;
+        }
       }
       c.dirty = false;
     };
@@ -9927,6 +10003,7 @@ function createPhysicsEngine(hostState) {
     };
     c.id = `reveal:${revealers.size}:${Math.random().toString(36).slice(2, 7)}`;
     revealers.add(c);
+    (window.requestIdleCallback || setTimeout)(() => { if (!c.items) c.collect(); });
     return c;
   }
   function stepReveals(dt) {
@@ -14424,7 +14501,7 @@ function initCenterIsland({ H, services, apis }) {
     // ===== Round 55 — time card: month calendar + the day's todos (one shared todo list: window.DockTodos) =====
     const timeCard = $('timeCardContent');
     H.createReveal(timeCard, { spec: 'item', sel: '.cal-item', ...springGet(leftSpring), isOn: () => !timeCard.classList.contains('hidden') });
-    const TC = { y: 0, m: 0, sel: '', todayKey: '', wheelAcc: 0, wheelAt: 0 };
+    const TC = { y: 0, m: 0, sel: '', todayKey: '', wheelAcc: 0, wheelAt: 0, dir: 1, hold: null, settleT: 0 };
     const tcPad = (n) => String(n).padStart(2, '0');
     const tcKey = (d) => `${d.getFullYear()}-${tcPad(d.getMonth() + 1)}-${tcPad(d.getDate())}`;
     const tcViewport = $('calViewport'), tcList = $('calTodoList'), tcMonth = $('calMonth');
@@ -14440,10 +14517,34 @@ function initCenterIsland({ H, services, apis }) {
         const d = new Date(y, m, 1 - lead + i); const k = tcKey(d);
         html += `<button type="button" class="cal-day${d.getMonth() !== m ? ' is-out' : ''}${k === TC.todayKey ? ' is-today' : ''}${k === TC.sel ? ' is-sel' : ''}${dots.has(k) ? ' has-todo' : ''}" data-d="${k}" tabindex="-1"><span class="cal-num">${d.getDate()}</span></button>`;
       }
-      grid.innerHTML = html;
+      grid.innerHTML = `<i class="cal-cursor" aria-hidden="true"><b></b></i>${html}`;
+      tcCursor(grid, false);
       return grid;
     }
-    function tcDecorate() { // today / selection / dots on the grid that is showing, no rebuild
+    // The selected day is one tinted tile that travels: it glides to the day you pick and dips a little on the way
+    function tcCursor(grid, glide) {
+      const cur = grid.querySelector('.cal-cursor'); if (!cur) return;
+      const i = [...grid.querySelectorAll('.cal-day')].findIndex((b) => b.dataset.d === TC.sel);
+      cur.classList.toggle('on', i >= 0);
+      cur.classList.toggle('on-today', i >= 0 && TC.sel === TC.todayKey);
+      const was = Number.isInteger(cur._i) ? cur._i : -1;
+      if (i === was) return;
+      cur._i = i;
+      if (i < 0) return;
+      const at = (n) => `translate3d(${(n % 7) * 28 + 2}px, ${Math.floor(n / 7) * 27}px, 0)`;
+      const tile = cur.firstElementChild;
+      if (!glide || prefersReducedMotion) { hbCancel(cur); cur.style.transform = at(i); return; }
+      if (was < 0) {
+        hbCancel(cur); cur.style.transform = at(i);
+        hbAnimate(tile, [{ transform: 'scale(0.5)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { ...springT(320) });
+        return;
+      }
+      const far = Math.hypot((i % 7) - (was % 7), Math.floor(i / 7) - Math.floor(was / 7));
+      const ms = Math.min(460, 300 + far * 26);
+      hbAnimate(cur, [{ transform: at(was) }, { transform: at(i) }], { ...springT(ms), fill: 'forwards' });
+      hbAnimate(tile, [{ transform: 'scale(1)' }, { transform: 'scale(0.84)', offset: 0.4 }, { transform: 'scale(1)' }], { ...springT(ms, true) });
+    }
+    function tcDecorate(glide = false) { // today / selection / dots on the grid that is showing, no rebuild
       const dots = window.DockTodos ? window.DockTodos.dates() : new Set();
       tcViewport.querySelectorAll('.cal-grid:not(.is-leaving) .cal-day').forEach((b) => {
         const k = b.dataset.d;
@@ -14451,6 +14552,7 @@ function initCenterIsland({ H, services, apis }) {
         b.classList.toggle('is-sel', k === TC.sel);
         b.classList.toggle('has-todo', dots.has(k));
       });
+      tcViewport.querySelectorAll('.cal-grid:not(.is-leaving)').forEach((g) => tcCursor(g, glide));
     }
     function tcSwitchMonth(dir) { // the month slides on the heartbeat; a quick second step continues from where it is
       const old = tcViewport.querySelector('.cal-grid:not(.is-leaving)');
@@ -14473,8 +14575,14 @@ function initCenterIsland({ H, services, apis }) {
       const active = list.filter((t) => !t.done).length;
       const isToday = TC.sel === TC.todayKey;
       const [, mm, dd] = TC.sel.split('-');
-      $('calTodoHead').textContent = `${isToday ? '今天' : `${+mm}月${+dd}日`} · ${active} 项`;
-      const shown = list.slice(0, 3);
+      const head = $('calTodoHead'), allDone = list.length > 0 && !active;
+      const headTxt = `${isToday ? '今天' : `${+mm}月${+dd}日`} · ${allDone ? '全部完成' : `${active} 项`}`;
+      if (fresh || !head._lastRollStr) { head._lastRollStr = headTxt; head.textContent = headTxt; } else H.animateNumericEl(head, headTxt);
+      head.classList.toggle('is-all-done', allDone);
+      // unfinished first; a row that was just ticked keeps its place until its own animation is over (TC.hold)
+      const order = [...list.filter((t) => !t.done), ...list.filter((t) => t.done)];
+      const held = (TC.hold || []).map((id) => list.find((t) => t.id === id)).filter(Boolean);
+      const shown = (held.length ? held : order).slice(0, 3);
       if (fresh) { tcList.replaceChildren(); }
       tcList.querySelector('.cal-empty')?.remove();
       if (!shown.length) {
@@ -14497,16 +14605,37 @@ function initCenterIsland({ H, services, apis }) {
         });
         have.forEach((row) => row.remove());
       }
-      if (fresh && !prefersReducedMotion) hbAnimate(tcList, [{ opacity: 0, transform: 'translate3d(0, 5px, 0)' }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }], { ...springT(260, true) });
+      if (fresh && !prefersReducedMotion) { // a later day comes up from below, an earlier one down from above, row after row
+        const rise = (el, dy, delay) => hbAnimate(el, [{ opacity: 0, transform: `translate3d(0, ${dy}px, 0)` }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }], { ...springT(300, true), delay, fill: 'backwards' });
+        rise(head, TC.dir * 5, 0);
+        [...tcList.children].forEach((row, i) => rise(row, TC.dir * 9, 30 + i * 36));
+      }
+    }
+    function tcSettle() { // the ticked row leaves its place: it glides below what is still open, the others close up
+      TC.hold = null;
+      const old = new Map([...tcList.children].map((r) => [r, r.offsetTop]));
+      tcRenderTodos(false);
+      if (prefersReducedMotion) return;
+      [...tcList.children].forEach((r) => {
+        if (!old.has(r)) { hbAnimate(r, [{ opacity: 0, transform: 'translate3d(0, 9px, 0)' }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }], { ...springT(320, true) }); return; }
+        const dy = old.get(r) - r.offsetTop;
+        if (Math.abs(dy) < 0.5) return;
+        hbAnimate(r, r.classList.contains('is-done') && dy < 0 // the ticked one dims while it passes the others' text
+          ? [{ transform: `translate3d(0, ${dy}px, 0)`, opacity: 1 }, { opacity: 0.12, offset: 0.45 }, { transform: 'translate3d(0, 0, 0)', opacity: 1 }]
+          : [{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }], { ...springT(440, true) });
+      });
     }
     function tcSelect(k, outMonth) {
+      if (k === TC.sel && !outMonth) return;
+      TC.dir = k < TC.sel ? -1 : 1;
+      clearTimeout(TC.settleT); TC.hold = null;
       TC.sel = k;
       if (outMonth) {
         const [yy, mm] = k.split('-').map(Number);
         const diff = (yy - TC.y) * 12 + (mm - 1 - TC.m);
         if (diff) tcSwitchMonth(diff > 0 ? 1 : -1, false);
       }
-      tcDecorate();
+      tcDecorate(true);
       tcRenderTodos(true);
     }
     function tcInit(now) {
@@ -14541,7 +14670,15 @@ function initCenterIsland({ H, services, apis }) {
     tcList.addEventListener('click', (e) => {
       const row = e.target.closest('.cal-todo'); if (!row || !e.target.closest('.cal-check')) return;
       e.stopPropagation();
-      window.DockTodos?.toggle(row.dataset.id);
+      const T = window.DockTodos; if (!T) return;
+      const id = row.dataset.id;
+      const done = !T.forDay(TC.sel).find((t) => t.id === id)?.done;
+      TC.hold = [...tcList.querySelectorAll('.cal-todo')].map((r) => r.dataset.id);
+      row.classList.remove('just-done');
+      if (done) { requestAnimationFrame(() => row.classList.add('just-done')); setTimeout(() => row.classList.remove('just-done'), 800); }
+      T.toggle(id);
+      clearTimeout(TC.settleT);
+      TC.settleT = setTimeout(tcSettle, prefersReducedMotion ? 0 : 780);
     });
     $('calAllTodos').addEventListener('click', (e) => { e.stopPropagation(); setOpenMode('none'); window.SideDrawerTabs?.open('todo'); });
     window.addEventListener('docktodos:change', () => { tcDecorate(); tcRenderTodos(false); });
@@ -14622,7 +14759,7 @@ function initCenterIsland({ H, services, apis }) {
         }
       })) anyActive = true;
 
-      proxySpring.speed = 0.85;
+      proxySpring.speed = state.dockRight ? 0.7 : 0.85; // 右上角 travels about twice as far in the same move
       if (H.stepNormalizedSpring(proxySpring, dt)) anyActive = true;
       if (H.stepNormalizedSpring(fusionSpring, dt, fusionSpring.tear ? TEAR_SPRING : {
         stiffnessMul: fusionSpring.target === 1 ? FUSION_SPRING_TUNING.mergeStiffnessMul : 1,
@@ -15092,11 +15229,12 @@ function initCenterIsland({ H, services, apis }) {
       const pwExpanded = Math.min(456, cachedWinW - 24);
       const pwFusedHalf = halfFused - splitJointX; // e.g. 186 - 32 = 154
 
-      // 右上角 has the rail underneath: both axes share one soft-start curve, so it blooms in step while sliding clear
-      const ppG = state.dockRight ? pp * smoothstep(0, 0.45, pp) : pp;
-      let pw = pwCollapsed + (pwExpanded - pwCollapsed) * ppG;
+      // 右上角: the width follows the spring itself (no extra curve on top of it, that doubled the speed of the left edge);
+      // only the height starts late, so the panel has mostly slid clear of the rail before it comes down beside it
+      const ppH = state.dockRight ? pp * smoothstep(0, 0.6, pp) : pp;
+      let pw = pwCollapsed + (pwExpanded - pwCollapsed) * pp;
       pw = pw * (1 - fpS) + pwFusedHalf * fpS + proxyStretch * (1 - pp) * (1 - fpClamped) - 6 * mergeSqueeze;
-      const ph = (40 - proxySquashY * (1 - pp) + (482 - 40 + proxySquashY) * ppG) * (1 - fpClamped) + (42 + 3.4 * mergeSqueeze) * fpClamped;
+      const ph = (40 - proxySquashY * (1 - pp) + (482 - 40 + proxySquashY) * ppH) * (1 - fpClamped) + (42 + 3.4 * mergeSqueeze) * fpClamped;
       const pr = 20 + (24 - 20) * pp * (1 - fpClamped);
 
       // 3. Unified Centers & Collision-free Positioning (dockRight + narrow-viewport collision protection)
@@ -15175,7 +15313,7 @@ function initCenterIsland({ H, services, apis }) {
       const pairRestRight = Math.max(lxRestRight, pxRestRight);
       const fusedRestRight = baseFusedW / 2;
       const groupRestRight = pairRestRight * (1 - fpClamped) + fusedRestRight * fpClamped;
-      const yieldK = state.dockRight ? smoothstep(0, 0.2, Math.max(pp, fe)) : 0;
+      const yieldK = state.dockRight ? Math.max(smoothstep(0, 0.75, pp), smoothstep(0, 0.4, fe)) : 0;
       const dockShiftX = state.dockRight ? -groupRestRight - (LAYOUT_TOKENS.DOCK_RIGHT_YIELD_EDGE - LAYOUT_TOKENS.DOCK_RIGHT_EDGE) * yieldK : 0;
 
       const dockTight = state.dockRight && (lw + 8 + pw > cachedWinW - 36);
@@ -15210,14 +15348,19 @@ function initCenterIsland({ H, services, apis }) {
       });
       const tkLeft = tk.patchOn && fpClamped < 0.01;
       state.__taskOpenK = Math.max(0, Math.min(1, tk.tpC || 0));
-      leftEl.style.width = `${(drawLw + (tkLeft ? tk.pw : 0)).toFixed(2)}px`;
-      leftEl.style.height = `${(drawLh + (tkLeft ? tk.ph : 0)).toFixed(2)}px`;
+      // Boxes are painted on whole pixels: draw whole-pixel sizes and give the remainder to the position, which moves in
+      // fractions. Edges stay steady, and near the end of a move nothing needs laying out or painting again.
+      const pxr = window.devicePixelRatio || 1;
+      const snapPx = (v) => Math.round(v * pxr) / pxr;
+      const leftW = drawLw + (tkLeft ? tk.pw : 0), leftWpx = snapPx(leftW), leftWe = (leftW - leftWpx) / 2;
+      leftEl.style.width = `${leftWpx.toFixed(2)}px`;
+      leftEl.style.height = `${snapPx(drawLh + (tkLeft ? tk.ph : 0)).toFixed(2)}px`;
       leftEl.style.borderRadius = `${(drawLr + (tkLeft ? tk.pr : 0)).toFixed(2)}px`;
       const leftShown = effLeftOpacity * tk.hostUnder;
       leftEl.style.opacity = leftShown.toFixed(3);
       leftEl.classList.toggle('is-shell-hidden', leftShown <= 0.004 || (tlActive && extLeftMerge.hidden));
       leftEl.style.pointerEvents = (leftShown > 0.25 && fpClamped < 0.6 && !(tlActive && extLeftMerge.hidden)) ? 'auto' : 'none';
-      leftEl.style.transform = `translate3d(${(drawLeftX + (tkLeft ? tk.px : 0)).toFixed(2)}px, ${leftRubber.y.toFixed(2)}px, 0)`;
+      leftEl.style.transform = `translate3d(${(drawLeftX + (tkLeft ? tk.px : 0) + leftWe).toFixed(2)}px, ${leftRubber.y.toFixed(2)}px, 0)`;
       leftEl.style.zIndex = (lp >= pp) ? '20' : '15';
 
       const midActive = !state.dockRight && extMidMerge.active && fpClamped < 0.01 && pp < 0.01;
@@ -15226,13 +15369,14 @@ function initCenterIsland({ H, services, apis }) {
       const drawPr = midActive ? Math.max(18, pr + extMidMerge.rDelta) : pr;
       const drawProxyX = midActive ? (clampedProxyDraw + extMidMerge.x) : clampedProxyDraw;
       const proxyOpacity = (dockTightHideProxy ? Math.max(0, 1 - lp * 2.5) : 1) * pairUnderFusedAlpha * (midActive ? extMidMerge.opacity : 1);
-      proxyEl.style.width = `${drawPw.toFixed(2)}px`;
-      proxyEl.style.height = `${drawPh.toFixed(2)}px`;
+      const proxyWpx = snapPx(drawPw), proxyWe = (drawPw - proxyWpx) / 2;
+      proxyEl.style.width = `${proxyWpx.toFixed(2)}px`;
+      proxyEl.style.height = `${snapPx(drawPh).toFixed(2)}px`;
       proxyEl.style.borderRadius = `${drawPr.toFixed(2)}px`;
       proxyEl.style.opacity = proxyOpacity.toFixed(3);
       proxyEl.classList.toggle('is-shell-hidden', proxyOpacity <= 0.004 || (midActive && extMidMerge.hidden));
       proxyEl.style.pointerEvents = (proxyOpacity > 0.25 && fpClamped < 0.6 && !(midActive && extMidMerge.hidden)) ? 'auto' : 'none';
-      proxyEl.style.transform = `translate3d(${drawProxyX.toFixed(2)}px, 0, 0)`;
+      proxyEl.style.transform = `translate3d(${(drawProxyX + proxyWe).toFixed(2)}px, 0, 0)`;
       proxyEl.classList.toggle('is-animating', proxySpring.active || fusionSpring.active || dragPhys.active || (midActive && extMidMerge.animating));
       leftEl.classList.toggle('is-animating', leftSpring.active || leftHeightSpring.active || fusionSpring.active || taskFusionSpring.active || dragPhys.active || (tlActive && extLeftMerge.animating));
       proxyEl.style.zIndex = pp > lp ? '20' : '15';
@@ -15246,11 +15390,13 @@ function initCenterIsland({ H, services, apis }) {
       $('capsuleNode').style.display = (lp > 0.35 && pp < 0.2) ? 'none' : 'inline';
 
       const tkFused = tk.patchOn && fpClamped > 0.99;
-      fusedEl.style.width = `${(fusedDrawW + (tkFused ? tk.pw : 0)).toFixed(2)}px`;
-      fusedEl.style.height = `${(fusedDrawH + (tkFused ? tk.ph : 0)).toFixed(2)}px`;
-      fusedEl.style.borderRadius = `${fusedDrawR.toFixed(2)}px`;
-      fusedEl.style.transform = `translate3d(${(clampedFusedDraw + (tkFused ? tk.px : 0)).toFixed(2)}px, ${(splitWaistPinch * 0.5 + fusionRubber.y * (1 - feClamped)).toFixed(2)}px, 0)`;
       const fusedShown = fusedShellAlpha * tk.hostUnder;
+      if (fusedShown > 0.004) { // not drawn while the pair is split: nothing to lay out for it
+        fusedEl.style.width = `${(fusedDrawW + (tkFused ? tk.pw : 0)).toFixed(2)}px`;
+        fusedEl.style.height = `${(fusedDrawH + (tkFused ? tk.ph : 0)).toFixed(2)}px`;
+        fusedEl.style.borderRadius = `${fusedDrawR.toFixed(2)}px`;
+        fusedEl.style.transform = `translate3d(${(clampedFusedDraw + (tkFused ? tk.px : 0)).toFixed(2)}px, ${(splitWaistPinch * 0.5 + fusionRubber.y * (1 - feClamped)).toFixed(2)}px, 0)`;
+      }
       fusedEl.style.opacity = fusedShown.toFixed(3);
       fusedEl.classList.toggle('is-shell-hidden', fusedShown <= 0.004);
       fusedEl.style.pointerEvents = fusedShown > 0.55 ? 'auto' : 'none';
@@ -15363,17 +15509,22 @@ function initCenterIsland({ H, services, apis }) {
           const cs = 1 - k / 12;
           let clkCur = clkNat + (clkT - clkNat) * k;
           if (mus) clkCur = Math.max(clkCur, bc + 10 * bs + 6 + tW * cs / 2); // never closer than the pill's 6px gap to the badge
-          grp.style.translate = `${(clkCur - clkNat).toFixed(2)}px 0`;
+          grp.style.transition = 'none';
+          grp.style.left = '0px'; // `left: 50%` of a changing width lands on whole pixels; the travel below does not
+          grp.style.translate = `${((mus ? W - 26 : (W - 26) / 2) + clkCur - clkNat - leftWe).toFixed(2)}px 0`;
           clk.style.scale = cs.toFixed(4);
           if (!mus) miniDotDx = (clkNat - clkT) * (1 - k);
           date.style.transition = 'none';
           date.style.opacity = (1 - smoothstep(0, 0.45, k)).toFixed(3);
-          ind.style.translate = `${(bc - 12 - 10 * bs).toFixed(2)}px ${(-(1 - bs) * 10).toFixed(2)}px`;
-          ind.style.scale = bs.toFixed(4);
-          eq.style.transition = 'none';
-          eq.style.opacity = (1 - smoothstep(0, 0.4, k)).toFixed(3);
+          if (mus) { // without music the badge is not there
+            ind.style.translate = `${(bc - 12 - 10 * bs).toFixed(2)}px ${(-(1 - bs) * 10).toFixed(2)}px`;
+            ind.style.scale = bs.toFixed(4);
+            eq.style.transition = 'none';
+            eq.style.opacity = (1 - smoothstep(0, 0.4, k)).toFixed(3);
+          }
         } else if (grp.style.translate || clk.style.scale || ind.style.scale) {
-          grp.style.translate = ''; clk.style.scale = ''; date.style.transition = ''; date.style.opacity = '';
+          grp.style.translate = ''; grp.style.left = ''; clk.style.scale = '';
+          requestAnimationFrame(() => requestAnimationFrame(() => { if (!grp.style.left) grp.style.transition = ''; })); // after `left` is back, or it would glide there date.style.transition = ''; date.style.opacity = '';
           ind.style.translate = ''; ind.style.scale = ''; eq.style.transition = ''; eq.style.opacity = '';
         }
       }
@@ -15391,15 +15542,18 @@ function initCenterIsland({ H, services, apis }) {
       leftMini.style.opacity = miniFade.toFixed(3);
       leftMini.classList.toggle('live', !flipOk || kMini >= MINI_SWAP);
       leftMini.firstElementChild.style.opacity = flipOk ? smoothstep(0.55, 1, kMini).toFixed(3) : '';
-      leftMini.firstElementChild.style.translate = flipOk && miniDotDx ? miniDotDx.toFixed(2) + 'px 0' : '';
+      leftMini.firstElementChild.style.translate = `${(leftW / 2 - 1 - leftWe + (flipOk ? miniDotDx : 0)).toFixed(2)}px 0`;
       leftMini.style.pointerEvents = pp > 0.5 ? 'auto' : 'none';
 
       // Right island: Minimal orb when collapsed (pp < 0.28); full header appears on expand
       const miniStatusEl = $('proxyMiniStatus');
-      const miniOrbFade = (1 - smoothstep(0.02, 0.28, pp)) * mergeTextFade;
-      const miniOrbScale = 1 - 0.28 * smoothstep(0.02, 0.28, pp);
-      miniStatusEl.style.opacity = miniOrbFade.toFixed(3);
-      miniStatusEl.style.transform = `scale(${miniOrbScale.toFixed(3)})`;
+      // One dot for both states: it is the pill's dot and the panel's title dot, held at the same distance from the left edge
+      // (two dots cross-fading, one of them centred in the moving island, looked like the dot jumping about on collapse)
+      const orbRest = (drawPw - (pwExpanded - pwCollapsed) * pp * (1 - fpS)) / 2;
+      const orbK = Math.max(0, Math.min(1, pp));
+      const orbX = orbRest + (20 - orbRest) * orbK - 1 - proxyWe;
+      miniStatusEl.style.opacity = mergeTextFade.toFixed(3);
+      miniStatusEl.style.transform = `translate3d(${orbX.toFixed(2)}px, 0, 0) scale(${(1 - orbK / 6).toFixed(4)})`;
 
       const proxyHeaderLeft = $('proxyHeaderLeft');
       const headerExpandReveal = smoothstep(0.16, 0.54, pp) * mergeTextFade;
@@ -15508,7 +15662,8 @@ function initCenterIsland({ H, services, apis }) {
       const topPx = expH > 0
         ? Math.min(expH + 10, Math.max(48, H.state.winH - 130))
         : 48;
-      $('islandAnchor').style.setProperty('--center-hud-top', `${topPx.toFixed(1)}px`);
+      const hudTop = `${topPx.toFixed(1)}px`; // on the one card that reads it: on the anchor it restyled every element of the islands
+      document.querySelectorAll('#islandAnchor .import-confirm').forEach((el) => el.style.setProperty('--center-hud-top', hudTop));
       H.syncHudPosition();
     }
 
@@ -16066,7 +16221,6 @@ function initCenterIsland({ H, services, apis }) {
       proxyEl.classList.toggle('expanded', mode === 'proxy');
       leftEl.classList.toggle('expanded', mode === 'left');
       taskEl.classList.toggle('expanded', mode === 'task');
-      $('proxyHeaderLeft').style.paddingRight = mode === 'proxy' ? '104px' : '0px';
 
       if (mode === 'left' && state.musicActive) {
         albumAnim.isRetracting = false;
@@ -17445,18 +17599,22 @@ function initCenterIsland({ H, services, apis }) {
     let lastProxyKind = null;
     let lastFusionLabel = null;
 
+    // Same text / class again = no write: replacing them anyway restyled and laid out half the panel at every render
+    const setT = (el, t) => { const v = String(t); if (el.textContent !== v) el.textContent = v; };
+    const setC = (el, c) => { if (el.getAttribute('class') !== c) el.setAttribute('class', c); };
     function render(popNodeId = null) {
       const activeNode = getActiveNodeSafe();
       const isConnected = state.sysProxy || state.tunMode;
       const pv = getProxyStatusVisual(activeNode, isConnected);
 
-      if ($('musicSimLabel')) $('musicSimLabel').textContent = state.musicActive ? '开' : '关';
-      $('capsuleNode').textContent = activeNode.name.split('·')[0].trim();
-      $('capsulePing').textContent = pv.pingText;
-      $('capsulePing').className = pv.pingClass;
+      if ($('musicSimLabel')) setT($('musicSimLabel'), state.musicActive ? '开' : '关');
+      setT($('capsuleNode'), activeNode.name.split('·')[0].trim());
+      setT($('capsulePing'), pv.pingText);
+      setC($('capsulePing'), pv.pingClass);
 
       const stateCls = `state-${pv.kind}`;
       [$('proxyMiniDot'), $('fusionDot'), $('btnFusionProxyToggle')].forEach((el) => {
+        if (el.classList.contains(stateCls)) return;
         el.classList.remove('state-ok', 'state-off', 'state-error');
         el.classList.add(stateCls);
       });
@@ -17469,13 +17627,13 @@ function initCenterIsland({ H, services, apis }) {
         fBtn.classList.add('proxy-toggle-pop');
       }
       if (lastFusionLabel !== null && lastFusionLabel !== pv.fusionLabel) {
-        fTxt.className = pv.fusionTextClass;
+        setC(fTxt, pv.fusionTextClass);
         void getComputedStyle(fTxt).animationName;
-        fTxt.className = `${pv.fusionTextClass} fusion-text-swap`;
+        setC(fTxt, `${pv.fusionTextClass} fusion-text-swap`);
       } else {
-        fTxt.className = pv.fusionTextClass;
+        setC(fTxt, pv.fusionTextClass);
       }
-      fTxt.textContent = pv.fusionLabel;
+      setT(fTxt, pv.fusionLabel);
       lastProxyKind = pv.kind;
       lastFusionLabel = pv.fusionLabel;
 
@@ -17495,8 +17653,8 @@ function initCenterIsland({ H, services, apis }) {
       $('fusionShelfGroup').classList.toggle('flex', pillMode === 'shelf');
       $('fusionMusicGroup').classList.toggle('hidden', pillMode !== 'music');
       $('fusionMusicGroup').classList.toggle('flex', pillMode === 'music');
-      $('fusionClipCount').textContent = `${state.clips.length} 条`;
-      $('fusionShelfCount').textContent = `${state.shelf.length} 项`;
+      setT($('fusionClipCount'), `${state.clips.length} 条`);
+      setT($('fusionShelfCount'), `${state.shelf.length} 项`);
       if (pillGhost) animateGroupSwap(pillGhost, fusedGroups[pillMode], pillMode === 'music' ? 1 : -1);
       // Music started while the fused player is already open: the record lives in the player, so the pill badge steps aside.
       if (state.fusionExpanded && state.fusionFocus !== 'proxy' && state.musicActive && !fusionExpandSpring.active) {
@@ -17527,8 +17685,8 @@ function initCenterIsland({ H, services, apis }) {
       $('shelfPillContent').classList.toggle('flex', pillMode === 'shelf');
       $('musicPillContent').classList.add('hidden');
       $('musicPillContent').classList.remove('flex');
-      $('clipPillCount').textContent = `${state.clips.length} 条`;
-      $('shelfPillCount').textContent = `${state.shelf.length} 项`;
+      setT($('clipPillCount'), `${state.clips.length} 条`);
+      setT($('shelfPillCount'), `${state.shelf.length} 项`);
 
       $('timeCardContent').classList.toggle('hidden', Boolean(state.musicActive)); // Round 55: no music -> calendar + todos
       $('timeCardContent').classList.toggle('flex', !state.musicActive);
@@ -17591,7 +17749,7 @@ function initCenterIsland({ H, services, apis }) {
         setPlayIcon($('btnPlayPause'), snap.playback.playing, (pl) => playPauseSvgHtml(pl, 'w-6 h-6', 'fl'));
         document.querySelectorAll('.eq-bar').forEach((b) => b.classList.toggle('paused', !snap.playback.playing || state.systemMuted));
         if (state.systemMuted) {
-          $('pillTrack').textContent = `🔇 系统已静音 · ${snap.track.title}`;
+          setT($('pillTrack'), `🔇 系统已静音 · ${snap.track.title}`);
         }
       } else {
         leftEl.style.borderColor = '';
@@ -17633,10 +17791,10 @@ function initCenterIsland({ H, services, apis }) {
       } else if (!state.musicActive) {
         leftEl.style.boxShadow = '';
       }
-      $('capsuleDot').className = pv.dotClass;
+      setC($('capsuleDot'), pv.dotClass);
       if ($('trayStatus')) {
         H.setHtml($('trayStatus'), pv.trayHtml);
-        $('trayStatus').className = pv.trayClass;
+        setC($('trayStatus'), pv.trayClass);
       }
 
       syncAmbientAndHalo(isConnected);
@@ -17648,20 +17806,20 @@ function initCenterIsland({ H, services, apis }) {
           : state.scene === 'ai'
             ? 'text-violet-200 border-violet-400/40 bg-violet-500/18'
             : 'text-sky-200 border-sky-400/40 bg-sky-500/18';
-        b.className = `scene-btn glass-tile py-1.5 px-2 text-[11px] font-medium flex items-center justify-center gap-1 ${active ? activeCls : 'text-slate-300'}`;
+        setC(b, `scene-btn glass-tile py-1.5 px-2 text-[11px] font-medium flex items-center justify-center gap-1 ${active ? activeCls : 'text-slate-300'}`);
       });
 
-      $('btnSysProxy').className = `glass-tile p-2.5 text-left flex items-center justify-between ${state.sysProxy ? 'active-blue' : ''}`;
-      $('sysProxySub').textContent = state.sysProxy ? `127.0.0.1:${state.localPort}` : '已关闭系统代理';
-      $('sysProxySub').className = `text-[11px] mt-0.5 mono ${state.sysProxy ? 'text-sky-200/85' : 'text-slate-400'}`;
-      $('sysProxyTrack').className = `switch-track ${state.sysProxy ? 'on-blue' : ''}`;
+      setC($('btnSysProxy'), `glass-tile p-2.5 text-left flex items-center justify-between ${state.sysProxy ? 'active-blue' : ''}`);
+      setT($('sysProxySub'), state.sysProxy ? `127.0.0.1:${state.localPort}` : '已关闭系统代理');
+      setC($('sysProxySub'), `text-[11px] mt-0.5 mono ${state.sysProxy ? 'text-sky-200/85' : 'text-slate-400'}`);
+      setC($('sysProxyTrack'), `switch-track ${state.sysProxy ? 'on-blue' : ''}`);
 
-      $('btnTunMode').className = `glass-tile p-2.5 text-left flex items-center justify-between ${state.tunMode ? 'active-emerald' : ''}`;
-      $('tunSub').textContent = state.tunMode
+      setC($('btnTunMode'), `glass-tile p-2.5 text-left flex items-center justify-between ${state.tunMode ? 'active-emerald' : ''}`);
+      setT($('tunSub'), state.tunMode
         ? (isNativeProxy() && state.engineMode === 'companion' ? 'v2rayN TUN 接管中' : '虚拟网卡接管中')
-        : (isNativeProxy() && state.engineMode === 'companion' ? '伴生只读 · 需切 Sidecar' : 'sing-box 虚拟网卡');
-      $('tunSub').className = `text-[11px] mt-0.5 ${state.tunMode ? 'text-emerald-200/85' : 'text-slate-400'}`;
-      $('tunTrack').className = `switch-track ${state.tunMode ? 'on-emerald' : ''}`;
+        : (isNativeProxy() && state.engineMode === 'companion' ? '伴生只读 · 需切 Sidecar' : 'sing-box 虚拟网卡'));
+      setC($('tunSub'), `text-[11px] mt-0.5 ${state.tunMode ? 'text-emerald-200/85' : 'text-slate-400'}`);
+      setC($('tunTrack'), `switch-track ${state.tunMode ? 'on-emerald' : ''}`);
 
       const modeIdx = state.routingMode === 'rule' ? 0 : state.routingMode === 'global' ? 1 : 2;
       $('segIndicator').style.transform = `translateX(${modeIdx * 100}%)`;
@@ -17670,9 +17828,9 @@ function initCenterIsland({ H, services, apis }) {
       });
 
       const metaEl = $('activeNodeMeta');
-      metaEl.textContent = isNativeProxy()
+      setT(metaEl, isNativeProxy()
         ? `${activeNode.protocol} · ${state.engineMode === 'sidecar' ? 'Sidecar' : '伴生只读'}`
-        : activeNode.protocol;
+        : activeNode.protocol);
       if (isNativeProxy()) {
         metaEl.style.cursor = 'pointer';
         metaEl.title = state.engineMode === 'sidecar'
@@ -17685,13 +17843,15 @@ function initCenterIsland({ H, services, apis }) {
         const active = node.id === state.activeNodeId;
         refs.row.classList.toggle('active', active);
         refs.row.classList.toggle('kbd-active', idx === state.kbdNodeIdx);
-        refs.dot.className = `w-1.5 h-1.5 rounded-full shrink-0 transition-colors duration-200 ${active ? 'bg-sky-400' : 'bg-slate-500'}`;
-        refs.badge.className = `mono text-[11px] px-2 py-0.5 rounded-full border shrink-0 transition-colors duration-200 ${pingBadgeClass(node.ping)}`;
-        refs.badge.textContent = node.ping ? `${node.ping}ms` : '测速中';
+        setC(refs.dot, `w-1.5 h-1.5 rounded-full shrink-0 transition-colors duration-200 ${active ? 'bg-sky-400' : 'bg-slate-500'}`);
+        setC(refs.badge, `mono text-[11px] px-2 py-0.5 rounded-full border shrink-0 transition-colors duration-200 ${pingBadgeClass(node.ping)}`);
+        setT(refs.badge, node.ping ? `${node.ping}ms` : '测速中');
         if (popNodeId === node.id) {
-          refs.badge.classList.remove('ping-pop', 'sonar-ripple');
-          void refs.badge.offsetWidth;
-          refs.badge.classList.add('ping-pop', 'sonar-ripple');
+          if (!proxySpring.active && !leftSpring.active) { // no pop while an island is moving
+            refs.badge.classList.remove('ping-pop', 'sonar-ripple');
+            void refs.badge.offsetWidth;
+            refs.badge.classList.add('ping-pop', 'sonar-ripple');
+          }
         }
       });
 
@@ -18477,6 +18637,21 @@ function initCenterIsland({ H, services, apis }) {
       });
     });
 
+    let pingOpenTimer = null, pingLandTimer = null;
+    function pingLanded(id) { // a result that arrives while an island is moving is shown when it has come to rest
+      clearTimeout(pingLandTimer);
+      if (proxySpring.active || leftSpring.active) pingLandTimer = setTimeout(() => pingLanded(id), 80);
+      else render(id);
+    }
+    function pingAfterOpen() { // opened by shortcut: test the nodes once the panel has landed, not in the frame it starts to grow
+      clearTimeout(pingOpenTimer);
+      const go = () => {
+        if (state.openMode !== 'proxy') return;
+        if (proxySpring.active && Math.abs(proxySpring.p - 1) + Math.abs(proxySpring.v) > 0.02) { pingOpenTimer = setTimeout(go, 60); return; }
+        $('btnPingAll').click();
+      };
+      pingOpenTimer = setTimeout(go, 360);
+    }
     $('btnPingAll').addEventListener('click', (e) => {
       e.stopPropagation();
       if (state.testing) return;
@@ -18505,7 +18680,7 @@ function initCenterIsland({ H, services, apis }) {
           render();
         },
         onNodePinged: (node) => {
-          render(node.id);
+          pingLanded(node.id);
         },
         onComplete: () => {
           state.testing = false;
@@ -19213,7 +19388,7 @@ function initCenterIsland({ H, services, apis }) {
           setOpenMode('none');
         } else {
           setOpenMode('proxy');
-          $('btnPingAll').click();
+          pingAfterOpen();
         }
         return true;
       }
@@ -19478,7 +19653,7 @@ function initCenterIsland({ H, services, apis }) {
           setOpenMode('none');
         } else {
           setOpenMode('proxy');
-          $('btnPingAll')?.click();
+          pingAfterOpen();
         }
       }
     });
@@ -20454,6 +20629,7 @@ function initRightDock({ H, services, apis }) {
       // Clean up dormant pane once collapse settles completely at p === 0
       if (!state.activePanel && openSpring.target === 0 && p <= 0.0015 && !openSpring.active) {
         PANEL_KEYS.forEach((k) => {
+          if (!PANE_ELS[k]?.classList.contains('active') && !PANE_ELS[k]?.getAttribute('style')) return;
           const el = PANE_ELS[k];
           if (!el) return;
           if (!el.classList.contains('crossfading')) {
@@ -22537,25 +22713,12 @@ function initRightDock({ H, services, apis }) {
       countEl.classList.add('check-pop');
 
       if (!cardEl) return true;
-      cardEl.classList.remove('unread', 'read-sweep');
-      void cardEl.offsetWidth;
-      cardEl.classList.add('read-sweep');
-      setTimeout(() => {
-        if (cardEl.isConnected) cardEl.classList.remove('read-sweep');
-      }, 650);
-
+      cardEl.classList.remove('unread'); // the card's colours ease over, the dot on the avatar shrinks away; nothing sweeps across
       const pill = cardEl.querySelector('.mail-status-pill');
       if (pill) {
-        pill.textContent = '✓ 已读';
-        pill.classList.remove('is-unread', 'is-read', 'is-just-read');
-        void pill.offsetWidth;
-        pill.classList.add('is-just-read');
-        setTimeout(() => {
-          if (!pill.isConnected) return;
-          pill.classList.remove('is-just-read');
-          pill.classList.add('is-read');
-          pill.textContent = '已读';
-        }, 880);
+        pill.textContent = '已读';
+        pill.classList.remove('is-unread');
+        pill.classList.add('is-read');
       }
       return true;
     }
@@ -22592,7 +22755,7 @@ function initRightDock({ H, services, apis }) {
       cardEl.removeAttribute('data-item-key');
       cardEl.removeAttribute('data-mail-id');
       cardEl.removeAttribute('data-notif-id');
-      cardEl.classList.remove('stagger-enter', 'new-glow', 'read-sweep', 'feedback-lock');
+      cardEl.classList.remove('stagger-enter', 'new-glow', 'feedback-lock');
       cardEl.classList.add('inbox-card-exiting');
 
       // 4) Single Batch READ of new sibling positions & clamped scrollTop after collapse
@@ -22645,6 +22808,105 @@ function initRightDock({ H, services, apis }) {
       updateScrollEdgeFades(container);
     }
 
+    /* Round 59 — a mail unfolds / folds on the heartbeat. The list is laid out once, in its unfolded form; each frame then only
+       moves things: the card's sheet (.mail-skin) grows, the text is uncovered behind its edge, the cards below glide.
+       Clicking again half way, or another mail, simply turns the springs round. */
+    const mailFolds = new Map(); // card -> { e (0 folded .. 1 open), v, target, dh, skin, grid, brief, parts }
+    let mailFoldScroll = null;
+    function foldMail(card, open, onRead) {
+      const list = $('mailListContainer');
+      if (prefersReducedMotion) {
+        card.classList.toggle('is-expanded', open); onRead?.();
+        updateScrollEdgeFades(list);
+        return;
+      }
+      let f = mailFolds.get(card);
+      const cls = () => card.className.replace(/\b(is-folding|is-unfolded|is-expanded|stagger-enter|new-glow|kbd-active|nt-focus|jump-flash)\b/g, '').replace(/\s+/g, ' ');
+      if (!f) {
+        const keep = list.scrollTop; // measuring the folded height shortens the list for a moment, which can cut the scroll position
+        const brief = card.querySelector('.mail-preview-brief'), grid = card.querySelector('.mail-expand-grid');
+        const wasCls = cls() + (open ? '' : ' is-expanded');
+        card.classList.remove('is-expanded', 'stagger-enter', 'new-glow');
+        const h0 = card.offsetHeight, bw = brief ? brief.offsetWidth : 0;
+        card.classList.add('is-unfolded', 'is-folding');
+        if (brief) brief.style.width = `${bw}px`;
+        const skin = document.createElement('div'); // same classes as the card, so it wears the same theme colours
+        skin.className = `${wasCls} mail-skin`; skin.setAttribute('aria-hidden', 'true');
+        card.prepend(skin);
+        const h1 = card.offsetHeight; void getComputedStyle(skin).backgroundColor;
+        if (list.scrollTop !== keep) list.scrollTop = keep;
+        f = { e: open ? 0 : 1, v: 0, dh: h1 - h0, skin, grid, brief, parts: [...card.querySelectorAll('.mail-expand-inner > *')] };
+        mailFolds.set(card, f);
+      }
+      f.target = open ? 1 : 0;
+      card.classList.toggle('is-expanded', open);
+      onRead?.();
+      f.skin.className = `${cls()}${open ? ' is-expanded' : ''} mail-skin`;
+      const cards = [...list.querySelectorAll('.inbox-card[data-item-key]')], last = cards[cards.length - 1];
+      mailFoldScroll = { h: last.offsetTop + last.offsetHeight + 2, room: list.clientHeight, from: list.scrollTop, by: 0, f: null };
+      if (open) { // bring the whole mail into view while it opens
+        let above = 0; for (const c of cards) { if (c === card) break; const o = mailFolds.get(c); if (o && !o.target) above += o.dh; }
+        const need = card.offsetTop + card.offsetHeight - above + 10 - (list.scrollTop + list.clientHeight);
+        if (need > 0) { mailFoldScroll.by = Math.min(need, card.offsetTop - above - list.scrollTop); mailFoldScroll.f = f; mailFoldScroll.e0 = f.e; }
+      }
+      window.hbRegister('mail:fold', stepMailFolds);
+      drawMailFolds();
+      window.hbKick();
+    }
+    function drawMailFolds() {
+      const list = $('mailListContainer');
+      const st = list.scrollTop; // read before anything is written this frame
+      let gone = 0;
+      const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+      for (const c of list.querySelectorAll('.inbox-card[data-item-key]')) {
+        c.style.translate = gone > 0.01 ? `0 ${(-gone).toFixed(2)}px` : '';
+        const f = mailFolds.get(c); if (!f) continue;
+        const e = Math.max(0, Math.min(1, f.e)), hid = (1 - e) * f.dh;
+        f.skin.style.bottom = `${(hid - 1).toFixed(2)}px`;
+        f.grid.style.clipPath = `inset(0 -4px ${hid.toFixed(2)}px -4px)`;
+        if (f.brief) f.brief.style.opacity = (1 - ss(0, 0.2, e)).toFixed(3);
+        f.parts.forEach((el, i) => {
+          const k = ss(0.2 + i * 0.16, 0.62 + i * 0.3, e);
+          el.style.opacity = k.toFixed(3);
+          el.style.transform = `translate3d(0, ${((1 - k) * (7 + i * 3)).toFixed(2)}px, 0)`;
+        });
+        gone += hid;
+      }
+      const S = mailFoldScroll;
+      if (S) {
+        let want = st;
+        if (S.f && S.by > 0) { const k = Math.max(0, Math.min(1, (S.f.e - S.e0) / Math.max(0.01, 1 - S.e0))); want = S.from + S.by * k; }
+        want = Math.min(want, Math.max(0, S.h - gone - S.room));
+        if (Math.abs(want - st) > 0.3) list.scrollTop = want;
+      }
+    }
+    function endMailFold(card, f) {
+      f.skin.remove();
+      if (f.brief) { f.brief.style.opacity = ''; f.brief.style.width = ''; }
+      f.grid.style.clipPath = '';
+      f.parts.forEach((el) => { el.style.opacity = ''; el.style.transform = ''; });
+      card.classList.add('fold-rest'); // hands the colours back without easing them in again
+      card.classList.remove('is-folding', 'is-unfolded');
+      requestAnimationFrame(() => requestAnimationFrame(() => card.classList.remove('fold-rest')));
+      mailFolds.delete(card);
+    }
+    function stepMailFolds(dt, prof) {
+      if (!mailFolds.size) return false;
+      const w = 15.5 / (prof.durScale || 1), n = Math.max(1, Math.ceil(dt / 0.004)), h = dt / n;
+      let shrunk = 0;
+      for (const [card, f] of [...mailFolds]) {
+        if (!card.isConnected) { mailFolds.delete(card); continue; } // the list was rebuilt meanwhile
+        for (let i = 0; i < n; i++) { f.v += (-w * w * (f.e - f.target) - 1.72 * w * f.v) * h; f.e += f.v * h; }
+        if (Math.abs(f.e - f.target) < 0.003 && Math.abs(f.v) < 0.05) { f.e = f.target; if (!f.target) shrunk += f.dh; if (mailFoldScroll?.f === f) { mailFoldScroll.from += mailFoldScroll.by; mailFoldScroll.by = 0; mailFoldScroll.f = null; } endMailFold(card, f); }
+      }
+      if (mailFoldScroll) mailFoldScroll.h -= shrunk;
+      drawMailFolds();
+      if (mailFolds.size) return true;
+      mailFoldScroll = null;
+      updateScrollEdgeFades($('mailListContainer'));
+      return false;
+    }
+
     $('mailListContainer').addEventListener('click', (e) => {
       const jumpBtn = e.target.closest('[data-mail-jump]');
       if (jumpBtn) {
@@ -22689,16 +22951,10 @@ function initRightDock({ H, services, apis }) {
         const m = state.mails.find((x) => x.id === id);
         if (!m) return;
         const willExpand = state.expandedMailId !== id;
-        const prevExpanded = $('mailListContainer').querySelector('.inbox-card.is-expanded');
-        if (prevExpanded && prevExpanded !== mailCard) {
-          prevExpanded.classList.remove('is-expanded');
-        }
+        const prevExpanded = $('mailListContainer').querySelector('.inbox-card.is-expanded[data-mail-id]');
         state.expandedMailId = willExpand ? id : null;
-        mailCard.classList.toggle('is-expanded', willExpand);
-        setTimeout(() => updateScrollEdgeFades($('mailListContainer')), 350);
-        if (m.unread) {
-          markMailAsReadAnimated(m, mailCard);
-        }
+        if (prevExpanded && prevExpanded !== mailCard) foldMail(prevExpanded, false);
+        foldMail(mailCard, willExpand, () => { if (m.unread) markMailAsReadAnimated(m, mailCard); });
       }
     });
 
@@ -25333,7 +25589,7 @@ function initTerminalIsland({ H, services, apis }) {
       if (!ps) return;
       const cls = `state-${ps.connected ? 'ok' : 'off'}`;
       [$('btnMidFusionProxy'), $('midFusionProxyDot')].forEach((el) => {
-        if (!el) return;
+        if (!el || el.classList.contains(cls)) return;
         el.classList.remove('state-ok', 'state-off', 'state-error');
         el.classList.add(cls);
       });
@@ -26758,27 +27014,6 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       void card.offsetWidth;
       requestAnimationFrame(() => { card.style.transition = prev; });
     }
-
-    // Dim the console while any island is expanded (class mutations only, no polling).
-    if (!root) return;
-    const syncFocus = () => {
-      root.classList.toggle('island-focus', !!root.querySelector('.morph-island.expanded'));
-    };
-    const mo = new MutationObserver(syncFocus);
-    const observed = new WeakSet();
-    const watch = () => {
-      root.querySelectorAll('.morph-island').forEach((el) => {
-        if (observed.has(el)) return;
-        observed.add(el);
-        mo.observe(el, { attributes: true, attributeFilter: ['class'] });
-      });
-    };
-    watch();
-    // Islands created later (e.g. fused super islands) get picked up too.
-    new MutationObserver((recs) => {
-      if (recs.some((r) => r.addedNodes.length || r.removedNodes.length)) { watch(); syncFocus(); }
-    }).observe(root, { childList: true, subtree: true });
-    syncFocus();
   })();
   </script>
   <script>
@@ -28406,7 +28641,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     function cardHtml(t) {
       const tag = t.due && t.due !== 'none' ? `<span class="todo-tag ${t.due}">${DUE[t.due]}</span>` : '';
       const when = new Date(t.at);
-      return `<div class="inbox-card todo-card${t.done ? ' is-done' : ''}" data-todo-id="${esc(t.id)}"><button type="button" class="todo-check" aria-label="${t.done ? '标记为未完成' : '完成'}">${checkSvg}</button><div class="todo-main"><div class="todo-text"><span>${esc(t.text)}</span></div><div class="todo-meta">${tag}<span>${when.getMonth() + 1}/${when.getDate()} 添加</span></div></div><button type="button" class="todo-del" aria-label="删除">${delSvg}</button></div>`;
+      return `<div class="inbox-card todo-card${t.done ? ' is-done' : (busy.has(t.id) ? ' is-checking' : '')}" data-todo-id="${esc(t.id)}"><button type="button" class="todo-check" aria-label="${t.done ? '标记为未完成' : '完成'}">${checkSvg}</button><div class="todo-main"><div class="todo-text"><span>${esc(t.text)}</span></div><div class="todo-meta">${tag}<span>${when.getMonth() + 1}/${when.getDate()} 添加</span></div></div><button type="button" class="todo-del" aria-label="删除">${delSvg}</button></div>`;
     }
     function render(enterId) {
       const active = todos.filter((t) => !t.done);
@@ -28425,6 +28660,28 @@ window.TerminalIslandAPI = apiRegistry.terminal;
           ], { ...springT(380) });
         }
       }
+    }
+    function renderMoved(id) { // the card travels to its new section and the others close up behind it, all as one move
+      const key = (el) => el.dataset.todoId || 'section';
+      const old = new Map([...listEl.children].map((el) => [key(el), el.offsetTop]));
+      const s0 = listEl.scrollTop, room = listEl.clientHeight;
+      render();
+      if (reduce()) return;
+      listEl.scrollTop = s0;
+      const s1 = listEl.scrollTop;
+      const moves = [...listEl.children].map((el) => [el, old.has(key(el)) ? (old.get(key(el)) - s0) - (el.offsetTop - s1) : null]);
+      moves.forEach(([el, dy]) => {
+        if (dy === null) { hbAnimate(el, [{ opacity: 0 }, { opacity: 1 }], { ...springT(300, true) }); return; }
+        if (Math.abs(dy) < 0.5) return;
+        const from = Math.max(-room, Math.min(room, dy));
+        const me = el.dataset.todoId === id;
+        if (!me) { el.style.zIndex = '1'; } // the travelling card passes under the ones it goes by, dimmed on the way
+        const op = el.classList.contains('is-done') ? 0.72 : 1;
+        const a = hbAnimate(el, me
+          ? [{ transform: `translate3d(0, ${from}px, 0)`, opacity: op }, { opacity: op * 0.35, offset: 0.45 }, { transform: 'translate3d(0, 0, 0)', opacity: op }]
+          : [{ transform: `translate3d(0, ${from}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }], { ...springT(me ? 560 : 420, true) });
+        if (!me && a) a.finished.catch(() => {}).then(() => { setTimeout(() => { el.style.zIndex = ''; }, 160); });
+      });
     }
     function collapse(el, extra) {
       return new Promise((res) => {
@@ -28458,13 +28715,12 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       }
       if (e.target.closest('.todo-check')) {
         busy.add(id);
-        if (!t.done) { card.classList.add('is-checking'); await wait(620); }
-        else { card.classList.remove('is-done'); await wait(260); }
-        await collapse(card);
+        if (!t.done) { card.classList.add('is-checking'); await wait(560); }
+        else { card.classList.remove('is-done'); await wait(240); }
         t.done = !t.done;
         if (!t.done) todos = [t, ...todos.filter((x) => x !== t)];
         busy.delete(id);
-        save(); render(id);
+        save(); renderMoved(id);
       }
     });
     dueBtn.addEventListener('click', (e) => {
