@@ -1,6 +1,6 @@
 # 01 · 全局设计 Token
 
-> **行号基准**：`dock.html` 共 29,618 行，与 `main@c2866d8` 一致（同 `00`）。
+> **行号基准**：`dock.html` 共 30,503 行，与 `main@a0054c7` 一致（同 `00`）。
 > 本文只收**全局共享**的取值：材质、色彩、字体、尺寸、圆角、阴影、弹簧、层级、焦点、性能约定。只属于某个模块的数值写在对应轮次文档里，并引用这里的变量名。
 > 每个数值都标了源码行号，引用时直接写变量名（例如 `--cr-accent`、`LAYOUT_TOKENS.PILL_HEIGHT`、`SPRING_PROFILES.apple.stiffness`）。
 
@@ -8,13 +8,13 @@
 
 ## 1. 材质主题
 
-材质由 `#desktopRoot` 上的类名决定，由 `applyGlassMode(mode)`（13384–13420）切换：
+材质由 `#desktopRoot` 上的类名决定，由 `applyGlassMode(mode)`（13677–13713）切换：
 
 | 材质 | 类名 | 默认场景 | 来源 |
 |---|---|---|---|
-| 黑曜石 Obsidian | 无（`:root` 默认值） | **原生运行时默认**（`data-runtime="tauri"`） | `glassMode = isTauriNative ? 'obsidian' : 'cream'`（13373） |
-| 奶白 Cream | `glass-cream` | **浏览器演示默认**（根节点初始类名 `win-desktop glass-cream wp-cream`，7144） | 同上 |
-| 清透 Clear | `glass-clear`（可再加 `lg-refract-on`、`lens-visible`） | 仅演示 | 13386–13398 |
+| 黑曜石 Obsidian | 无（`:root` 默认值） | **原生运行时默认**（`data-runtime="tauri"`） | `glassMode = isTauriNative ? 'obsidian' : 'cream'`（13666） |
+| 奶白 Cream | `glass-cream` | **浏览器演示默认**（根节点初始类名 `win-desktop glass-cream wp-cream`，7426） | 同上 |
+| 清透 Clear | `glass-clear`（可再加 `lg-refract-on`、`lens-visible`） | 仅演示 | 13679–13691 |
 
 > `[迁移补充建议]` 原型里两种运行时的默认材质不一样。原生落地时要定一个默认值，建议放进配置文件并允许切换；从"最容易做出原型观感"的角度看，奶白更合适（理由见 §11）。
 
@@ -68,9 +68,9 @@
 | 阴影 | `0 0 0 1px rgba(2,6,23,0.72), 0 26px 64px rgba(15,23,42,0.48), 0 6px 18px rgba(15,23,42,0.30), inset 0 1px 0 rgba(255,255,255,0.20), inset 0 -1px 0 rgba(255,255,255,0.06)` | `0 0 0 1px rgba(0,0,0,0.72), 0 26px 64px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(255,255,255,0.05)` |
 | 次级文字 `.text-slate-400` / `-500` | `#cbd5e1` / `#94a3b8` | `#cbd5e1` / 不改 |
 
-### 1.2 奶白（`#desktopRoot.glass-cream`，5008–5216）
+### 1.2 奶白（`#desktopRoot.glass-cream`，4976–5184）
 
-**变量**（5009–5031）
+**变量**（4977–4999）
 
 | Token | 值 | 语义 |
 |---|---|---|
@@ -84,7 +84,7 @@
 | `--cr-line-strong` | `rgba(92,70,40,0.22)` | 强分隔 |
 | `--cr-text` | `#2e2924` | 主文字 |
 | `--cr-text-2` | `#5b5349` | 次文字 |
-| `--cr-text-3` | `#81776a` | 三级文字 |
+| `--cr-text-3` | `#6b6256` | 三级文字（Round 58 由 `#81776a` 加深，小字更清楚） |
 | `--cr-accent` | `#c9714d` | 陶土强调色 |
 | `--glass-bg` | `var(--cr-fill)` | |
 | `--glass-border` | `var(--cr-line)` | |
@@ -102,42 +102,57 @@
 
 | 对象 | 背景 | 模糊 | 边框 | 阴影 | 行号 |
 |---|---|---|---|---|---|
-| 岛 / HUD / 导入确认 / 剪贴板弹层 / 演示台 | `var(--cr-fill)` | `blur(6px) saturate(115%)` | `1px solid var(--cr-line)` | `0 1px 2px rgba(80,60,30,0.06), 0 8px 24px rgba(80,60,30,0.10), 0 22px 48px rgba(80,60,30,0.08), inset 0 1px 0 rgba(255,255,255,0.85)` | 5033–5049 |
-| 展开的岛 / 剪贴板弹层 / 导入确认 | `var(--cr-fill-exp)` | 同上 | 同上 | `0 1px 2px rgba(80,60,30,0.06), 0 14px 34px rgba(80,60,30,0.13), 0 34px 70px rgba(80,60,30,0.10), inset 0 1px 0 rgba(255,255,255,0.9)` | 5050–5059 |
-| 侧抽屉 | `var(--cr-fill-solid)` | **无**（滑动时没有任何东西需要重新合成） | — | — | 5061–5065 |
-| 岛高光 `::before` | `linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 38%)`，`mix-blend-mode: normal`，`opacity 0.6` | | | | 5066–5070 |
-| 颗粒层 | `opacity 0.018`，`mix-blend-mode: multiply` | | | | 5071 |
-| 文字 | `color: var(--cr-text)`，`text-shadow: none`；岛内 SVG `filter: none`；环境光 `.dock-ambient-mesh` 隐藏；`idle-dim` 不再降饱和 | | | | 5047–5077 |
+| 岛 / HUD / 导入确认 / 剪贴板弹层 / 演示台 | `var(--cr-fill)` | `blur(6px) saturate(115%)` | `1px solid var(--cr-line)` | `0 1px 2px rgba(80,60,30,0.06), 0 8px 24px rgba(80,60,30,0.10), 0 22px 48px rgba(80,60,30,0.08), inset 0 1px 0 rgba(255,255,255,0.85)` | 5001–5017 |
+| 展开的岛 / 剪贴板弹层 / 导入确认 | `var(--cr-fill-exp)` | 同上 | 同上 | `0 1px 2px rgba(80,60,30,0.06), 0 14px 34px rgba(80,60,30,0.13), 0 34px 70px rgba(80,60,30,0.10), inset 0 1px 0 rgba(255,255,255,0.9)` | 5018–5027 |
+| 侧抽屉 | `var(--cr-fill-solid)` | **无**（滑动时没有任何东西需要重新合成） | — | — | 5029–5033 |
+| 岛高光 `::before` | `linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 38%)`，`mix-blend-mode: normal`，`opacity 0.6` | | | | 5034–5038 |
+| 颗粒层 | `opacity 0.018`，`mix-blend-mode: multiply` | | | | 5039 |
+| 文字 | `color: var(--cr-text)`，`text-shadow: none`；岛内 SVG `filter: none`；环境光 `.dock-ambient-mesh` 隐藏；`idle-dim` 不再降饱和 | | | | 5015–5045 |
 
-**共享控件在奶白下的取值**（5079–5216）
+**共享控件在奶白下的取值**（5047–5184）
 
 | 控件 | 值 | 行号 |
 |---|---|---|
-| 顶条触发器 `.dock-trigger` | 常态 `var(--cr-text-2)`；悬停 / 展开 `var(--cr-text)` + 背景 `rgba(92,70,40,0.07)` | 5080–5082 |
-| 分段 / 页签 / 子页签槽 | 背景 `#ece4d6`，`inset 0 1px 2px rgba(80,60,30,0.08)` | 5083–5085 |
-| 分段指示块 | 背景 `#fffdf9`，边框 `rgba(92,70,40,0.10)`，阴影 `0 1px 3px rgba(80,60,30,0.14), 0 0 0 0.5px rgba(92,70,40,0.08)` | 5086–5092 |
-| 分段文字 | 常态 `var(--cr-text-3)`；激活 / 悬停 `var(--cr-text)`；激活子页签背景 `#fffdf9` | 5093–5100 |
-| 开关轨道 | `#e3d9c8` | 5101 |
-| 小图标钮、快捷键标签 | 背景 `rgba(92,70,40,0.07)`，文字 `var(--cr-text-2)`；悬停背景 `rgba(92,70,40,0.12)`、文字 `var(--cr-text)` | 5102–5114 |
-| 滑杆 / 进度 / 生命条轨道 | `rgba(92,70,40,0.12)` | 5116–5119 |
-| 玻璃瓷砖 `.glass-tile` | 背景 `var(--cr-card)`，边框 `rgba(92,70,40,0.08)`，`inset 0 1px 0 rgba(255,255,255,0.7)` | 5120–5124 |
-| 列表行 / 节点行 / 托盘钮 / 邮件卡 / 剪贴板条目 / 融合窗格 | 背景 `var(--cr-card-light)`，边框 `rgba(92,70,40,0.09)`，阴影 `0 1px 2px rgba(80,60,30,0.05)`；悬停背景 `#fff`、边框 `rgba(92,70,40,0.16)` | 5125–5142 |
-| 未读邮件卡 | 背景 `#fffaf3`，边框 `rgba(201,113,77,0.22)` | 5143 |
-| 未读角标 | 背景 `var(--cr-accent)`，文字 `#fff` | 5147 |
-| 输入框 `#clipSearch` | 背景 `#fffdf9`，边框 `rgba(92,70,40,0.14)`，占位符 `#a39889`；聚焦背景 `#fff`、边框 `rgba(201,113,77,0.5)` | 5151–5153 |
-| 提示文字：错误 / 警告 | `#b4554b` / `#9a6a1c` | 5156–5157 |
-| 活力图色阶 `.gh-0…4` | `rgba(92,70,40,0.08)`、`#cfe0c3`、`#a3c48f`、`#6f9e5e`、`#43733a` | 5159–5163 |
-| 终端视口（保持深色） | 背景 `#2b2723`，文字 `#ede6da`，圆角 12px；弱文字 `#b3a898`；绿 `#9fd3a8`、蓝 `#9cc7e0`、红 `#f0a49a`、琥珀 `#e8c27c` | 5170–5184 |
-| Tooltip / Toast | 背景 `var(--cr-fill-exp)`，阴影 `0 10px 28px rgba(80,60,30,0.16)` | 5208–5211 |
-| 深色凹槽 `bg-black/30…45` | 改为 `rgba(92,70,40,0.06)`（终端视口内除外） | 5215 |
-| 交换芯片 `.fusion-swap-chip` | 文字 `#2f6b88`，背景 `rgba(59,125,158,0.12)`，边框 `rgba(59,125,158,0.25)` | 5216 |
+| 顶条触发器 `.dock-trigger` | 常态 `var(--cr-text-2)`；悬停 / 展开 `var(--cr-text)` + 背景 `rgba(92,70,40,0.07)` | 5048–5050 |
+| 分段 / 页签 / 子页签槽 | 背景 `#ece4d6`，`inset 0 1px 2px rgba(80,60,30,0.08)` | 5051–5053 |
+| 分段指示块 | 背景 `#fffdf9`，边框 `rgba(92,70,40,0.10)`，阴影 `0 1px 3px rgba(80,60,30,0.14), 0 0 0 0.5px rgba(92,70,40,0.08)` | 5054–5060 |
+| 分段文字 | 常态 `var(--cr-text-3)`；激活 / 悬停 `var(--cr-text)`；激活子页签背景 `#fffdf9` | 5061–5068 |
+| 开关轨道 | 关 `#e3d9c8`；开 `var(--cr-accent)`（三种开关统一，Round 58） | 5069、7118 |
+| 小图标钮、快捷键标签 | 背景 `rgba(92,70,40,0.07)`，文字 `var(--cr-text-2)`；悬停背景 `rgba(92,70,40,0.12)`、文字 `var(--cr-text)` | 5070–5082 |
+| 滑杆 / 进度 / 生命条轨道 | `rgba(92,70,40,0.12)` | 5084–5087 |
+| 玻璃瓷砖 `.glass-tile` | 背景 `var(--cr-card)`，边框 `rgba(92,70,40,0.08)`，`inset 0 1px 0 rgba(255,255,255,0.7)` | 5088–5092 |
+| 列表行 / 节点行 / 托盘钮 / 邮件卡 / 剪贴板条目 / 融合窗格 | 背景 `var(--cr-card-light)`，边框 `rgba(92,70,40,0.09)`，阴影 `0 1px 2px rgba(80,60,30,0.05)`；悬停背景 `#fff`、边框 `rgba(92,70,40,0.16)` | 5093–5110 |
+| 未读邮件卡 | 背景 `#fffaf3`，边框 `rgba(201,113,77,0.22)` | 5111 |
+| 未读角标 | 背景 `var(--cr-accent)`，文字 `#fff` | 5115 |
+| 输入框 `#clipSearch` | 背景 `#fffdf9`，边框 `rgba(92,70,40,0.14)`，占位符 `#7a7063`；聚焦背景 `#fff`、边框 `rgba(201,113,77,0.5)` | 5119–5121 |
+| 提示文字：错误 / 警告 | `#b4554b` / `#9a6a1c` | 5124–5125 |
+| 活力图色阶 `.gh-0…4` | `rgba(92,70,40,0.08)`、`#cfe0c3`、`#a3c48f`、`#6f9e5e`、`#43733a` | 5127–5131 |
+| 终端视口（保持深色） | 背景 `#2b2723`，文字 `#ede6da`，圆角 12px；弱文字 `#b3a898`；绿 `#9fd3a8`、蓝 `#9cc7e0`、红 `#f0a49a`、琥珀 `#e8c27c` | 5138–5152 |
+| Tooltip / Toast | 背景 `var(--cr-fill-exp)`，阴影 `0 10px 28px rgba(80,60,30,0.16)` | 5176–5179 |
+| 深色凹槽 `bg-black/30…45` | 改为 `rgba(92,70,40,0.06)`（终端视口内除外） | 5183 |
+| 交换芯片 `.fusion-swap-chip` | 文字 `#a5512f`，背景 `rgba(201,113,77,0.12)`，边框 `rgba(201,113,77,0.28)`（Round 58 覆盖 5184 的蓝色） | 7133 |
+
+**冷色替换**（Round 58，7110–7150）：DOM 里仍写着 Tailwind 的蓝 / 绿 / 靛类名，奶白下按下表换成暖色。原生端直接用右边的值，不必保留类名。
+
+| 原来的颜色 | 奶白下的取值 | 行号 |
+|---|---|---|
+| 天蓝文字 | `#a5512f` | 7122 |
+| 翠绿文字 | `#4f6a3f` | 7123 |
+| 靛色文字 | `#6a5a45` | 7124 |
+| 天蓝浅底 + 边框 | `rgba(201,113,77,0.13)` + `rgba(201,113,77,0.30)` | 7125 |
+| 翠绿浅底 + 边框 | `rgba(102,131,79,0.13)` + `rgba(102,131,79,0.28)` | 7126 |
+| 靛色浅底 + 边框 | `rgba(92,70,40,0.09)` + `rgba(92,70,40,0.18)` | 7127 |
+| 实心圆点：天蓝 / 翠绿 / 靛与灰 | `var(--cr-accent)` / `#6f9a62` / `#a89b8a` | 7128–7130 |
+| 未读角标（岛、抽屉、托盘） | `#b45a39`；勿扰时 `rgba(92,70,40,0.16)`，文字 `var(--cr-text-2)` | 7192–7193 |
+
+例外：终端视口、列表行的应用图标（`.ru-ico`）保持原色。
 
 ### 1.3 清透（`.win-desktop.glass-clear`，729–835）
 
 | Token / 属性 | 值 | 行号 |
 |---|---|---|
-| `--lg-blur` | `1.8px`（演示滑杆默认 1.5，`setProperty` 覆盖，13436、13445） | 730 |
-| `--lg-tint` | `0.08`（滑杆 8% → 0.08，13437、13446） | 731 |
+| `--lg-blur` | `1.8px`（演示滑杆默认 1.5，`setProperty` 覆盖，13729、13738） | 730 |
+| `--lg-tint` | `0.08`（滑杆 8% → 0.08，13730、13739） | 731 |
 | `--lg-rim` | `0.74` | 732 |
 | `--glass-border` | `rgba(255,255,255,0.52)` | 733 |
 | `--glass-highlight` | `rgba(255,255,255,0.86)` | 734 |
@@ -146,20 +161,20 @@
 | `--tile-border` | `rgba(255,255,255,0.30)` | 747 |
 | `--taskbar-bg` | `180deg, rgba(15,23,42,0.22) → rgba(15,23,42,0.14)` | 748–752 |
 | `--taskbar-border` / `--taskbar-text` | `rgba(255,255,255,0.38)` / `#ffffff` | 753–754 |
-| 收起态岛面 | `158deg, rgba(255,255,255, tint+0.10) 0%, rgba(15,23,42,0.09) 46%, rgba(255,255,255, tint+0.04) 100%` | 765–770 |
-| 收起态模糊 | `blur(var(--lg-blur)) saturate(132%) brightness(0.96) contrast(1.04)`；`lg-refract-on` 时前置 `url(#lgRefractPill)` | 771–772、785–791 |
+| 收起态岛面 | `158deg, rgba(38,50,74,0.34) 0%, rgba(15,23,42,0.40) 46%, rgba(30,41,64,0.36) 100%`（Round 58 的烟熏底，白字在亮壁纸上也看得清；覆盖 765–770 的旧值） | 7153–7163 |
+| 收起态模糊 | `blur(var(--lg-blur)) saturate(140%) brightness(0.74) contrast(1.04)`；`lg-refract-on` 时前置 `url(#lgRefractPill)` | 7161–7168 |
 | 收起态边框 | `1px solid rgba(255,255,255, rim × 0.72)` | 773 |
 | 收起态阴影 | `0 0 0 0.5px rgba(15,23,42,0.16), 0 10px 28px rgba(15,23,42,0.16), 0 2px 8px rgba(15,23,42,0.10)`，四向内高光：上 `rim`、下 `rim × 0.42`、左 `rim × 0.54`、右 `rim × 0.36` | 774–781 |
 | 展开态 / 弹层面 | `162deg, rgba(18,28,48,0.48) 0%, rgba(15,23,42,0.40) 54%, rgba(24,36,56,0.46) 100%`，模糊 `blur(lg-blur + 10px) saturate(148%) brightness(0.98)`，边框 `rgba(255,255,255,0.44)` | 794–818 |
 | 高光 `::before` | 左上径向 `rgba(255,255,255,0.36)` + 竖向线性 `0.24 → 0.02 → transparent → 0.09`，`screen` 混合 | 821–832 |
 | 颗粒层 | `opacity 0.012` | 833–835 |
-| 折射贴图 | 胶囊 `buildCapsuleRefractionMap(260, 44, 22, 11)`，试镜胶囊 `(286, 62, 31, 15)`；位移强度：胶囊 `round(refract × 0.85)`，试镜 `round(refract × 1.15)`；滑杆默认 `refract = 18` | 13378–13379、13435、13443–13444 |
+| 折射贴图 | 胶囊 `buildCapsuleRefractionMap(260, 44, 22, 11)`，试镜胶囊 `(286, 62, 31, 15)`；位移强度：胶囊 `round(refract × 0.85)`，试镜 `round(refract × 1.15)`；滑杆默认 `refract = 18` | 13671–13672、13728、13736–13737 |
 
 ---
 
 ## 2. 壁纸预设
 
-壁纸由 `applyWallpaper(wp)`（13318–13334）切换，类名 `wp-<名>` 挂在 `#desktopRoot` 上，切换后发出 `wallpaper:change`。
+壁纸由 `applyWallpaper(wp)`（13611–13627）切换，类名 `wp-<名>` 挂在 `#desktopRoot` 上，切换后发出 `wallpaper:change`。
 
 | 名称 | 类名 | 构成 | 行号 |
 |---|---|---|---|
@@ -167,8 +182,8 @@
 | 亮 | `wp-bright` | `::before` 淡入（`opacity 0.45s × dur-scale smooth-ease`）：天蓝 + 柠黄径向 + `#f8fafc → #e2e8f0 → #cbd5e1` | 196–211、219 |
 | 赛博 | `wp-cyber` | `::after` 淡入：品红、青、琥珀径向 + 45° 斜条纹 `#1e1b4b / #311042`，每 18px 换色 | 212–220 |
 | 动漫折纸 | `wp-anime` | 4 组斜向折带 + 132° 墨线（每 142px 一条）+ 3 层径向 + `145deg #e8dcd4 → #9fc2e8 → #4e88cf → #173f82` | 707–726 |
-| 奶白 | `wp-cream` | 3 层暖色径向 + `linear-gradient(160deg, #f1e9dc 0%, #e8dccb 55%, #ddcfb9 100%)`；`::before`、`::after` 强制透明 | 4999–5006 |
-| 自定义图片 | `wp-custom` | `#customWallpaperLayer` 用 `URL.createObjectURL(file)` 作 `background-image`，`cover` + 居中，`opacity 0.45s × dur-scale` 淡入 | 691–704、13342–13363 |
+| 奶白 | `wp-cream` | 3 层暖色径向 + `linear-gradient(160deg, #f1e9dc 0%, #e8dccb 55%, #ddcfb9 100%)`；`::before`、`::after` 强制透明 | 4967–4974 |
+| 自定义图片 | `wp-custom` | `#customWallpaperLayer` 用 `URL.createObjectURL(file)` 作 `background-image`，`cover` + 居中，`opacity 0.45s × dur-scale` 淡入 | 691–704、13635–13656 |
 
 ---
 
@@ -181,17 +196,17 @@
 | 页面底色 / 正文色 | `#070a10` / `#f3f6fc` | 93–94 |
 | 全局禁选 | `* { box-sizing: border-box; user-select: none; }` | 83 |
 
-**字号使用频次**（`dockStyles` 11–7141 中 `font-size: Npx` 统计，由高到低）：10.5px ×33、11.5px ×17、10px ×16、12px ×15、11px ×14、9.5px ×7、12.5px ×7、8.5px ×2、22px ×2、15px ×2、13px ×2、9px ×1、8px ×1、46px ×1、16px ×1、14px ×1。
+**字号使用频次**（`dockStyles` 11–7423 中 `font-size: Npx` 统计，由高到低）：10.5px ×37、11.5px ×21、11px ×18、10px ×16、12px ×15、12.5px ×8、9.5px ×7、13px ×3、8.5px ×2、22px ×2、15px ×2、9px ×1、8px ×1、46px ×1、16px ×1、14px ×1。
 
-**静态 DOM 中的 Tailwind 字号类**（只统计 `<body>` 7143–8746，不含脚本里拼出的模板字符串）：任意值类 `text-[11px]` ×82、`text-[10px]` ×49、`text-[10.5px]` ×46、`text-[12px]` ×3、`text-[11.5px]` ×3、`text-[9px]` ×2、`text-[9.5px]` ×2、`text-[15px]` ×1；预设类 `text-xs`（12px）×33、`text-sm`（14px）×2、`text-lg`（18px）×1。
+**静态 DOM 中的 Tailwind 字号类**（只统计 `<body>` 7425–9034，不含脚本里拼出的模板字符串）：任意值类 `text-[11px]` ×82、`text-[10px]` ×49、`text-[10.5px]` ×46、`text-[12px]` ×3、`text-[11.5px]` ×3、`text-[9px]` ×2、`text-[9.5px]` ×2、`text-[15px]` ×1；预设类 `text-xs`（12px）×33、`text-sm`（14px）×2、`text-lg`（18px）×1。
 
-**字重使用频次**（`dockStyles` 中 `font-weight`）：600 ×23、500 ×15、700 ×8、400 ×2、650 ×1。
+**字重使用频次**（`dockStyles` 中 `font-weight`）：600 ×27、500 ×19、700 ×10、400 ×2、650 ×1。
 
 > `[迁移补充建议]` 原生端不做字号收敛：各轮第 2 章逐元素写出原型字号，原生端照抄。全量取值集合为 8 / 8.5 / 9 / 9.5 / 10 / 10.5 / 11 / 11.5 / 12 / 12.5 / 13 / 14 / 15 / 16 / 18 / 22 / 46（px），其中 10 / 10.5 / 11 / 12 覆盖绝大多数文字；字重 400 / 500 / 600 / 650 / 700。字体打包 Inter，并在系统层配 `Noto Sans CJK SC` 作中文回退（原型字体栈里没有中文字体，浏览器靠系统回退）。
 
 ---
 
-## 4. 布局 Token（`LAYOUT_TOKENS`，8888–8957）
+## 4. 布局 Token（`LAYOUT_TOKENS`，9176–9245）
 
 ### 4.1 顶栏通用
 
@@ -211,7 +226,7 @@
 |---|---|---|
 | `LEFT_MINI_W` | 78 | 左岛迷你宽 |
 | `LEFT_COLLAPSED_W` | 222 | 左岛收起宽 |
-| `LEFT_EXPANDED_W` | 416 | 左岛展开宽（也是 `positionPopover` 的默认最大宽，10920） |
+| `LEFT_EXPANDED_W` | 416 | 左岛展开宽（也是 `positionPopover` 的默认最大宽，11213） |
 | `LEFT_HEIGHT_HEATMAP` | 216 | 左岛展开高：活力图页 |
 | `LEFT_HEIGHT_CLIPBOARD` | 250 | 粘贴板页 |
 | `LEFT_HEIGHT_SHELF` | 256 | 工作栏页 |
@@ -290,7 +305,7 @@
 | 右锚点 `.right-dock-anchor` | `position: fixed; top: 14px; right: 16px; width: 0; height: 0` | 331–339 |
 | 右锚点边缘隐藏 | `transform: translateY(-54px)`，`0.38s × dur-scale spring-ease` | 338–342 |
 | `#rightPeekStrip` | `top 0; right 52px; 128 × 5px`，下圆角 999px，渐变 `rgba(56,189,248,0.55) → rgba(52,211,153,0.85) → rgba(56,189,248,0.55)`，阴影 `0 2px 12px rgba(56,189,248,0.45)`，显隐 `opacity 0.25s` | 344–361 |
-| 空闲变暗 `idle-dim` | 未展开的岛 `opacity 0.72`、`saturate(0.86)`，`0.55s` 过渡 | 363–367 |
+| 空闲变暗 `idle-dim` | 未展开的岛 `opacity var(--idle-op, 0.72)`（黑曜石 0.72、奶白 0.88、清透 0.86）、`saturate(0.86)`，`0.55s` 过渡；奶白不降饱和 | 363–367、7111、7169 |
 
 ---
 
@@ -303,23 +318,23 @@
 | 岛基座默认 | 20px | 374 |
 | 收起胶囊 / 融合岛收起 | 高度一半（40 → 20，42 → 21） | `FUSED_RADIUS` |
 | 展开岛 | 24px | `EXPANDED_RADIUS` |
-| Tooltip 卡片 | 10px（初版 546；定稿 `var(--r-sm)` 6129，值相同） | 546、6129 |
-| 快捷键标签 | 初版 5px（585），**定稿 6px**（Round 14 把 `.skiper-tooltip-kbd` 归入 `--r-xs`，6104） | 6104 |
-| 终端视口（奶白） | 12px | 5173 |
+| Tooltip 卡片 | 10px（初版 546；定稿 `var(--r-sm)` 6097，值相同） | 546、6097 |
+| 快捷键标签 | 初版 5px（585），**定稿 6px**（Round 14 把 `.skiper-tooltip-kbd` 归入 `--r-xs`，6072） | 6072 |
+| 终端视口（奶白） | 12px | 5141 |
 | 全胶囊 | 999px | — |
 
-**全局圆角阶梯**（Round 14，6096–6108；定义在 `#desktopRoot` 上，三种材质共用）。这是原型最终生效的圆角，优先级高于各组件早先写死的数值：
+**全局圆角阶梯**（Round 14，6064–6076；定义在 `#desktopRoot` 上，三种材质共用）。这是原型最终生效的圆角，优先级高于各组件早先写死的数值：
 
 | 档位 | 变量 | 值 | 套用对象 | 行号 |
 |---|---|---|---|---|
-| xs | `--r-xs` | 6px | `.rounded-md`、`.rounded`、`.skiper-tooltip-kbd`、`.term-pill-kbd`、`.dk-kbd`、`#trafficPeakLabel`、`#importProtoBadge`（快捷键标签、小标签） | 6099、6104 |
-| sm | `--r-sm` | 10px | `.rounded-lg`、`.demo-ctrl-btn`、`.demo-collapse-btn`、`.term-cmd-chip`、`.ev-chip`、`.ev-btn`、`.ru-ico`、`.tray-app-btn`、`#evChipInd`、`#btnSubRefresh`（芯片、小按钮、图标底、Tooltip） | 6099、6105 |
-| md | `--r-md` | 14px | `.rounded-xl`、`.rounded-2xl`、`.list-row`、`.node-row`、`.inbox-card`、`.clip-item`、`.glass-tile`、`.scene-btn`、`.power-btn`、`.qs-tile`、`#ccBatteryCard`、`#powerConfirmBox`、`#todoForm`、`.ev-pv-hero`、`#evPvStage`，以及 8 张融合展开卡 `#fusionExpLeftCard`、`#fusionExpProxyCard`、`#midExpProxyCard`、`#midExpTermCard`、`#tlExpLeftCard`、`#tlExpTermCard`、`#rightExpRightCard`、`#rightExpTermCard`（列表行、卡片、磁贴） | 6099、6106–6107 |
-| lg | `--r-lg` | 20px | `#demoCard`、`#clipPopover`、`#importConfirm`、`#unifiedHudIsland`、`#evSearch`、`#evPreview`、`.nt-card`（面板、弹层） | 6099、6108 |
+| xs | `--r-xs` | 6px | `.rounded-md`、`.rounded`、`.skiper-tooltip-kbd`、`.term-pill-kbd`、`.dk-kbd`、`#trafficPeakLabel`、`#importProtoBadge`（快捷键标签、小标签） | 6067、6072 |
+| sm | `--r-sm` | 10px | `.rounded-lg`、`.demo-ctrl-btn`、`.demo-collapse-btn`、`.term-cmd-chip`、`.ev-chip`、`.ev-btn`、`.ru-ico`、`.tray-app-btn`、`#evChipInd`、`#btnSubRefresh`（芯片、小按钮、图标底、Tooltip） | 6067、6073 |
+| md | `--r-md` | 14px | `.rounded-xl`、`.rounded-2xl`、`.list-row`、`.node-row`、`.inbox-card`、`.clip-item`、`.glass-tile`、`.scene-btn`、`.power-btn`、`.qs-tile`、`#ccBatteryCard`、`#powerConfirmBox`、`#todoForm`、`.ev-pv-hero`、`#evPvStage`，以及 8 张融合展开卡 `#fusionExpLeftCard`、`#fusionExpProxyCard`、`#midExpProxyCard`、`#midExpTermCard`、`#tlExpLeftCard`、`#tlExpTermCard`、`#rightExpRightCard`、`#rightExpTermCard`（列表行、卡片、磁贴） | 6067、6074–6075 |
+| lg | `--r-lg` | 20px | `#demoCard`、`#clipPopover`、`#importConfirm`、`#unifiedHudIsland`、`#evSearch`、`#evPreview`、`.nt-card`（面板、弹层） | 6067、6076 |
 
-岛本体（`.morph-island`）不在阶梯里，圆角由 JS 按 `FUSED_RADIUS` / `EXPANDED_RADIUS` 写入；侧抽屉按屏幕比例取圆角，也不在阶梯里（6097 注释）。
+岛本体（`.morph-island`）不在阶梯里，圆角由 JS 按 `FUSED_RADIUS` / `EXPANDED_RADIUS` 写入；侧抽屉按屏幕比例取圆角，也不在阶梯里（6065 注释）。
 
-**写死数值的使用频次**（`dockStyles` 中 `border-radius: Npx`，不含 `var()` 引用）：999px ×66、8px ×15、12px ×12、6px ×10、14px ×10、10px ×10、9px ×7、7px ×5、20px ×5、11px ×5、4px ×4、18px ×4、3px ×3、22px ×3、1px ×3、16px ×3、5px ×2、2px ×2、21px ×2、13px ×2、99px ×1、27px ×1、2.5px ×1、19px ×1、15px ×1、1.5px ×1。其中一部分已被上面的阶梯覆盖，原生端以阶梯为准。
+**写死数值的使用频次**（`dockStyles` 中 `border-radius: Npx`，不含 `var()` 引用）：999px ×68、8px ×17、12px ×12、6px ×12、10px ×10、14px ×10、9px ×8、7px ×6、20px ×5、11px ×5、4px ×5、3px ×5、18px ×4、5px ×3、16px ×3、1px ×3、22px ×3、13px ×2、21px ×2、2px ×2、99px ×1、27px ×1、2.5px ×1、19px ×1、15px ×1、1.5px ×1。其中一部分已被上面的阶梯覆盖，原生端以阶梯为准。
 
 ### 5.2 岛的表面分层（自下而上）
 
@@ -331,18 +346,20 @@
 | 高光 | `.morph-island::before` | `155deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.015) 28%, transparent 56%`，`screen` 混合，z 2 | 402–416 |
 | 指针光晕 | `.morph-island::after` | **已停用**（`display: none`，"hover rim halo removed"）；保留的参数：200px 圆、`--mx/--my`、`--halo-tint`、`opacity var(--halo-op)`、z 40 | 418–441 |
 
+**Round 59 的两条省算规则**（7209–7215，原生端同样适用）：① 岛负责裁自己的圆角，高光、光晕、环境光、颗粒层自身圆角为 0，避免圆角变化时每个内层都跟着重算；② 宽阴影不逐帧重算：打开时在起步那一刻切到展开态阴影，收起时在 `0.26s × dur-scale` 切回收起态阴影，边框色仍用 0.35s 过渡。
+
 动画进行中（`.is-animating`）：`::after` 的 `opacity` 归零，过渡只保留 `border-color` 和 `box-shadow`（389、418）。
 
 ### 5.3 共享关键帧
 
 | 名称 | 规格 | 用途 | 行号 |
 |---|---|---|---|
-| `faultPulse` | 1.8s `ease-in-out` 无限。0% / 100%：边框 `rgba(251,113,133,0.65)`；阴影 = 奶白基础三层 `0 1px 2px rgba(80,60,30,0.06), 0 8px 24px rgba(80,60,30,0.10), 0 22px 48px rgba(80,60,30,0.08)` + 红环 `0 0 0 0 rgba(244,63,94,0.38)` + 顶部内高光 `inset 0 1px 0 rgba(255,255,255,0.85)`。50%：边框 `rgba(251,113,133,0.95)`；阴影的基础三层与内高光不变，红环换成 `0 0 18px 2px rgba(244,63,94,0.32)`。关键帧把整条 `box-shadow` 写死，所以播放期间这三层基础阴影会覆盖岛原本的阴影，三种材质都一样 | 代理节点超时：`#proxyIsland.fault-pulse`（17515 按 `state.nodeTimeout` 切换）。右 Dock 的低电量 / Wi-Fi 断开整岛红环 `#rightDockShell.alert-pulse`（20706–20707）已被 Round 14 停用（6198），改为只在电池图标上做 `r14BatPulse`：1.5s × dur-scale、`smooth-ease`、播 3 次，`opacity 1 → 0.45`、`scale 1 → 1.12`（6199–6202）。光晕开关 `no-glow-timeout` 关闭代理红环（2939）；减少动态效果时两者都停（2122–2128） | 471–483、2931–2933、6198–6202 |
+| `faultPulse` | 1.8s `ease-in-out` 无限。0% / 100%：边框 `rgba(251,113,133,0.65)`；阴影 = 奶白基础三层 `0 1px 2px rgba(80,60,30,0.06), 0 8px 24px rgba(80,60,30,0.10), 0 22px 48px rgba(80,60,30,0.08)` + 红环 `0 0 0 0 rgba(244,63,94,0.38)` + 顶部内高光 `inset 0 1px 0 rgba(255,255,255,0.85)`。50%：边框 `rgba(251,113,133,0.95)`；阴影的基础三层与内高光不变，红环换成 `0 0 18px 2px rgba(244,63,94,0.32)`。关键帧把整条 `box-shadow` 写死，所以播放期间这三层基础阴影会覆盖岛原本的阴影，三种材质都一样 | 代理节点超时：`#proxyIsland.fault-pulse`（17913 按 `state.nodeTimeout` 切换）。右 Dock 的低电量 / Wi-Fi 断开整岛红环 `#rightDockShell.alert-pulse`（21118–21119）已被 Round 14 停用（6166），改为只在电池图标上做 `r14BatPulse`：1.5s × dur-scale、`smooth-ease`、播 3 次，`opacity 1 → 0.45`、`scale 1 → 1.12`（6167–6170）。光晕开关 `no-glow-timeout` 关闭代理红环（2907）；减少动态效果时两者都停（2107–2113） | 471–483、2899–2901、6166–6170 |
 | `mailPulseRing` | 0.65s `smooth-ease`；`0 0 0 0 rgba(56,189,248,0.72)` → 75% 时 `0 0 0 8px` 透明 | 新邮件声纳 | 485–492 |
 | `pulseDot` | 2.2s `cubic-bezier(0.22,1,0.36,1)` 无限；`scale 1 → 2.15`、`opacity 0.62 → 0`（65% 起保持） | 在线绿点脉冲（`rgba(52,211,153,0.55)`） | 495–511 |
 | `caretPulse` | 1.05s `ease-in-out` 无限；`opacity 1 → 0.22 → 1` | 平滑光标闪烁 | 642–653 |
 | `digitRollIn` | 0.24s × dur-scale `spring-ease`；`opacity 0.15 → 1`、`translateY 6px → 0`、`scale 0.92 → 1`、`blur 1.5px → 0` | 数字滚动 | 656–664 |
-| `pillSlideDown` / `pillSlideUp` | 0.28s × dur-scale `spring-ease`，`both` 填充；起点分别为 `translateY(12px)` / `translateY(-12px)`，同为 `scale(0.96) blur(4px)`、`opacity 0` | 胶囊内容切换（`.pill-enter-down` / `.pill-enter-up`） | 2314–2324 |
+| `pillSlideDown` / `pillSlideUp` | 0.28s × dur-scale `spring-ease`，`both` 填充；起点分别为 `translateY(12px)` / `translateY(-12px)`，同为 `scale(0.96) blur(4px)`、`opacity 0` | 胶囊内容切换（`.pill-enter-down` / `.pill-enter-up`） | 2292–2302 |
 
 空闲变暗或边缘隐藏时，脉冲类动画全部 `animation-play-state: paused`（512–521）。
 
@@ -350,31 +367,31 @@
 
 ## 6. 动效 Token
 
-### 6.1 弹簧预设（`SPRING_PROFILES`，8959–9017；默认 `apple`）
+### 6.1 弹簧预设（`SPRING_PROFILES`，9247–9305；默认 `apple`）
 
 | 字段 | apple | liquid | snappy | 用途 |
 |---|---|---|---|---|
 | `stiffness` | 215 | 150 | 350 | 归一化开合弹簧（§6.3） |
 | `damping` | 21 | 18 | 30 | 同上 |
-| `collapsedStiffness` | 245 | 168 | 400 | 右 Dock 收起宽 / 高 / 圆角的标量弹簧（20245–20247） |
+| `collapsedStiffness` | 245 | 168 | 400 | 右 Dock 收起宽 / 高 / 圆角的标量弹簧（20659–20661） |
 | `collapsedDamping` | 22 | 17.5 | 33 | 同上 |
-| `rubberStiffness` | 280 | 190 | 440 | 橡皮筋回弹（中置 14588、14607；右 Dock 20255；液态连接 13892 × 1.1） |
+| `rubberStiffness` | 280 | 190 | 440 | 橡皮筋回弹（中置 14942、14961；右 Dock 20669；液态连接 13892 × 1.1） |
 | `rubberDamping` | 16.5 | 14 | 27 | 同上（液态连接 × 1.15） |
-| `jellyStiffness` | 430 | 250 | 780 | 果冻抖动（液态连接 13895；任务栏 29380） |
+| `jellyStiffness` | 430 | 250 | 780 | 果冻抖动（液态连接 14188；任务栏 30265） |
 | `jellyDamping` | 11.5 | 8.6 | 20 | 同上 |
-| `jellyAmp` | 0.095 | 0.115 | 0.08 | 果冻初速度系数：`jv = jellyAmp × (1 + 0.55 × flick) × √jellyStiffness × 1.35`（13889） |
-| `heightStiffness` | 240 | 175 | 390 | 高度弹簧，阻尼 = `2√k × heightDampingRatio`（14561–14579） |
+| `jellyAmp` | 0.095 | 0.115 | 0.08 | 果冻初速度系数：`jv = jellyAmp × (1 + 0.55 × flick) × √jellyStiffness × 1.35`（14182） |
+| `heightStiffness` | 240 | 175 | 390 | 高度弹簧，阻尼 = `2√k × heightDampingRatio`（14915–14933） |
 | `heightDampingRatio` | 1.03 | 0.96 | 1.06 | 同上 |
 | `speedScale` | 1.0 | 0.94 | 1.08 | 归一化弹簧的时间倍率 |
 | `durScale` | 1.0 | 1.24 | 0.72 | 所有时长的倍率（写入 `--spring-dur-scale`） |
-| `swapDelay` | 88 | 112 | 60 | 内容交换延迟 ms（23539） |
+| `swapDelay` | 88 | 112 | 60 | 内容交换延迟 ms（24063） |
 | `cssEase` | `cubic-bezier(0.32,1.18,0.45,1)` | `cubic-bezier(0.22,1.24,0.36,1)` | `cubic-bezier(0.20,1.04,0.32,1)` | 写入 `--spring-ease` |
 | `smoothEase` | `cubic-bezier(0.22,1,0.36,1)` | `cubic-bezier(0.18,1,0.32,1)` | `cubic-bezier(0.16,1,0.30,1)` | 写入 `--smooth-ease` |
 | `waapiEase` | `cubic-bezier(0.22,1.14,0.36,1)` | `cubic-bezier(0.20,1.22,0.34,1)` | `cubic-bezier(0.18,1.03,0.32,1)` | `springT` / `animateWithSpring` 的运动曲线 |
 
-切换入口：演示台 `.spring-btn`（13304–13311）、原生事件 `tray:set-spring`（12190），最终调用 `applySpringVars(preset)`（9392–9400），非法值回落到 `apple`。
+切换入口：演示台 `.spring-btn`（13597–13604）、原生事件 `tray:set-spring`（12483），最终调用 `applySpringVars(preset)`（9680–9688），非法值回落到 `apple`。
 
-### 6.2 融合弹簧调参（`FUSION_SPRING_TUNING`，9019–9030）
+### 6.2 融合弹簧调参（`FUSION_SPRING_TUNING`，9307–9318）
 
 | 字段 | 值 |
 |---|---|
@@ -389,17 +406,17 @@
 | `impulseDivisor` | 620 |
 | `idleBoostV` | 0.72 |
 
-释放初速度：`computeFusionBoostV(releaseImpulse)` = 无冲量时 `idleBoostV`；否则 `min(maxBoostV, baseBoostV + |releaseImpulse| / impulseDivisor)`（9293–9299）。
+释放初速度：`computeFusionBoostV(releaseImpulse)` = 无冲量时 `idleBoostV`；否则 `min(maxBoostV, baseBoostV + |releaseImpulse| / impulseDivisor)`（9581–9587）。
 
 ### 6.3 弹簧积分公式（原生端照抄）
 
-**统一心跳**（`stepUnifiedPhysics`，9874–9909）
+**统一心跳**（`stepUnifiedPhysics`，10167–10202）
 
 - `rawDt = (now − lastTime) / 1000`；非有限或 ≤ 0 时取 `0.011`。
 - 物理步长 `dt = min(0.032, rawDt)`；补间用的墙钟步长 `hbWallDt = min(0.1, rawDt)`。
 - 依次调用全部步进函数，任一返回 `true` 就请求下一帧；全部静止时停表、`lastTime` 归零，并触发 `onSettle` 回调。
 
-**归一化开合弹簧**（`stepNormalizedSpring`，9937–9980），`p` 从 0 到 1：
+**归一化开合弹簧**（`stepNormalizedSpring`，10230–10273），`p` 从 0 到 1：
 
 ```
 dt'       = dt × (sp.speed || 1) × speedScale
@@ -415,42 +432,42 @@ closing 时 p < 0 → p = 0 且 v 不为负
          或 closing 且 p ≤ 0.0015 且 |v| < 0.02
 ```
 
-**标量弹簧**（`stepScalarSpring`，9982–10001）：同样的半隐式欧拉，调用方给 `k`、`c`；默认完成阈值 `|p − target| < 0.35`、`|v| < 1.2`（像素级）。
+**标量弹簧**（`stepScalarSpring`，10275–10294）：同样的半隐式欧拉，调用方给 `k`、`c`；默认完成阈值 `|p − target| < 0.35`、`|v| < 1.2`（像素级）。
 
-**拖拽跟手弹簧**（`stepDragSprings`，10003–10023）：被拖的那一个 `k = 420, c = 32`，其余 `k = 260, c = 19`；完成阈值 `|x − target| ≤ 0.08`、`|v| ≤ 0.6`。
+**拖拽跟手弹簧**（`stepDragSprings`，10296–10316）：被拖的那一个 `k = 420, c = 32`，其余 `k = 260, c = 19`；完成阈值 `|x − target| ≤ 0.08`、`|v| ≤ 0.6`。
 
-**软橡皮筋**（`softRubber`，9287–9291）：`sign(val) × limit × (1 − e^(−|val| / (limit × 1.15)))`。
+**软橡皮筋**（`softRubber`，9575–9579）：`sign(val) × limit × (1 − e^(−|val| / (limit × 1.15)))`。
 
-**smoothstep**（9282–9285）：`t = clamp((x − e0)/(e1 − e0), 0, 1)`，返回 `t²(3 − 2t)`。
+**smoothstep**（9570–9573）：`t = clamp((x − e0)/(e1 − e0), 0, 1)`，返回 `t²(3 − 2t)`。
 
 ### 6.4 时长与曲线换算
 
 | 接口 | 规则 | 行号 |
 |---|---|---|
 | CSS 过渡 | 写成 `calc(<秒> × var(--spring-dur-scale)) var(--spring-ease / --smooth-ease)` | 全文 |
-| `window.springT(ms, calm)` | `{ duration: round(ms × durScale), easing: calm ? smoothEase : waapiEase }` | 9404–9407 |
-| `window.springD(ms)` | `ms × durScale`（用于延迟、等待） | 9403 |
-| `animateWithSpring(el, preset, kf, base, opts)` | `duration = max(90, round(base × durScale))`，曲线 `useSmooth ? smoothEase : waapiEase`，交给 `hbAnimate` | 9409–9417 |
+| `window.springT(ms, calm)` | `{ duration: round(ms × durScale), easing: calm ? smoothEase : waapiEase }` | 9692–9695 |
+| `window.springD(ms)` | `ms × durScale`（用于延迟、等待） | 9691 |
+| `animateWithSpring(el, preset, kf, base, opts)` | `duration = max(90, round(base × durScale))`，曲线 `useSmooth ? smoothEase : waapiEase`，交给 `hbAnimate` | 9697–9705 |
 
-### 6.5 弹簧补间 `hbAnimate`（9419–9687）
+### 6.5 弹簧补间 `hbAnimate`（9707–9975）
 
 把"时长 + 贝塞尔曲线"的动画换成**拟合过的阻尼弹簧**，跑在统一心跳上。
 
 | 项 | 规则 | 行号 |
 |---|---|---|
-| 支持的属性 | `opacity`、`transform`、`filter`、`scale`、`height`、`translate` | 9569 |
-| 回退到原生 WAAPI | 属性不支持、关键帧少于 2、伪元素、`easing: 'linear'`、关键帧首尾不完整、变换函数形状不一致 | 9570–9587 |
-| 弹簧参数 | `dur = max(40, duration \|\| 300) / 1000` 秒（未给时长时按 300ms）；`[ζ, Ω] = HB_FIT[preset][calm ? 'smooth' : 'motion']`，当前预设缺失时回落 `apple`；`ω = Ω / dur` | 9590–9593 |
-| 每帧步长 | `stepTweens(dt0)` 取 `dt = max(dt0, hbWallDt)`：`dt0` 是物理步长（上限 0.032s），`hbWallDt` 是真实帧间隔（上限 0.1s）。掉帧时补间按墙钟时间推进，与 CSS 过渡和定时器保持同步；弹簧本身靠子步保证稳定 | 9639–9642、9882–9885 |
-| 延迟 | `delay` 先从步长里扣除，扣完后剩余部分当作本帧步长 | 9645–9650 |
-| `calm` 判定 | `easing === 当前预设的 smoothEase` | 9591 |
-| 积分 | 每 4ms 一个子步：`a = −ω²(p − 1) − 2ζω v` | 9653–9661 |
-| 完成 | `\|p − 1\| < 0.0006` 且 `\|v\| < 0.01` | 9662 |
-| 接续 | 同元素同属性的新补间，从旧补间的**当前值和当前速度**起步，不从头开始 | 9615–9629 |
-| `fill` | `forwards` / `both` 时终值保持到 `cancel()` | 9594–9605 |
-| 减少动态效果 | 直接 `finish()` | 9633 |
+| 支持的属性 | `opacity`、`transform`、`filter`、`scale`、`height`、`translate` | 9857 |
+| 回退到原生 WAAPI | 属性不支持、关键帧少于 2、伪元素、`easing: 'linear'`、关键帧首尾不完整、变换函数形状不一致 | 9858–9875 |
+| 弹簧参数 | `dur = max(40, duration \|\| 300) / 1000` 秒（未给时长时按 300ms）；`[ζ, Ω] = HB_FIT[preset][calm ? 'smooth' : 'motion']`，当前预设缺失时回落 `apple`；`ω = Ω / dur` | 9878–9881 |
+| 每帧步长 | `stepTweens(dt0)` 取 `dt = max(dt0, hbWallDt)`：`dt0` 是物理步长（上限 0.032s），`hbWallDt` 是真实帧间隔（上限 0.1s）。掉帧时补间按墙钟时间推进，与 CSS 过渡和定时器保持同步；弹簧本身靠子步保证稳定 | 9927–9930、10175–10178 |
+| 延迟 | `delay` 先从步长里扣除，扣完后剩余部分当作本帧步长 | 9933–9938 |
+| `calm` 判定 | `easing === 当前预设的 smoothEase` | 9879 |
+| 积分 | 每 4ms 一个子步：`a = −ω²(p − 1) − 2ζω v` | 9941–9949 |
+| 完成 | `\|p − 1\| < 0.0006` 且 `\|v\| < 0.01` | 9950 |
+| 接续 | 同元素同属性的新补间，从旧补间的**当前值和当前速度**起步，不从头开始 | 9903–9917 |
+| `fill` | `forwards` / `both` 时终值保持到 `cancel()` | 9882–9893 |
+| 减少动态效果 | 直接 `finish()` | 9921 |
 
-**`HB_FIT`**（9426–9430）
+**`HB_FIT`**（9714–9718）
 
 | 预设 | smooth `[ζ, Ω]` | motion `[ζ, Ω]` |
 |---|---|---|
@@ -458,23 +475,23 @@ closing 时 p < 0 → p = 0 且 v 不为负
 | liquid | [1, 13.6] | [0.795, 13.5] |
 | snappy | [1, 14.6] | [0.945, 13.4] |
 
-### 6.6 内容交错显现（`createReveal`，9689–9856）
+### 6.6 内容交错显现（`createReveal`，9977–10149）
 
 内容的透明度和位移是**岛自身开合进度 p 的函数**，不用定时器，也不用 CSS 延迟。
 
 | 项 | 规则 | 行号 |
 |---|---|---|
-| 相位 | 打开时：p < 1 时 `phase = p`；p ≥ 1 后 `phase = 1 + 越过时长(s) × RV_RATE / durScale`，`RV_RATE = 4.4`；相位只增不减 | 9708、9812–9819 |
-| 查表曲线 | `lutO = rvEase('smooth')`（透明度永远用 smooth）；`lutT = rvEase(spec.spring ? 'spring' : 'smooth')`（位移按规格选）。曲线离散成 129 点查表 | 9710–9740、9821–9822 |
-| 打开时取值 | `o = lutO((phase − a_o) / w_o)`，`t = lutT((phase − a_t) / w_t)` | 9827–9830 |
-| 关闭时取值 | `o = 1 − lutO((1 − p) / close[0])`，`t = 1 − lutT((1 − p) / close[1])`：透明度与位移仍各用各的曲线 | 9832–9833 |
-| 方向反转防跳变 | 反转后 90ms 内（`now < slewUntil`）每帧变化量限制为 `max(0.0005, dt / 0.05)`，其余时间上限为 9（等于不限） | 9804、9823、9836–9837 |
-| 写入死区 | 新值与上次写入值的差，`o` 和 `t` 都不超过 0.002 时本帧不写；首次（`it.o < 0`）必写 | 9838–9839 |
-| 写入 | 直接写内联 `opacity`（保留 3 位小数）和 `transform`（`!important`），不写自定义属性（避免每帧重算所有后代样式）；结束后移除，打开态在根上留 `--rv: 1`、`--rt: 1` | 9774–9790 |
-| 结束 | 打开且 `phase ≥ 2.7` 且弹簧静止 → 定格为打开；关闭且 `p ≤ 0.0015` 且静止 → 定格为关闭 | 9807–9808 |
-| 中途换页 | `playLocal()` 用一根与岛开合同参数的局部弹簧（4ms 子步） | 9764–9769、9795–9801 |
+| 相位 | 打开时：p < 1 时 `phase = p`；p ≥ 1 后 `phase = 1 + 越过时长(s) × RV_RATE / durScale`，`RV_RATE = 4.4`；相位只增不减 | 9996、10104–10111 |
+| 查表曲线 | `lutO = rvEase('smooth')`（透明度永远用 smooth）；`lutT = rvEase(spec.spring ? 'spring' : 'smooth')`（位移按规格选）。曲线离散成 129 点查表 | 9998–10028、10113–10114 |
+| 打开时取值 | `o = lutO((phase − a_o) / w_o)`，`t = lutT((phase − a_t) / w_t)` | 10119–10122 |
+| 关闭时取值 | `o = 1 − lutO((1 − p) / close[0])`，`t = 1 − lutT((1 − p) / close[1])`：透明度与位移仍各用各的曲线 | 10124–10125 |
+| 方向反转防跳变 | 反转后 90ms 内（`now < slewUntil`）每帧变化量限制为 `max(0.0005, dt / 0.05)`，其余时间上限为 9（等于不限） | 10096、10115、10128–10129 |
+| 写入死区 | 新值与上次写入值的差，`o` 和 `t` 都不超过 0.002 时本帧不写；首次（`it.o < 0`）必写 | 10130–10131 |
+| 写入 | 直接写内联 `opacity`（保留 3 位小数）和 `transform`（`!important`），不写自定义属性（避免每帧重算所有后代样式）；结束后移除，打开态在根上留 `--rv: 1`、`--rt: 1` | 10066–10082 |
+| 结束 | 打开且 `phase ≥ 2.7` 且弹簧静止 → 定格为打开；关闭且 `p ≤ 0.0015` 且静止 → 定格为关闭 | 10099–10100 |
+| 中途换页 | `playLocal()` 用一根与岛开合同参数的局部弹簧（4ms 子步） | 10056–10061、10087–10093 |
 
-**`RV_SPECS`**（9696–9707）
+**`RV_SPECS`**（9984–9995）
 
 | 规格 | 透明度 `[a, w]`（按层级 0–5） | 位移 `[a, w]` | 关闭 `[o, t]` | 位移函数 |
 |---|---|---|---|---|
@@ -482,7 +499,7 @@ closing 时 p < 0 → p = 0 且 v 不为负
 | `header` | [0.375, 1.22] | [0.4, 1.58] | [0.2, 0.5] | `translateX(6(1−t)px) scale(0.92 + 0.08t)`；曲线 `smooth` |
 | `body` | [−0.025, 0.79] | [−0.045, 1.44] | [0.45, 0.45] | `translateY(8(1−t)px) scale(0.98 + 0.02t)`；曲线 `smooth` |
 
-层级取自类名 `stagger-1…5`，无类名为 0（9741）。
+层级取自类名 `stagger-1…5`，无类名为 0（10029）。
 
 ---
 
@@ -492,23 +509,23 @@ closing 时 p < 0 → p = 0 且 v 不为负
 
 | 区间 | 节点（行号） |
 |---|---|
-| −1 … 3（组件内部） | `#paneControl .cc-conn-ico::before`、`#paneControl .cc-tg-ico::before` −1（6907–6908，图标底色垫在图标下面）；`.exit-anim-host::after` 0（5835，其子元素 1，5830）；`.qs-tile::before`、`.list-row::before`、`.win-desktop::after`、`.fusion-subtab-slider`、`.custom-wallpaper-layer`、`.cc-batt-gauge`、`.sfx-surface` 0；`.grain-overlay`、`.dock-ambient-mesh`、`.music-ambient-mesh`、`.proxy-ambient-mesh`、`.seg-btn`、`.ltab-btn`、`.ev-chip`、`.ev-row`、`.win-desktop > main/footer` 等 1；`.morph-island::before`、`.fused-group-ghost`、`.exit-ghost`、`#taskIsland .task-body` 2；`.inbox-card-exiting`、`.gh-cell.selected`、`#taskIsland .task-pill` 3 |
-| 5 … 30（岛内层） | `#demoCard` 5（4371）、`.ld-body` 5、`.ev-body` 5、`.ev-pv-stage` 5、`.vinyl-xfade` 5；`.vinyl-shell::after`、`.shared-album-proxy::after` 6；`.dock-body-stage`、`.left-pill-bar`、`.left-expanded-inner`、`.island-inner` 10；`#leftIsland > .la-isl` 11；`.fusion-pill-content`、`.fusion-expanded-body`、`.term-pill-content` 12；`.proxy-mini-status` 14；`.dock-pill-strip`、融合扫光 `::after` 20；`#taskFusedIsland` 22；`#fusedIsland` 24；`.shared-album-proxy` 25；`#rightFusedIsland` 26；`#fusedAlbumProxy` 30 |
+| −1 … 3（组件内部） | `#paneControl .cc-conn-ico::before`、`#paneControl .cc-tg-ico::before` −1（6875–6876，图标底色垫在图标下面）；`.inbox-card.mail-skin` −1（7279，邮件 / 待办卡展开时单独的卡面）；`.exit-anim-host::after` 0（5803，其子元素 1，5798）；待办退场的 `.is-ghost` 0（7320）；`.qs-tile::before`、`.list-row::before`、`.win-desktop::after`、`.fusion-subtab-slider`、`.custom-wallpaper-layer`、`.cc-batt-gauge`、`.sfx-surface` 0；`.grain-overlay`、`.dock-ambient-mesh`、`.music-ambient-mesh`、`.proxy-ambient-mesh`、`.seg-btn`、`.ltab-btn`、`.ev-chip`、`.ev-row`、`.win-desktop > main/footer` 等 1；`.morph-island::before`、`.fused-group-ghost`、`.exit-ghost`、`#taskIsland .task-body` 2；`.inbox-card-exiting`、`.gh-cell.selected`、`#taskIsland .task-pill` 3 |
+| 5 … 30（岛内层） | `#demoCard` 5（4339）、`.ld-body` 5、`.ev-body` 5、`.ev-pv-stage` 5、`.vinyl-xfade` 5；`.vinyl-shell::after`、`.shared-album-proxy::after` 6；`.dock-body-stage`、`.left-pill-bar`、`.left-expanded-inner`、`.island-inner` 10；`#leftIsland > .la-isl` 11；`.fusion-pill-content`、`.fusion-expanded-body`、`.term-pill-content` 12；`.proxy-mini-status` 14；`.dock-pill-strip`、融合扫光 `::after` 20；`#taskFusedIsland` 22；`#fusedIsland` 24；`.shared-album-proxy` 25；`#rightFusedIsland` 26；`#fusedAlbumProxy` 30 |
 | 38 … 49（桌面浮层） | `.clear-glass-lens` 38；`.morph-island::after`、`.demo-dock-pill`、`.ev-scrim` 40；`.import-confirm` 42；`.left-drawer-hotzone` 43；`#leftDrawer` 44；`#centerPeekStrip`、`#rightPeekStrip`、`.liquid-tap-ripple`、`.drag-tear-hint` 45；`.term-desktop-window`、`#terminalWindowsLayer` 48；`.term-desktop-window.is-focused` 49 |
 | 50 … 62（顶层岛与通知） | `.island-anchor`、`.drop-vortex`、`#liquidSkin`、`.tb-root` 50；`.terminal-island` 51；`#islandAnchor`、`.fused-super-island` 52；`.terminal-island.expanded` 53；`#rightDockAnchor`、`.fused-super-island.expanded` 54；`.clip-popover`、`.right-dock-anchor` 55；`.right-drag-tear-hint`、`.ev-panel` 56；`.tb-tip`、`#clipPopover`、`.nt-deck` 60；`#toast`、`#ntToast` 61；`.hud-island` 62 |
 | 88 … 120（全屏覆盖） | `.desktop-nightlight-veil` 88；`.desktop-brightness-veil` 90；`.skiper-tooltip` 95；`.vanish-canvas` 96；`.power-sim-overlay` 120 |
-| 9000+（菜单） | `#trayMenu` 9000（6606）；`#tbMenu` 9001（4671） |
+| 9000+（菜单） | `#trayMenu` 9000（6574）；`#tbMenu` 9001（4639） |
 
 **覆盖关系**（上表同一节点出现两个值时，以这里为准）：
 
 | 节点 | 早先的值 | 最终生效 | 原因 / 行号 |
 |---|---|---|---|
-| 剪贴板弹层 | `.clip-popover` 55（2238–2261） | **60** | `#clipPopover { z-index: 60 !important; }`（5505） |
-| 旧版提示条 `#toast`（8735） | Tailwind `z-50` | **61**，但实际不显示 | `#toast { z-index: 61 !important; }`（5506）；随后 Round 13 用 `#toast { display: none !important; }`（5656）把它整体隐藏，提示统一改走 `#ntToast`。原生端不实现 `#toast` |
-| 退场中的邮件卡 | — | **3** | `.inbox-card-exiting { z-index: 3 !important; }`（1811–1813） |
-| 右 Dock 锚点 | `.right-dock-anchor` 55（331 起） | **54** | ID 选择器 `#rightDockAnchor`（3717 起）优先级更高 |
-| 中置锚点 | `.island-anchor` 50（2182 起） | **52** | `#islandAnchor { z-index: 52; }`（3704） |
-| ZStack 管理的 7 组节点（`00` §4.6） | 上表的静态值 | **运行时内联值** | `raise()` 直接写 `el.style.zIndex = SLOTS[i]`（27500），压过所有样式表规则（`!important` 除外）；演示台被触碰时内联 58，否则清空（27503） |
+| 剪贴板弹层 | `.clip-popover` 55（2216–2239） | **60** | `#clipPopover { z-index: 60 !important; }`（5473） |
+| 旧版提示条 `#toast`（9023） | Tailwind `z-50` | **61**，但实际不显示 | `#toast { z-index: 61 !important; }`（5474）；随后 Round 13 用 `#toast { display: none !important; }`（5624）把它整体隐藏，提示统一改走 `#ntToast`。原生端不实现 `#toast` |
+| 退场中的邮件卡 | — | **3** | `.inbox-card-exiting { z-index: 3 !important; }`（1796–1798） |
+| 右 Dock 锚点 | `.right-dock-anchor` 55（331 起） | **54** | ID 选择器 `#rightDockAnchor`（3685 起）优先级更高 |
+| 中置锚点 | `.island-anchor` 50（2165 起） | **52** | `#islandAnchor { z-index: 52; }`（3672） |
+| ZStack 管理的 7 组节点（`00` §4.6） | 上表的静态值 | **运行时内联值** | `raise()` 直接写 `el.style.zIndex = SLOTS[i]`（28003），压过所有样式表规则（`!important` 除外）；演示台被触碰时内联 58，否则清空（28006） |
 
 ---
 
@@ -517,11 +534,12 @@ closing 时 p < 0 → p = 0 且 v 不为负
 | 项 | 规则 | 行号 |
 |---|---|---|
 | 焦点环（初版） | `:where(button, [role="button"], input, [tabindex]):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }`；`--focus-ring` 在 `:root` 为 `rgba(56,189,248,0.90)`（天蓝） | 85–88、49 |
-| 焦点环（定稿，Round 14） | 只给键盘焦点画一圈陶土色环：`#desktopRoot` 内的 `button`、`a[href]`、`select`、`input[type=range]`、`input[type=checkbox]`、`[role=button/tab/switch]`、`[tabindex]:not([tabindex="-1"])` 在 `:focus-visible` 时 `outline: 2px solid var(--focus-ring) !important; outline-offset: 2px`；岛、侧抽屉、搜索面板内的按钮类元素 `outline-offset: 1px`；按钮类元素 `:focus:not(:focus-visible)` 不画环。`--focus-ring` 改为 `#e3a07f`（黑曜石、清透），奶白 `#c9714d` | 6100、6103、6110–6116 |
-| 鼠标点出的焦点不画环 | 指针按下时给 `button / [role=button] / [role=tab] / [role=switch] / a[href]` 打 `data-pfocus`；按 `Tab`、方向键、`Home`、`End` 时清除；失焦时清除 | 28646–28662 |
-| 读屏播报 | `p#liveRegion[role=status].sr-only`；右 Dock 的 `announce(msg)` 写入它 | 8736、19918 |
+| 焦点环（定稿，Round 14） | 只给键盘焦点画一圈陶土色环：`#desktopRoot` 内的 `button`、`a[href]`、`select`、`input[type=range]`、`input[type=checkbox]`、`[role=button/tab/switch]`、`[tabindex]:not([tabindex="-1"])` 在 `:focus-visible` 时 `outline: 2px solid var(--focus-ring) !important; outline-offset: 2px`；岛、侧抽屉、搜索面板内的按钮类元素 `outline-offset: 1px`；按钮类元素 `:focus:not(:focus-visible)` 不画环。`--focus-ring` 改为 `#e3a07f`（黑曜石、清透），奶白 `#c9714d` | 6068、6071、6078–6084 |
+| 鼠标点出的焦点不画环 | 指针按下时给 `button / [role=button] / [role=tab] / [role=switch] / a[href]` 打 `data-pfocus`；按 `Tab`、方向键、`Home`、`End` 时清除；失焦时清除 | 29480–29496 |
+| `Tab` 只走看得见的控件 | 面板收起后仍留在页面里，所以 `Tab` / `Shift+Tab` 由脚本接管：跳过透明、隐藏、被裁掉或停在屏幕外的控件；焦点落在看不见的按钮上时，`Enter` / 空格只放开焦点，不触发它。`[迁移补充建议]` 原生端对收起的面板设 `enabled: false`（或 `activeFocusOnTab: false`）即可 | 29497–29547 |
+| 读屏播报 | `p#liveRegion[role=status].sr-only`；右 Dock 的 `announce(msg)` 写入它 | 9024、20332 |
 | `.sr-only` | 1 × 1px、`clip: rect(0,0,0,0)`、`margin: -1px` | 164–174 |
-| 减少动态效果 | `matchMedia('(prefers-reduced-motion: reduce)')` 写入 `hostState.reducedMotion`（10118、11484）；所有弹簧直接跳到目标值，`hbAnimate` 直接完成；另有 20 余处 `@media (prefers-reduced-motion: reduce)` 把过渡缩到近零 | 9946–9952、9633 |
+| 减少动态效果 | `matchMedia('(prefers-reduced-motion: reduce)')` 写入 `hostState.reducedMotion`（10411、11777）；所有弹簧直接跳到目标值，`hbAnimate` 直接完成；另有 20 余处 `@media (prefers-reduced-motion: reduce)` 把过渡缩到近零 | 10239–10245、9921 |
 
 ---
 
@@ -529,45 +547,48 @@ closing 时 p < 0 → p = 0 且 v 不为负
 
 | 约定 | 依据 |
 |---|---|
-| 动画只改 `transform` / `opacity`（交错显现写内联属性，不写自定义属性） | 9774；Round 24 注释（6903） |
-| 每个面板先构建、测量一次，再入场；物理帧内不做强制同步布局 | 物理模块注释 9278–9280；通知卡片注释 26642–26645 |
-| 面板高度用 `ResizeObserver` 缓存，帧内只读缓存 | `observePanelHeight` / `getCachedPanelHeight`（9347–9387） |
-| 运动中冻结 HitRect 同步，静止后再发 | 11603–11606 |
+| 动画只改 `transform` / `opacity`（交错显现写内联属性，不写自定义属性） | 10066；Round 24 注释（6871） |
+| 每个面板先构建、测量一次，再入场；物理帧内不做强制同步布局 | 物理模块注释 9566–9568；通知卡片注释 27145–27148 |
+| 面板高度用 `ResizeObserver` 缓存，帧内只读缓存 | `observePanelHeight` / `getCachedPanelHeight`（9635–9675） |
+| 运动中冻结 HitRect 同步，静止后再发 | 11896–11899 |
 | 动画中暂停混合模式 / 降阴影（原生运行时） | 143–157：`.is-animating` 时 `transition: none`，阴影收紧为 `0 10px 24px rgba(0,0,0,0.56) + 两道内高光`，`::before` 改 `normal` 混合，颗粒层透明 |
 | 原生运行时关闭所有 `backdrop-filter` | 122–141（岛、HUD、剪贴板弹层、导入确认、撕开提示、Tooltip、终端窗口、电源模拟） |
 | 原生运行时隐藏演示元素 | 99–120：壁纸伪元素、自定义壁纸层、试镜胶囊、演示台、旧底栏、亮度 / 夜灯遮罩、`[data-mail-only]`、`[data-fcitx-only]`；`#toast` 改 `bottom: 16px` |
-| 原生运行时隐藏侧抽屉 | 4987–4988：`html[data-runtime="tauri"] #leftDrawer, #leftDrawerHotzone { display: none !important; }`。原生端不继承这条（侧抽屉要落地，见 `00` §4.9.4） |
+| 原生运行时隐藏侧抽屉 | 4955–4956：`html[data-runtime="tauri"] #leftDrawer, #leftDrawerHotzone { display: none !important; }`。原生端不继承这条（侧抽屉要落地，见 `00` §4.9.4） |
 | 新面板默认顺滑：预渲染、不做实时模糊、只动 transform / opacity；用户使用高刷新率屏幕 | 项目约定（与上面各条一致） |
+| 停在屏幕外的面板保持已绘制，打开时只移动一张画好的画面（侧抽屉，Round 61） | 7391–7419；首次加载后空闲时逐页预热 29393–29406。原生端对应：面板的 `visible` 保持为真、移到屏幕外，不要每次打开才创建 `[迁移补充建议]` |
+| 展开 / 收起列表卡片时，卡面单独成一张图，内容用裁剪露出，下面的卡片只做位移；整个过程只排一次版 | 邮件 22937–23035、待办 28927–29022 |
+| 两个大面板不在同一帧起步：后动的一方延后两帧 | 16300、20882 |
 
 ---
 
 ## 10. 光晕开关
 
-存储：`localStorage['dock.glowOff']`，JSON 对象，键为 `music` / `play` / `timeout`，值为 `true` 表示关闭（29138–29165）。关闭时在 `#desktopRoot` 上加 `no-glow-<键>`，按钮 `aria-pressed="false"`、状态文字"关"、`opacity 0.72`。
+存储：`localStorage['dock.glowOff']`，JSON 对象，键为 `music` / `play` / `timeout`，值为 `true` 表示关闭（30023–30050）。关闭时在 `#desktopRoot` 上加 `no-glow-<键>`，按钮 `aria-pressed="false"`、状态文字"关"、`opacity 0.72`。
 
 | 类名 | 效果 | 行号 |
 |---|---|---|
-| `no-glow-music` | 隐藏 `.music-ambient-mesh` | 2936 |
-| `no-glow-play` | 有音乐的左岛恢复普通边框：黑曜石 `var(--glass-border)` + `--halo-tint: rgba(148,163,184,0.34)`；奶白 `var(--cr-line)` + `rgba(201,113,77,0.22)` | 2937–2938 |
-| `no-glow-timeout` | 代理岛 `fault-pulse` 停止；超时态 `--halo-tint` 恢复默认；代理环境光与融合代理光透明；左岛恢复基座边框与阴影（奶白用奶白阴影） | 2939–2951 |
+| `no-glow-music` | 隐藏 `.music-ambient-mesh` | 2904 |
+| `no-glow-play` | 有音乐的左岛恢复普通边框：黑曜石 `var(--glass-border)` + `--halo-tint: rgba(148,163,184,0.34)`；奶白 `var(--cr-line)` + `rgba(201,113,77,0.22)` | 2905–2906 |
+| `no-glow-timeout` | 代理岛 `fault-pulse` 停止；超时态 `--halo-tint` 恢复默认；代理环境光与融合代理光透明；左岛恢复基座边框与阴影（奶白用奶白阴影） | 2907–2919 |
 
 ---
 
-## 11. Ubuntu 落地映射（iced 0.14 + layer-shell）
+## 11. Ubuntu 落地映射（Quickshell / Qt Quick）
 
 | 原型 Token / 机制 | 原生落地 | 备注 |
 |---|---|---|
-| `--cr-*`、`--glass-*` 等颜色 | Rust 常量模块 `theme::{obsidian, cream, clear}`，`iced::Color::from_rgba8` | 渐变用 `iced::gradient::Linear`；oklab 插值 `[迁移补充建议]` 预先把渐变采样成多个 sRGB 色标 |
+| `--cr-*`、`--glass-*` 等颜色 | 一个 QML 单例 `Theme.qml`，按材质分组 | QML 的 8 位颜色写成 `#AARRGGBB`，透明度在最前面，和 CSS 相反，也可用 `Qt.rgba()`；带角度的渐变用 `QtQuick.Shapes` 的 `LinearGradient`（`Rectangle` 自带的渐变只有横竖两个方向）；oklab 插值 `[迁移补充建议]` 预先把渐变采样成多个 sRGB 色标 |
 | 材质切换 | 配置项 `material = "cream" \| "obsidian"`，运行中可热切换 | 原型两种运行时默认值不同（§1）`[迁移补充建议]` |
-| `backdrop-filter` | 岛进程无法读取背后像素：奶白直接用 `--cr-fill`（0.94 不透明度）纯色近似；黑曜石用 `--glass-bg` 近似；清透材质依赖背景采样，**不做原生落地**，只保留为演示 | `[迁移补充建议]` |
-| 颗粒层 `.grain-overlay` | 128 × 128 噪点纹理平铺，透明度按材质取 0.025 / 0.018 / 0.012 | 混合模式 `overlay` / `multiply` 需自写着色器 `[迁移补充建议]` |
-| 阴影（外阴影） | iced 0.14 的 `Shadow` 每个圆角矩形只有一层外阴影，没有内阴影。原型的岛阴影是多层的，收起和展开还不同：奶白收起 `0 1px 2px rgba(80,60,30,0.06), 0 8px 24px rgba(80,60,30,0.10), 0 22px 48px rgba(80,60,30,0.08)`（5042–5046）；奶白展开 `0 1px 2px rgba(80,60,30,0.06), 0 14px 34px rgba(80,60,30,0.13), 0 34px 70px rgba(80,60,30,0.10)`（5054–5058）；黑曜石 `0 28px 68px rgba(0,0,0,0.72), 0 8px 22px rgba(0,0,0,0.52)`（§1.1） | `[迁移补充建议]` 每层阴影用一个叠在岛下方、同尺寸同圆角的矩形各带一层 `Shadow` 来叠出；收起 ↔ 展开时各层的偏移、模糊、透明度随开合进度 p 插值，不能只取最大的一层 |
-| 阴影（顶部内高光） | 原型每个材质都有 `inset 0 1px 0`：奶白收起 `rgba(255,255,255,0.85)`、展开 `0.9`；黑曜石 `var(--glass-highlight)` 外加底部 `inset 0 -1px 0 rgba(255,255,255,0.05)` | `[迁移补充建议]` iced 的 `Shadow` 画不出内阴影：在岛的圆角内侧顶边画一条 1px 的线（用 Canvas 沿圆角裁剪），或写一个自定义着色器；不能用边框代替，边框会画满四周 |
-| `LAYOUT_TOKENS` | 原样搬到 `layout.rs` 常量；坐标单位为逻辑像素，乘 `wl_output.scale` 得物理像素 | |
-| `SPRING_PROFILES` / `FUSION_SPRING_TUNING` / `HB_FIT` / `RV_SPECS` | 原样搬到 `motion.rs`；积分函数按 §6.3、§6.5 逐行移植（半隐式欧拉，补间 4ms 子步）；交错显现按 §6.6 移植 | 帧时钟来自 `window::frames()` |
+| `backdrop-filter` | 岛进程无法读取背后像素：奶白直接用 `--cr-fill`（0.94 不透明度）纯色近似；黑曜石用 `--glass-bg` 近似；清透材质依赖背景采样，**不做原生落地**，只保留为演示 | `[迁移补充建议]` 合成器支持时可以只要普通模糊（`00` §4.10），清透的边缘折射做不到 |
+| 颗粒层 `.grain-overlay` | 128 × 128 噪点纹理平铺，透明度按材质取 0.025 / 0.018 / 0.012 | 混合模式 `overlay` / `multiply` 需自写着色器（`ShaderEffect`）`[迁移补充建议]` |
+| 阴影（外阴影） | Qt Quick 的 `RectangularShadow`（Qt 6.9 起）每个只画一层外阴影，参数与 CSS `box-shadow` 相近（颜色、偏移、扩散、模糊）。原型的岛阴影是多层的，收起和展开还不同：奶白收起 `0 1px 2px rgba(80,60,30,0.06), 0 8px 24px rgba(80,60,30,0.10), 0 22px 48px rgba(80,60,30,0.08)`（5010–5014）；奶白展开 `0 1px 2px rgba(80,60,30,0.06), 0 14px 34px rgba(80,60,30,0.13), 0 34px 70px rgba(80,60,30,0.10)`（5022–5026）；黑曜石 `0 28px 68px rgba(0,0,0,0.72), 0 8px 22px rgba(0,0,0,0.52)`（§1.1） | `[迁移补充建议]` 每层阴影用一个叠在岛下方、同尺寸同圆角的 `RectangularShadow` 来叠出，模糊值要在实机上对照原型校准；收起 ↔ 展开时各层的偏移、模糊、透明度随开合进度 p 插值，不能只取最大的一层 |
+| 阴影（顶部内高光） | 原型每个材质都有 `inset 0 1px 0`：奶白收起 `rgba(255,255,255,0.85)`、展开 `0.9`；黑曜石 `var(--glass-highlight)` 外加底部 `inset 0 -1px 0 rgba(255,255,255,0.05)` | `[迁移补充建议]` `RectangularShadow` 画不出内阴影：在岛的圆角内侧顶边画一条 1px 的线（放进 Quickshell 的 `ClippingRectangle` 里按圆角裁剪），或写一个 `ShaderEffect`；不能用边框代替，边框会画满四周 |
+| `LAYOUT_TOKENS` | 原样搬到 QML 单例 `Layout.qml`；Qt Quick 的坐标本身就是逻辑像素，缩放由 Qt 处理 | |
+| `SPRING_PROFILES` / `FUSION_SPRING_TUNING` / `HB_FIT` / `RV_SPECS` | 原样搬到 `Motion.qml` 单例；积分函数按 §6.3、§6.5 逐行移植（半隐式欧拉，补间 4ms 子步）；交错显现按 §6.6 移植 | 帧时钟来自 `FrameAnimation`（Qt 6.4 起），用它的 `frameTime`；不要改用 QML 自带的 `SpringAnimation`，公式不同，手感会变 |
 | CSS `transition: Xs × dur-scale` | 统一改用 `hbAnimate` 同款拟合弹簧（`HB_FIT`），`ω = Ω / (X × durScale)`；曲线为 `--smooth-ease` 的过渡取 `smooth` 一组参数，其余取 `motion` 一组 | 随时间推进的过渡不再用贝塞尔曲线 |
-| 交错显现的曲线 | **保留贝塞尔曲线**：把当前预设的 `cssEase`、`smoothEase`（§6.1）各离散成 129 点查表，`lutO` 用 `smoothEase`，`lutT` 按规格用 `cssEase` 或 `smoothEase`（§6.6） | 交错显现的输入是岛的开合进度 p，不是时间，所以不能换成弹簧。原型每帧按当前预设取曲线，查表按曲线字符串缓存（`rvEase`，9710–9714），切换预设后自动用上新曲线的表；曲线解析失败时回落 `cubic-bezier(0.22,1,0.36,1)`（9716） |
+| 交错显现的曲线 | **保留贝塞尔曲线**：把当前预设的 `cssEase`、`smoothEase`（§6.1）各离散成 129 点查表，`lutO` 用 `smoothEase`，`lutT` 按规格用 `cssEase` 或 `smoothEase`（§6.6） | 交错显现的输入是岛的开合进度 p，不是时间，所以不能换成弹簧。原型每帧按当前预设取曲线，查表按曲线字符串缓存（`rvEase`，9998–10002），切换预设后自动用上新曲线的表；曲线解析失败时回落 `cubic-bezier(0.22,1,0.36,1)`（10004） |
 | `prefers-reduced-motion` | GSettings `org.gnome.desktop.interface enable-animations` | `[迁移补充建议]` |
-| 焦点环 / 读屏 | iced 自绘焦点环（2px `--focus-ring`）；读屏走 AT-SPI | AT-SPI 支持度需单独评估 `[迁移补充建议]` |
+| 焦点环 / 读屏 | 自绘焦点环（2px `--focus-ring`）；读屏信息用 Qt Quick 的 `Accessible` 属性提供 | 需要 Quickshell 0.3.2 以上；实际效果需单独评估 `[迁移补充建议]` |
 | 字体 | 打包 Inter，中文回退 Noto Sans CJK SC | `[迁移补充建议]` |
 | 层级（§7） | 同一 surface 内按绘制顺序；ZStack 的组顺序决定绘制顺序 | 全屏遮罩（亮度、夜灯）交给系统，见 Round 11 |

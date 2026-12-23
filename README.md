@@ -21,7 +21,7 @@ linux-dock-demo/
 ├── scripts/
 │   ├── check-smooth.mjs      # 静态顺滑度检查（零依赖 Node）
 │   └── probe-layout.mjs      # 无头 Chrome 一键布局探针（零依赖 Node，需本机安装 Chrome）
-└── docs/ubuntu-migration/    # Ubuntu 迁移规格（00 路线图与代码地图、01 全局设计 Token；已封板，启动项目后再继续）
+└── docs/ubuntu-migration/    # Ubuntu 迁移规格（00 路线图与代码地图、01 全局设计 Token、round-01 … round-11 各模块说明与启动提示词）
 ```
 
 ```bash
@@ -100,6 +100,8 @@ node scripts/probe-layout.mjs
 
 ## 4. Linux 原生落地路线（已规划，尚未开始）
 
-* **技术栈**：Rust + `iced 0.14` + `iced_exwlshell`（Wayland layer-shell），`tokio` 异步运行时，`zbus` 对接 D-Bus；原生版**不内嵌 WebView**。
-* **全局快捷键**：Niri `binds` → 小型 CLI → Unix socket 发给常驻进程。
-* **系统接口**：`v2rayN` / `sing-box` Clash API、`wl-clipboard`、`MPRIS`、`PipeWire`、`NetworkManager`、`BlueZ`、`UPower`、`Fcitx5`（均经 D-Bus 或本地 API）。
+* **技术栈**：先用纯 **Quickshell**（Qt 6 / QML，Wayland layer-shell），界面和后台功能都由它完成；原生版**不内嵌 WebView**。
+* **固定接口层**：界面只跟一层固定接口打交道，以后某一项需要时可以单独换成 Rust 后台服务，界面不用动。
+* **合成器**：首选 Niri，尚未最终确定。
+* **全局快捷键**：Niri `binds` → `qs ipc call …` → Quickshell 常驻外壳。
+* **系统接口**：媒体（`MPRIS`）、音频（`PipeWire`）、网络（`NetworkManager`）、蓝牙（`BlueZ`）、电源（`UPower`）、通知与托盘用 Quickshell 自带模块；代理用 `sing-box` / `mihomo` 的 Clash API；剪贴板历史与 `Fcitx5` 调用现成工具。
