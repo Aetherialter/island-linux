@@ -7288,6 +7288,117 @@
     #desktopRoot .inbox-card.is-folding:not(.mail-skin) { background: transparent; border-color: transparent; box-shadow: none; transition: none; will-change: translate; }
     .inbox-card.fold-rest { transition: none !important; }
     #desktopRoot .inbox-card.mail-skin { position: absolute; inset: -1px; margin: 0; padding: 0; z-index: -1; pointer-events: none; animation: none; }
+    /* ===== Round 60: 待办 — today strip, day groups, cards that open, typed dates ===== */
+    #todoPanel { --td-acc: #e0795a; --td-ink: #f4a487; --td-dim: #a9b6c8; --td-line: rgba(255, 255, 255, 0.10); --td-soft: rgba(255, 255, 255, 0.08); --td-soft-2: rgba(255, 255, 255, 0.14); --td-text: inherit; }
+    #desktopRoot.glass-cream #todoPanel { --td-acc: #c9714d; --td-ink: #a5512f; --td-dim: var(--cr-text-3); --td-line: var(--cr-line); --td-soft: rgba(92, 70, 40, 0.07); --td-soft-2: rgba(92, 70, 40, 0.12); --td-text: var(--cr-text); }
+    #desktopRoot.glass-clear #todoPanel { --td-ink: #ffc9b3; --td-dim: #dbe2ec; }
+    /* an unticked box is empty: the tick's round line end no longer shows as a dot on dark themes */
+    #leftIsland .cal-check svg, .todo-check svg, .st-check svg { opacity: 0; }
+    #leftIsland .cal-todo.is-done .cal-check svg, .todo-card:is(.is-done, .is-checking) .todo-check svg, .todo-step.is-done .st-check svg { opacity: 1; }
+    .todo-today { flex-shrink: 0; padding: 1px 2px 0; }
+    .tt-line { display: flex; align-items: baseline; gap: 7px; height: 18px; line-height: 18px; white-space: nowrap; }
+    .tt-title { font-size: 12.5px; font-weight: 700; color: var(--td-text); }
+    .tt-count { font-size: 11.5px; font-weight: 600; color: var(--td-ink); }
+    .todo-today.is-none .tt-count { color: var(--td-dim); font-weight: 500; }
+    .tt-next { flex: 1; min-width: 0; text-align: right; font-size: 11px; color: var(--td-dim); overflow: hidden; text-overflow: ellipsis; }
+    .tt-bar { display: flex; gap: 3px; height: 5px; margin-top: 6px; }
+    .tt-bar i { flex: 1; border-radius: 3px; background: var(--td-soft-2); overflow: hidden; }
+    .tt-bar b { display: block; height: 100%; border-radius: 3px; background: var(--td-acc); transform: translateX(-101%); transition: transform calc(0.46s * var(--spring-dur-scale)) var(--smooth-ease); }
+    .tt-bar i.on b { transform: none; }
+
+    #todoInput { text-overflow: ellipsis; }
+    #todoPanel .todo-due-btn { display: inline-flex; align-items: center; gap: 4px; }
+    #desktopRoot #todoPanel .todo-due-btn svg { width: 11px; height: 11px; color: inherit; }
+    #todoPanel .todo-due-btn .fl { fill: currentColor; }
+    #desktopRoot #todoPanel .todo-due-btn.is-flag { color: var(--td-ink); }
+
+    #todoList { position: relative; overflow-anchor: none; gap: 5px; padding: 0 2px 8px 0; }
+    #todoPanel .todo-section { height: 24px; padding: 6px 2px 0; box-sizing: border-box; justify-content: flex-start; gap: 6px; letter-spacing: 0; font-size: 11px; color: var(--td-dim); }
+    #todoPanel .todo-section:first-child { height: 20px; padding-top: 2px; }
+    #todoPanel .todo-section.is-late .ts-label, #todoPanel .todo-section.is-today .ts-label { color: var(--td-ink); }
+    #todoPanel .ts-n { font-size: 10.5px; font-weight: 500; opacity: 0.85; }
+    #todoPanel .ts-act { margin-left: auto; font-size: 10.5px; font-weight: 500; line-height: 18px; padding: 0 8px; border-radius: 999px; background: var(--td-soft); color: var(--td-ink); transition: background calc(0.2s * var(--spring-dur-scale)) var(--smooth-ease), transform calc(0.18s * var(--spring-dur-scale)) var(--spring-ease); }
+    #todoPanel .ts-act:hover { background: var(--td-soft-2); }
+    #todoPanel .ts-act:active { transform: scale(0.94); }
+    #todoPanel .ts-fold { display: inline-flex; align-items: center; gap: 6px; padding: 0 5px; margin-left: -5px; border-radius: 7px; line-height: 18px; color: inherit; font-weight: inherit; }
+    #todoPanel .ts-fold:hover { background: var(--td-soft); }
+    #todoPanel .ts-fold svg { width: 12px; height: 12px; transition: transform calc(0.3s * var(--spring-dur-scale)) var(--spring-ease); }
+    #todoPanel .ts-fold[aria-expanded="false"] svg { transform: rotate(-90deg); }
+    #todoPanel .todo-empty { flex-shrink: 0; color: var(--td-dim); }
+
+    #todoPanel .todo-card { display: block; padding: 0; }
+    #todoPanel .todo-card.is-folding { overflow: visible; }
+    #todoPanel .is-ghost { position: absolute; left: 0; right: 2px; z-index: 0; pointer-events: none; }
+    .todo-row { display: flex; align-items: flex-start; gap: 9px; padding: 8px 6px 8px 10px; }
+    #todoPanel .todo-check { margin-top: 0; }
+    #todoPanel .todo-main { gap: 3px; cursor: pointer; outline-offset: 3px; border-radius: 6px; }
+    #todoPanel .todo-card.is-done .todo-main { cursor: default; }
+    #todoPanel .todo-text { line-height: 18px; color: var(--td-text); }
+    #todoPanel .todo-text .is-edit { outline: none; border-radius: 4px; box-shadow: 0 0 0 3px var(--td-soft-2); background-color: var(--td-soft-2); cursor: text; }
+    #todoPanel .todo-meta { gap: 9px; height: 14px; line-height: 14px; font-size: 10.5px; color: var(--td-dim); white-space: nowrap; }
+    #todoPanel .todo-meta[hidden], #todoPanel .todo-meta [hidden] { display: none; }
+    .todo-meta .is-late { color: var(--td-ink); }
+    .tm-time, .tm-steps { display: inline-flex; align-items: center; gap: 3.5px; }
+    .tm-time b, .tm-steps b { font-weight: 500; }
+    .tm-time svg { width: 11px; height: 11px; }
+    .tm-steps svg { width: 12px; height: 12px; transform: rotate(-90deg); fill: none; stroke-width: 2.4; }
+    .tm-steps circle { stroke: var(--td-soft-2); }
+    .tm-steps .on { stroke: var(--td-acc); stroke-dasharray: 0 100; transition: stroke-dasharray calc(0.4s * var(--spring-dur-scale)) var(--smooth-ease); }
+    .tm-steps.is-full { color: var(--td-ink); }
+    .todo-flag { width: 22px; height: 22px; margin: -2px 0; border-radius: 8px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--td-dim); opacity: 0; transition: opacity calc(0.2s * var(--spring-dur-scale)) var(--smooth-ease), background calc(0.2s * var(--spring-dur-scale)) var(--smooth-ease), color calc(0.2s * var(--spring-dur-scale)) var(--smooth-ease); }
+    .todo-flag svg { width: 13px; height: 13px; }
+    .todo-flag .fl { fill: transparent; transition: fill calc(0.24s * var(--spring-dur-scale)) var(--smooth-ease); }
+    .todo-card:hover .todo-flag, .todo-card.is-open .todo-flag, .todo-card.is-open .todo-del, .todo-flag:focus-visible { opacity: 1; }
+    .todo-flag:hover { background: var(--td-soft); }
+    .todo-card.is-flag .todo-flag { opacity: 1; color: var(--td-acc); }
+    .todo-card.is-flag .todo-flag .fl { fill: currentColor; }
+    .todo-card.is-done .todo-flag { display: none; }
+    #todoPanel .todo-del { margin: -2px -7px -2px 0; }
+    #todoPanel .todo-card.is-done .todo-del { margin-right: 0; }
+
+    .todo-extra { display: none; position: relative; }
+    .todo-card.is-open .todo-extra { display: block; }
+    .todo-card.is-folding:not(.is-open) .todo-extra { display: block; height: 0; pointer-events: none; }
+    .todo-extra-in { position: relative; padding: 0 10px 9px 37px; }
+    .todo-step { display: flex; align-items: flex-start; gap: 8px; padding: 3px 0; }
+    .st-check { position: relative; width: 15px; height: 15px; margin-top: 1.5px; flex-shrink: 0; border-radius: 5px; border: 1.5px solid color-mix(in srgb, var(--td-dim) 62%, transparent); display: inline-flex; align-items: center; justify-content: center; transition: border-color calc(0.2s * var(--spring-dur-scale)) var(--smooth-ease), transform calc(0.2s * var(--spring-dur-scale)) var(--spring-ease); }
+    .st-check::before { content: ''; position: absolute; inset: -1.5px; border-radius: inherit; background: var(--td-acc); transform: scale(0); opacity: 0; transition: transform calc(0.28s * var(--spring-dur-scale)) var(--spring-ease), opacity calc(0.12s * var(--spring-dur-scale)) linear; }
+    .st-check svg { position: relative; width: 10px; height: 10px; stroke: #fff; stroke-dasharray: 18; stroke-dashoffset: 18; transition: stroke-dashoffset calc(0.26s * var(--spring-dur-scale)) var(--smooth-ease) calc(0.08s * var(--spring-dur-scale)); }
+    .st-check:hover { border-color: var(--td-acc); }
+    .st-check:active { transform: scale(0.84); }
+    .todo-step.is-done .st-check::before { transform: scale(1); opacity: 1; }
+    .todo-step.is-done .st-check svg { stroke-dashoffset: 0; }
+    .st-text { flex: 1; min-width: 0; font-size: 11.5px; line-height: 18px; color: var(--td-text); word-break: break-word; }
+    .st-text span { background: linear-gradient(currentColor, currentColor) no-repeat 0 58% / 0% 1.3px; transition: background-size calc(0.36s * var(--spring-dur-scale)) var(--smooth-ease), opacity calc(0.3s * var(--spring-dur-scale)) var(--smooth-ease); }
+    .todo-step.is-done .st-text span { background-size: 100% 1.3px; opacity: 0.6; }
+    .st-del { width: 18px; height: 18px; border-radius: 6px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--td-dim); opacity: 0; transition: opacity calc(0.18s * var(--spring-dur-scale)) var(--smooth-ease); }
+    .st-del svg { width: 10px; height: 10px; }
+    .todo-step:hover .st-del, .st-del:focus-visible { opacity: 1; }
+    .st-del:hover { background: var(--td-soft); }
+    .todo-step-add { display: flex; align-items: center; gap: 8px; padding: 3px 0; color: var(--td-dim); }
+    .todo-step-add svg { width: 11px; height: 11px; margin: 0 2px; flex-shrink: 0; }
+    .todo-step-add input { flex: 1; min-width: 0; height: 18px; font-size: 11.5px; background: transparent; border: 0; outline: none; color: var(--td-text); }
+    .todo-step-add input::placeholder { color: var(--td-dim); opacity: 1; }
+    .todo-set { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-top: 7px; padding-top: 8px; border-top: 1px solid var(--td-line); }
+    .todo-dues { display: flex; gap: 2px; margin-left: -8px; }
+    .todo-dues button, .todo-time button { font-size: 11px; line-height: 20px; padding: 0 8px; border-radius: 999px; color: var(--td-dim); white-space: nowrap; transition: background calc(0.22s * var(--spring-dur-scale)) var(--smooth-ease), color calc(0.22s * var(--spring-dur-scale)) var(--smooth-ease), transform calc(0.18s * var(--spring-dur-scale)) var(--spring-ease); }
+    .todo-dues button:hover, .todo-time button:hover { background: var(--td-soft); }
+    .todo-dues button:active, .todo-time button:active { transform: scale(0.92); }
+    .todo-dues button[aria-pressed="true"] { background: color-mix(in srgb, var(--td-acc) 17%, transparent); color: var(--td-ink); font-weight: 600; }
+    .todo-time { display: flex; align-items: center; height: 20px; color: var(--td-text); }
+    .todo-time b { min-width: 36px; text-align: center; font-size: 11.5px; font-weight: 600; }
+    .todo-time button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+    .todo-time button:not([data-t="add"]) { width: 20px; padding: 0; font-size: 13px; }
+    .todo-time svg { width: 11px; height: 11px; }
+    .todo-time [data-t="x"] svg { width: 9px; height: 9px; }
+    .todo-time:not(.has-time) > :not([data-t="add"]), .todo-time.has-time > [data-t="add"] { display: none; }
+    .todo-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; font-size: 10.5px; line-height: 18px; color: var(--td-dim); }
+    .todo-edit { padding: 0 8px; margin-right: -2px; border-radius: 999px; color: var(--td-dim); }
+    .todo-edit:hover { background: var(--td-soft); color: var(--td-text); }
+    #desktopRoot #todoPanel .todo-clear.is-undo { background: color-mix(in srgb, var(--td-acc) 17%, transparent); color: var(--td-ink); font-weight: 600; }
+
+    /* time card: a todo's time follows its text */
+    #leftIsland .cal-time { font-style: normal; font-size: 11px; margin-left: 6px; opacity: 0.68; white-space: nowrap; }
     #proxyIsland:not(.expanded) .animate-spin { animation-play-state: paused; }
     #proxyIsland .header-extra { filter: none !important; }
     #islandAnchor .import-confirm:not(.show) { transition-property: opacity, transform; }
@@ -8757,9 +8868,13 @@
             <div id="shelfGrid" class="node-scroll h-[154px] overflow-y-auto pr-1 grid grid-cols-2 gap-1.5 content-start"></div>
           </div>
           <div id="todoPanel" role="tabpanel" aria-label="待办" class="ltab-pane pane-clip-exit flex flex-col">
+            <div id="todoToday" class="todo-today" aria-live="off">
+              <div class="tt-line"><span class="tt-title">今天</span><span id="ttCount" class="tt-count mono"></span><span id="ttNext" class="tt-next"></span></div>
+              <div id="ttBar" class="tt-bar" aria-hidden="true"></div>
+            </div>
             <form id="todoForm" class="todo-add" autocomplete="off">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-              <input id="todoInput" type="text" maxlength="80" placeholder="添加待办，回车保存" aria-label="新待办" />
+              <input id="todoInput" type="text" maxlength="80" placeholder="添加待办，例如 明天下午3点 开会" aria-label="新待办" />
               <button id="todoDueBtn" type="button" class="todo-due-btn" data-due="none" title="切换期限">无期限</button>
             </form>
             <div id="todoList" class="todo-list dock-scroll"></div>
@@ -14595,11 +14710,12 @@ function initCenterIsland({ H, services, apis }) {
           let row = have.get(t.id);
           if (!row) {
             row = document.createElement('div'); row.className = 'cal-todo'; row.dataset.id = t.id;
-            row.innerHTML = `<button type="button" class="cal-check" aria-label="完成">${TC_CHECK}</button><span class="cal-todo-text"><span></span></span>`;
+            row.innerHTML = `<button type="button" class="cal-check" aria-label="完成">${TC_CHECK}</button><span class="cal-todo-text"><span></span><em class="cal-time mono" hidden></em></span>`;
           }
           row.classList.toggle('is-done', Boolean(t.done));
           row.querySelector('.cal-check').setAttribute('aria-label', t.done ? '标记为未完成' : '完成');
           const txt = row.querySelector('.cal-todo-text > span'); if (txt.textContent !== t.text) txt.textContent = t.text;
+          const tm = row.querySelector('.cal-time'); if (tm.textContent !== (t.time || '')) tm.textContent = t.time || ''; tm.hidden = !t.time;
           have.delete(t.id);
           if (tcList.children[i] !== row) tcList.insertBefore(row, tcList.children[i] || null);
         });
@@ -28577,193 +28693,490 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     window.EverythingSearch = { open: () => setOpen(true), close: () => setOpen(false), toggle: () => setOpen(!open), isOpen: () => open, count: () => items.length, setFilter };
   })();
 
-  /* ---------- 待办 drawer tab ---------- */
+  /* ---------- 待办 drawer tab (Round 60: today strip, day groups, cards that open to steps / date / time, typed dates, undo) ---------- */
   (() => {
-    const listEl = document.getElementById('todoList');
-    const form = document.getElementById('todoForm');
-    const input = document.getElementById('todoInput');
-    const dueBtn = document.getElementById('todoDueBtn');
-    const badge = document.getElementById('ldTodoBadge');
-    const foot = document.getElementById('todoFootStat');
-    const clearBtn = document.getElementById('todoClearDone');
+    const $i = (x) => document.getElementById(x);
+    const listEl = $i('todoList'), form = $i('todoForm'), input = $i('todoInput'), dueBtn = $i('todoDueBtn');
+    const badge = $i('ldTodoBadge'), foot = $i('todoFootStat'), clearBtn = $i('todoClearDone');
     if (!listEl || !form) return;
     const KEY = 'dockDemo.todos.v1';
     const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const roll = (el, txt) => { if (el.textContent === txt) return; const f = window.UnifiedHost?.animateNumericEl; if (f && el.textContent && onShow() && !reduce()) f(el, txt); else { el._lastRollStr = txt; el.textContent = txt; } };
     const DUE = { none: '无期限', today: '今天', tomorrow: '明天', week: '本周' };
     const DUE_ORDER = ['none', 'today', 'tomorrow', 'week'];
-    // Round 55: every todo may carry a calendar date (YYYY-MM-DD); `due` keeps meaning what it did in the drawer
+    const GROUPS = [['late', '过期'], ['today', '今天'], ['tomorrow', '明天'], ['week', '本周'], ['later', '以后'], ['none', '无期限']];
+    // ---- dates: every todo may carry a calendar date (YYYY-MM-DD) and a time (HH:MM)
     const pad2 = (n) => String(n).padStart(2, '0');
     const keyOf = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
     const dayKey = (off) => { const d = new Date(); d.setDate(d.getDate() + off); return keyOf(d); };
-    const dateForDue = (due) => (due === 'today' ? dayKey(0) : due === 'tomorrow' ? dayKey(1) : due === 'week' ? dayKey((7 - new Date().getDay()) % 7) : null);
+    const toSunday = () => (7 - new Date().getDay()) % 7;
+    const dateForDue = (due) => (due === 'today' ? dayKey(0) : due === 'tomorrow' ? dayKey(1) : due === 'week' ? dayKey(toSunday()) : null);
+    const daysTo = (k) => Math.round((new Date(`${k}T00:00`) - new Date(`${dayKey(0)}T00:00`)) / 864e5);
+    const mins = (hm) => { const [h, m] = hm.split(':'); return +h * 60 + +m; };
+    const hhmm = (m) => `${pad2(Math.floor(m / 60))}:${pad2(m % 60)}`;
+    const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+    const bucket = (k) => { if (!k) return 'none'; const d = daysTo(k); return d < 0 ? 'late' : d === 0 ? 'today' : d === 1 ? 'tomorrow' : d <= toSunday() ? 'week' : 'later'; };
+    const md = (k) => { const [, m, d] = k.split('-'); return `${+m}/${+d}`; };
+    const weekday = (k) => `周${'日一二三四五六'[new Date(`${k}T00:00`).getDay()]}`;
+    const dateName = (k) => { const b = bucket(k), n = daysTo(k); return b === 'none' ? '无期限' : b === 'today' ? '今天' : b === 'tomorrow' ? '明天' : n === 2 ? '后天' : b === 'week' ? weekday(k) : md(k); };
+    const span = (m) => (m < 60 ? `${m} 分钟` : `${Math.floor(m / 60)} 小时${m % 60 ? ` ${m % 60} 分` : ''}`);
+    const uid = (p) => `${p}${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
+    // ---- data
     let todos;
     try { todos = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) { todos = null; }
+    const now0 = Date.now();
+    const extra = () => ({
+      t1: { flag: true, steps: [{ id: 's1', text: '截全八个状态', done: true }, { id: 's2', text: '打包压缩', done: false }, { id: 's3', text: '写两句说明', done: false }] },
+      t2: { time: '10:00' },
+      t6: { text: '去驿站取快递', time: '18:00' },
+      t7: { steps: [{ id: 's1', text: '带身份证', done: false }, { id: 's2', text: '前一晚十点后不吃东西', done: false }] }
+    });
     if (!Array.isArray(todos)) {
-      const t = Date.now();
+      const x = extra();
       todos = [
-        { id: 't1', text: '整理 Round 10 交付截图发给导师', due: 'today', date: dayKey(0), done: false, at: t - 3600e3 },
-        { id: 't2', text: '回复答辩时间确认邮件', due: 'tomorrow', date: dayKey(1), done: false, at: t - 7200e3 },
-        { id: 't3', text: '给 niri 配置加上 Alt+S 搜索快捷键', due: 'week', date: dayKey(3), done: false, at: t - 9e6 },
-        { id: 't4', text: '备份 dock.html 到移动硬盘', due: 'none', done: true, at: t - 8.64e7 },
-        { id: 't5', text: '给 dock 补一版演示录屏', due: 'today', date: dayKey(0), done: false, at: t - 5400e3 },
-        { id: 't6', text: '取快递 · 驿站 18:00 前', due: 'today', date: dayKey(0), done: false, at: t - 4500e3 },
-        { id: 't7', text: '体检预约确认', due: 'week', date: dayKey(5), done: false, at: t - 1e7 },
-        { id: 't8', text: '交实验报告', due: 'none', date: dayKey(-2), done: true, at: t - 2e8 }
+        { id: 't1', text: '整理 Round 10 交付截图发给导师', due: 'today', date: dayKey(0), done: false, at: now0 - 3600e3, ...x.t1 },
+        { id: 't2', text: '回复答辩时间确认邮件', due: 'tomorrow', date: dayKey(1), done: false, at: now0 - 7200e3, ...x.t2 },
+        { id: 't3', text: '给 niri 配置加上 Alt+S 搜索快捷键', due: 'week', date: dayKey(3), done: false, at: now0 - 9e6 },
+        { id: 't4', text: '备份 dock.html 到移动硬盘', due: 'none', done: true, at: now0 - 8.64e7 },
+        { id: 't5', text: '给 dock 补一版演示录屏', due: 'today', date: dayKey(0), done: false, at: now0 - 5400e3 },
+        { id: 't6', text: '去驿站取快递', due: 'today', date: dayKey(0), done: false, at: now0 - 4500e3, ...x.t6 },
+        { id: 't7', text: '体检预约确认', due: 'week', date: dayKey(5), done: false, at: now0 - 1e7, ...x.t7 },
+        { id: 't8', text: '交实验报告', due: 'none', date: dayKey(-2), done: true, at: now0 - 2e8 },
+        { id: 't9', text: '还图书馆的书', due: 'none', date: dayKey(-1), done: false, at: now0 - 2.6e8 },
+        { id: 't10', text: '晨会纪要归档', due: 'today', date: dayKey(0), done: true, at: now0 - 8e6 }
       ];
-    } else { // lists saved before dates existed: derive a date from the due tag, and add the dated demo items once
-      const have = new Set(todos.map((x) => x.id));
-      const t = Date.now();
-      todos.forEach((x) => { if (!x.date) x.date = ({ t1: dayKey(0), t2: dayKey(1), t3: dayKey(3) }[x.id]) || dateForDue(x.due) || undefined; });
-      [{ id: 't5', text: '给 dock 补一版演示录屏', due: 'today', date: dayKey(0), done: false, at: t - 5400e3 },
-       { id: 't6', text: '取快递 · 驿站 18:00 前', due: 'today', date: dayKey(0), done: false, at: t - 4500e3 },
-       { id: 't7', text: '体检预约确认', due: 'week', date: dayKey(5), done: false, at: t - 1e7 },
-       { id: 't8', text: '交实验报告', due: 'none', date: dayKey(-2), done: true, at: t - 2e8 }].forEach((x) => { if (!have.has(x.id)) todos.push(x); });
+    } else { // a saved list keeps everything in it; demo items nobody touched gain the new details once
+      todos.forEach((t) => { if (!t.date) t.date = dateForDue(t.due) || undefined; });
+      let rich; try { rich = localStorage.getItem(`${KEY}.rich`); } catch (_) {}
+      if (!rich) {
+        const x = extra(), was = { t1: '整理 Round 10 交付截图发给导师', t2: '回复答辩时间确认邮件', t6: '取快递 · 驿站 18:00 前', t7: '体检预约确认' };
+        todos.forEach((t) => { if (was[t.id] === t.text && !t.steps && !t.time) Object.assign(t, x[t.id]); });
+      }
     }
+    try { localStorage.setItem(`${KEY}.rich`, '1'); } catch (_) {}
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(todos)); } catch (_) {} };
-    const announce = () => window.dispatchEvent(new CustomEvent('docktodos:change'));
+    const byId = (id) => todos.find((t) => t.id === id);
+    const isToday = (t) => t.date === dayKey(0);
+    const onShow = () => Boolean(window.LeftDrawerAPI?.isOpen?.()) && window.SideDrawerTabs?.current?.() === 'todo';
+
+    // ---- icons
+    const svg = (d, w = 2.2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const checkSvg = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+    const delSvg = svg('<path d="M6 6l12 12M18 6 6 18"/>', 2.4);
+    const flagSvg = svg('<path class="fl" d="M6 4.5h11.5l-2.6 4.3 2.6 4.3H6z"/><path d="M6 21V4"/>', 1.9);
+    const clockSvg = svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', 2.1);
+    const chevSvg = svg('<path d="m7 10 5 5 5-5"/>', 2.4);
+
+    // ---- counts, today strip
     let lastActive = null;
+    let undo = null, undoT = 0; // { list, text }
     function syncCounts() {
-      const active = todos.filter((t) => !t.done).length;
-      const done = todos.length - active;
+      const active = todos.filter((t) => !t.done).length, done = todos.length - active;
       if (badge) {
         badge.textContent = String(active);
         badge.classList.toggle('is-empty', active === 0);
         if (lastActive !== null && lastActive !== active) { badge.classList.remove('check-pop'); void badge.offsetWidth; badge.classList.add('check-pop'); }
       }
       lastActive = active;
-      announce(); // the time card's list and dots follow the same data
-      if (foot) foot.textContent = active ? `${active} 项未完成${done ? ` · ${done} 项已完成` : ''}` : (done ? `全部完成 · ${done} 项` : '暂无待办');
-      if (clearBtn) clearBtn.style.visibility = done ? 'visible' : 'hidden';
+      window.dispatchEvent(new CustomEvent('docktodos:change')); // the time card's list and dots follow the same data
+      foot.textContent = undo ? undo.text : (active ? `${active} 项未完成${done ? ` · ${done} 项已完成` : ''}` : (done ? `全部完成 · ${done} 项` : '暂无待办'));
+      clearBtn.textContent = undo ? '撤销' : '清除已完成';
+      clearBtn.classList.toggle('is-undo', Boolean(undo));
+      clearBtn.style.visibility = undo || done ? 'visible' : 'hidden';
+      paintToday();
     }
-    const checkSvg = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
-    const delSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-    function cardHtml(t) {
-      const tag = t.due && t.due !== 'none' ? `<span class="todo-tag ${t.due}">${DUE[t.due]}</span>` : '';
-      const when = new Date(t.at);
-      return `<div class="inbox-card todo-card${t.done ? ' is-done' : (busy.has(t.id) ? ' is-checking' : '')}" data-todo-id="${esc(t.id)}"><button type="button" class="todo-check" aria-label="${t.done ? '标记为未完成' : '完成'}">${checkSvg}</button><div class="todo-main"><div class="todo-text"><span>${esc(t.text)}</span></div><div class="todo-meta">${tag}<span>${when.getMonth() + 1}/${when.getDate()} 添加</span></div></div><button type="button" class="todo-del" aria-label="删除">${delSvg}</button></div>`;
+    const ttCount = $i('ttCount'), ttNext = $i('ttNext'), ttBar = $i('ttBar'), ttBox = $i('todoToday');
+    function paintToday() {
+      const list = todos.filter(isToday), n = list.length, d = list.filter((t) => t.done).length;
+      roll(ttCount, n ? (d === n ? '全部完成' : `${d}/${n}`) : '没有安排');
+      ttBox.classList.toggle('is-none', !n);
+      const seg = Math.max(1, Math.min(n, 14));
+      while (ttBar.children.length > seg) ttBar.lastElementChild.remove();
+      while (ttBar.children.length < seg) { const i = document.createElement('i'); i.innerHTML = '<b></b>'; ttBar.appendChild(i); }
+      const lit = n ? Math.round((d / n) * seg) : 0;
+      [...ttBar.children].forEach((i, k) => i.classList.toggle('on', k < lit));
+      const m = nowMin(), timed = list.filter((t) => !t.done && t.time).sort((a, b) => mins(a.time) - mins(b.time));
+      const next = timed.find((t) => mins(t.time) >= m), past = timed.filter((t) => mins(t.time) < m).pop();
+      const tm = todos.filter((t) => !t.done && bucket(t.date) === 'tomorrow').length;
+      const txt = next ? `${next.time} ${next.text} · ${mins(next.time) === m ? '就是现在' : `还有 ${span(mins(next.time) - m)}`}` : past ? `${past.time} ${past.text} · 已过 ${span(m - mins(past.time))}` : tm ? `明天 ${tm} 项` : '';
+      if (ttNext.textContent !== txt) ttNext.textContent = txt;
     }
-    function render(enterId) {
-      const active = todos.filter((t) => !t.done);
-      const done = todos.filter((t) => t.done);
-      let html = active.length ? active.map(cardHtml).join('') : '<div class="todo-empty">今天的事都做完了 ✓</div>';
-      if (done.length) html += `<div class="todo-section"><span>已完成 · ${done.length}</span></div>${done.map(cardHtml).join('')}`;
-      listEl.innerHTML = html;
-      syncCounts();
-      if (enterId && !reduce()) {
-        const el = listEl.querySelector(`[data-todo-id="${CSS.escape(enterId)}"]`);
-        if (el) {
-          const h = el.offsetHeight;
-          hbAnimate(el, [
-            { height: '0px', opacity: 0, transform: 'translate3d(0, -6px, 0) scale(0.98)', paddingTop: '0px', paddingBottom: '0px', marginTop: '-6px' },
-            { height: `${h}px`, opacity: 1, transform: 'none', paddingTop: '9px', paddingBottom: '9px', marginTop: '0px' }
-          ], { ...springT(380) });
-        }
-      }
-    }
-    function renderMoved(id) { // the card travels to its new section and the others close up behind it, all as one move
-      const key = (el) => el.dataset.todoId || 'section';
-      const old = new Map([...listEl.children].map((el) => [key(el), el.offsetTop]));
-      const s0 = listEl.scrollTop, room = listEl.clientHeight;
-      render();
-      if (reduce()) return;
-      listEl.scrollTop = s0;
-      const s1 = listEl.scrollTop;
-      const moves = [...listEl.children].map((el) => [el, old.has(key(el)) ? (old.get(key(el)) - s0) - (el.offsetTop - s1) : null]);
-      moves.forEach(([el, dy]) => {
-        if (dy === null) { hbAnimate(el, [{ opacity: 0 }, { opacity: 1 }], { ...springT(300, true) }); return; }
-        if (Math.abs(dy) < 0.5) return;
-        const from = Math.max(-room, Math.min(room, dy));
-        const me = el.dataset.todoId === id;
-        if (!me) { el.style.zIndex = '1'; } // the travelling card passes under the ones it goes by, dimmed on the way
-        const op = el.classList.contains('is-done') ? 0.72 : 1;
-        const a = hbAnimate(el, me
-          ? [{ transform: `translate3d(0, ${from}px, 0)`, opacity: op }, { opacity: op * 0.35, offset: 0.45 }, { transform: 'translate3d(0, 0, 0)', opacity: op }]
-          : [{ transform: `translate3d(0, ${from}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }], { ...springT(me ? 560 : 420, true) });
-        if (!me && a) a.finished.catch(() => {}).then(() => { setTimeout(() => { el.style.zIndex = ''; }, 160); });
-      });
-    }
-    function collapse(el, extra) {
-      return new Promise((res) => {
-        if (reduce() || !el) { res(); return; }
-        const h = el.offsetHeight;
-        const a = hbAnimate(el, [
-          { height: `${h}px`, opacity: el.classList.contains('todo-section') ? 1 : undefined, marginTop: '0px' },
-          { height: '0px', opacity: 0, transform: extra || 'scale(0.97)', paddingTop: '0px', paddingBottom: '0px', marginTop: '-6px' }
-        ].map((k) => { Object.keys(k).forEach((x) => k[x] === undefined && delete k[x]); return k; }), { ...springT(320, true), fill: 'forwards' });
-        a.onfinish = res;
-        a.oncancel = res;
-      });
-    }
-    const wait = (ms) => new Promise((r) => setTimeout(r, reduce() ? 0 : ms));
+
+    // ---- rows (kept by key: a change moves the same card, nothing is rebuilt)
+    const nodes = new Map(); // key -> element
+    let openId = null, foldDone = false;
     const busy = new Set();
+    const cmp = (a, b) => (b.flag ? 1 : 0) - (a.flag ? 1 : 0) || String(a.date || '').localeCompare(String(b.date || '')) || String(a.time || '99').localeCompare(String(b.time || '99'));
+    function plan(hold) {
+      const out = [], act = todos.filter((t) => !t.done), done = todos.filter((t) => t.done).sort((a, b) => (b.doneAt || b.at) - (a.doneAt || a.at));
+      const at = hold ? new Map([...listEl.children].map((el, i) => [el.dataset.todoId, i])) : null; // time stepping: the card stays under the pointer
+      GROUPS.forEach(([g, label]) => {
+        const l = act.filter((t) => bucket(t.date) === g).sort(at ? (a, b) => (at.get(a.id) ?? 1e4) - (at.get(b.id) ?? 1e4) : cmp);
+        if (l.length) out.push({ g, label, n: l.length }, ...l);
+      });
+      if (!act.length) out.push({ g: 'empty' });
+      if (done.length) { out.push({ g: 'done', label: '已完成', n: done.length }); if (!foldDone) out.push(...done); }
+      return out;
+    }
+    function makeHead(r) {
+      const el = document.createElement('div');
+      if (r.g === 'empty') { el.className = 'todo-empty'; el.textContent = '都做完了，歇会儿吧'; return el; }
+      el.className = `todo-section is-${r.g}`;
+      el.innerHTML = r.g === 'done'
+        ? `<button type="button" class="ts-fold" aria-expanded="true"><span class="ts-label"></span><span class="ts-n mono"></span>${chevSvg}</button>`
+        : `<span class="ts-label"></span><span class="ts-n mono"></span>${r.g === 'late' ? '<button type="button" class="ts-act">移到今天</button>' : ''}`;
+      return el;
+    }
+    function makeCard(t) {
+      const el = document.createElement('div');
+      el.className = 'inbox-card todo-card'; el.dataset.todoId = t.id;
+      el.innerHTML = `<div class="todo-row"><button type="button" class="todo-check">${checkSvg}</button>`
+        + `<div class="todo-main"><div class="todo-text"><span></span></div><div class="todo-meta"><span class="tm-date"></span><span class="tm-time mono">${clockSvg}<b></b></span><span class="tm-steps mono"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5"/><circle class="on" cx="7" cy="7" r="5" pathLength="100"/></svg><b></b></span></div></div>`
+        + `<button type="button" class="todo-del" aria-label="删除">${delSvg}</button><button type="button" class="todo-flag">${flagSvg}</button></div>`;
+      return el;
+    }
+    function makeExtra(el) {
+      const x = document.createElement('div');
+      x.className = 'todo-extra';
+      x.innerHTML = `<div class="todo-extra-in"><div class="todo-steps"></div>`
+        + `<form class="todo-step-add" data-f autocomplete="off">${svg('<path d="M12 5v14M5 12h14"/>', 2.4)}<input type="text" maxlength="60" placeholder="添加步骤" aria-label="添加步骤" /></form>`
+        + `<div class="todo-set" data-f><div class="todo-dues" role="group" aria-label="期限">${['today', 'tomorrow', 'week', 'none'].map((d) => `<button type="button" data-setdue="${d}">${DUE[d]}</button>`).join('')}</div>`
+        + `<div class="todo-time"><button type="button" data-t="add">${clockSvg}定时间</button><button type="button" data-t="-" aria-label="提前半小时">−</button><b class="mono"></b><button type="button" data-t="+" aria-label="推后半小时">+</button><button type="button" data-t="x" aria-label="去掉时间">${delSvg}</button></div></div>`
+        + `<div class="todo-foot" data-f><span></span><button type="button" class="todo-edit">改文字</button></div></div>`;
+      el.appendChild(x);
+      return x;
+    }
+    const show = (el, on) => { if (el.hidden === on) el.hidden = !on; };
+    const setT = (el, s) => { if (el.textContent !== s) el.textContent = s; };
+    function paintCard(el, t) {
+      const q = (s) => el.querySelector(s), b = bucket(t.date), open = openId === t.id && !t.done;
+      el.classList.toggle('is-done', Boolean(t.done));
+      el.classList.toggle('is-checking', busy.has(t.id) && !t.done);
+      el.classList.toggle('is-flag', Boolean(t.flag));
+      el.classList.toggle('is-open', open); el.classList.toggle('is-expanded', open);
+      const txt = q('.todo-text span'); if (!txt.isContentEditable) setT(txt, t.text);
+      q('.todo-check').setAttribute('aria-label', t.done ? '标记为未完成' : '完成');
+      const main = q('.todo-main');
+      if (t.done) { main.removeAttribute('role'); main.removeAttribute('tabindex'); main.removeAttribute('aria-expanded'); } else { main.setAttribute('role', 'button'); main.tabIndex = 0; main.setAttribute('aria-expanded', String(open)); }
+      const fl = q('.todo-flag'); fl.setAttribute('aria-label', t.flag ? '取消重要' : '标为重要'); fl.setAttribute('aria-pressed', String(Boolean(t.flag)));
+      // second line: only what the group's heading does not say already
+      const date = t.done ? '' : b === 'late' ? `${md(t.date)} · 过期 ${-daysTo(t.date)} 天` : b === 'week' ? `${weekday(t.date)} ${md(t.date)}` : b === 'later' ? `${md(t.date)} ${weekday(t.date)}` : '';
+      const st = t.steps || [], k = st.filter((s) => s.done).length;
+      setT(q('.tm-date'), date); show(q('.tm-date'), Boolean(date)); q('.tm-date').classList.toggle('is-late', b === 'late');
+      const time = t.done ? '' : (t.time || ''); show(q('.tm-time'), Boolean(time)); if (time) roll(q('.tm-time b'), time);
+      const has = st.length > 0 && !t.done; show(q('.tm-steps'), has);
+      if (has) { roll(q('.tm-steps b'), `${k}/${st.length}`); q('.tm-steps .on').style.strokeDasharray = `${(k / st.length) * 100} 100`; q('.tm-steps').classList.toggle('is-full', k === st.length); }
+      show(q('.todo-meta'), Boolean(date || time || has));
+      if (open) paintExtra(el, t);
+    }
+    function paintExtra(el, t) {
+      const x = el.querySelector('.todo-extra') || makeExtra(el), box = x.querySelector('.todo-steps'), b = bucket(t.date);
+      const have = new Map([...box.children].map((r) => [r.dataset.sid, r]));
+      (t.steps || []).forEach((s, i) => {
+        let r = have.get(s.id);
+        if (!r) {
+          r = document.createElement('div'); r.className = 'todo-step'; r.dataset.sid = s.id; r.dataset.f = '';
+          r.innerHTML = `<button type="button" class="st-check">${checkSvg}</button><span class="st-text"><span></span></span><button type="button" class="st-del" aria-label="删除步骤">${delSvg}</button>`;
+        }
+        r.classList.toggle('is-done', Boolean(s.done));
+        r.querySelector('.st-check').setAttribute('aria-label', s.done ? '标记为未完成' : '完成步骤');
+        setT(r.querySelector('.st-text span'), s.text);
+        have.delete(s.id);
+        if (box.children[i] !== r) box.insertBefore(r, box.children[i] || null);
+      });
+      have.forEach((r) => r.remove());
+      x.querySelectorAll('[data-setdue]').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.setdue === b)));
+      const tt = x.querySelector('.todo-time'); tt.classList.toggle('has-time', Boolean(t.time)); if (t.time) roll(tt.querySelector('b'), t.time);
+      const w = new Date(t.at); setT(x.querySelector('.todo-foot span'), `${w.getMonth() + 1}/${w.getDate()} 添加`);
+    }
+    function sync(hold) { // brings the rows in line with the data; returns the ones that left
+      const rows = plan(hold), keep = new Set(), focus = document.activeElement;
+      const order = rows.map((r) => {
+        const key = r.g ? `h:${r.g}` : r.id; keep.add(key);
+        let el = nodes.get(key);
+        if (!el) { el = r.g ? makeHead(r) : makeCard(r); nodes.set(key, el); }
+        if (!r.g) paintCard(el, r);
+        else if (r.label) { setT(el.querySelector('.ts-label'), r.label); roll(el.querySelector('.ts-n'), String(r.n)); if (r.g === 'done') { const f = el.querySelector('.ts-fold'); f.setAttribute('aria-expanded', String(!foldDone)); } }
+        return el;
+      });
+      const gone = [];
+      nodes.forEach((el, key) => { if (!keep.has(key)) { nodes.delete(key); gone.push(el); el.remove(); } });
+      let at = listEl.firstElementChild;
+      order.forEach((el) => { while (at && at.classList.contains('is-ghost')) at = at.nextElementSibling; if (el === at) at = at.nextElementSibling; else listEl.insertBefore(el, at); });
+      if (focus && focus !== document.activeElement && listEl.contains(focus)) focus.focus({ preventScroll: true });
+      clearTimeout(prepT); prepT = setTimeout(prep, 900);
+      return { gone, order };
+    }
+    let prepT = 0;
+    function prep() { // what a card opens to is built ahead, one card per idle moment, so the click itself has nothing to build
+      const t = todos.find((x) => !x.done && nodes.get(x.id) && !nodes.get(x.id).querySelector('.todo-extra')); if (!t) return;
+      const next = () => { if (mv.size) { prepT = setTimeout(prep, 400); return; } const el = nodes.get(t.id); if (el && !el.querySelector('.todo-extra')) paintExtra(el, t); prep(); };
+      if (window.requestIdleCallback) requestIdleCallback(next, { timeout: 1500 }); else setTimeout(next, 60);
+    }
+
+    // ---- motion: every row carries two small springs, its place (y) and its visible height (h), so any change
+    //      (tick, open, new step, another day …) starts from what is on screen and can be turned round half way
+    const mv = new Map(); // row -> { y, vy, h, vh, x, vx, a, va, dl, y0, skin, fold, E }
+    const rowsNow = () => [...listEl.children].filter((el) => !el.classList.contains('is-ghost'));
+    const extraOf = (el) => (el.classList.contains('is-open') ? el.querySelector('.todo-extra') : null);
+    function change(fn, o = {}) {
+      const anim = onShow() && !reduce(), was = new Map(), s0 = listEl.scrollTop;
+      if (anim) rowsNow().forEach((el) => {
+        const m = mv.get(el), x = extraOf(el); if (x) el._E = x.offsetHeight;
+        was.set(el, { y: el.offsetTop - s0 + (m ? m.y : 0), h: el.offsetHeight + (m ? m.h : 0), row: el.querySelector('.todo-row')?.offsetHeight || 0, x: m ? m.x : 0, open: Boolean(x),
+          f: x ? new Map([...x.querySelectorAll('[data-f]')].map((c) => [c, c.offsetTop])) : null });
+      });
+      if (!o.keepUndo) undo = null;
+      fn?.();
+      save();
+      const { gone, order } = sync(o.hold);
+      syncCounts();
+      if (!anim) { mv.forEach((m, el) => rest(el, m)); window.UnifiedHost?.updateScrollEdgeFades(listEl); return; }
+      // measure the new arrangement once, bring the row in question into view, then let everything glide there
+      const room = listEl.clientHeight, last = order[order.length - 1], end = last ? last.offsetTop + last.offsetHeight + 2 : 0;
+      let s1 = Math.min(s0, Math.max(0, end - room));
+      const me = o.show && nodes.get(o.show);
+      if (me) { const t = me.offsetTop, b = t + me.offsetHeight; if (b + 10 > s1 + room) s1 = b + 10 - room; if (t - 24 < s1) s1 = Math.max(0, t - 24); s1 = Math.min(s1, Math.max(0, end - room)); }
+      const now = order.map((el) => { const x = extraOf(el); return [el, el.offsetTop - s1, el.offsetHeight, el.querySelector('.todo-row')?.offsetHeight || 0, x]; });
+      let nth = 0;
+      now.forEach(([el, y, h, row, x]) => {
+        const p = was.get(el); let m = mv.get(el);
+        if (!p) { mv.set(el, m = { y: o.from ?? -9, vy: 0, h: 0, vh: 0, x: 0, vx: 0, a: 0, va: 0, dl: (o.lag || 0) + Math.min(nth++, 8) * 0.028, y0: 0 }); return; }
+        const far = room + 80, dy = Math.max(-far, Math.min(far, p.y - y)), card = el.classList.contains('todo-card'), dh = card ? p.h - h : 0;
+        if (!m && Math.abs(dy) < 0.5 && Math.abs(dh) < 0.5) return;
+        if (!m) mv.set(el, m = { vy: 0, vh: 0, vx: 0, a: 1, va: 0, dl: 0 });
+        m.y = dy; m.h = dh; m.y0 = o.me && o.me === el.dataset.todoId && Math.abs(dy) > 40 ? dy : 0;
+        const open = Boolean(x);
+        if (p.open !== open) { m.fold = true; m.x = 0; m.vx = 0; } else m.x = open ? p.x + (p.row - row) : 0;
+        m.E = open ? x.offsetHeight : (el._E || 0); m.open = open;
+        if (p.f && x) p.f.forEach((t0, c) => { if (!c.isConnected) return; const d = t0 - c.offsetTop; if (Math.abs(d) > 0.5) hbAnimate(c, [{ transform: `translate3d(0, ${d}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }], { ...springT(320, true) }); });
+      });
+      if (Math.abs(listEl.scrollTop - s1) > 0.5) listEl.scrollTop = s1;
+      now.forEach(([el]) => { const m = mv.get(el); if (m && Math.abs(m.h) > 0.5) dress(el, m); });
+      gone.forEach((el) => {
+        const p = was.get(el), m = mv.get(el); if (m) rest(el, m); if (!p) return;
+        el.classList.add('is-ghost'); el.style.top = `${(p.y + s1).toFixed(1)}px`; listEl.appendChild(el);
+        const a = hbAnimate(el, [{ opacity: el.classList.contains('is-done') ? 0.72 : 1, transform: 'translate3d(0, 0, 0)' }, { opacity: 0, transform: o.slide ? 'translate3d(26px, 0, 0)' : 'translate3d(0, -5px, 0)' }], { ...springT(o.slide ? 240 : 170, true), fill: 'forwards' });
+        const bye = () => el.remove(); if (a?.finished) a.finished.then(bye, bye); else bye();
+      });
+      mv.forEach((m, el) => draw(el, m));
+      window.hbRegister('todo:rows', step); window.hbKick();
+      window.UnifiedHost?.updateScrollEdgeFades(listEl);
+    }
+    function dress(el, m) { // while its height moves the card's face is a separate sheet, so nothing inside is laid out again
+      el.classList.add('is-folding');
+      if (!m.skin) { m.skin = document.createElement('div'); m.skin.setAttribute('aria-hidden', 'true'); el.prepend(m.skin); }
+      m.skin.className = `${el.className.replace(/\b(is-folding|todo-card)\b/g, '')} mail-skin`;
+    }
+    const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    function draw(el, m) {
+      el.style.translate = Math.abs(m.y) > 0.01 ? `0 ${m.y.toFixed(2)}px` : '';
+      const base = el.classList.contains('is-done') ? 0.72 : 1;
+      const dim = m.y0 ? 1 - 0.62 * Math.sin(Math.PI * Math.max(0, Math.min(1, m.y / m.y0))) : 1; // the card that travels dims while it passes under the others
+      el.style.opacity = m.a < 1 || m.y0 ? (base * Math.max(0, Math.min(1, m.a)) * dim).toFixed(3) : '';
+      el.style.zIndex = m.y0 ? '0' : '1';
+      if (!m.skin) return;
+      m.skin.style.bottom = `${(-1 - m.h).toFixed(2)}px`;
+      const x = el.lastElementChild; if (!x.classList.contains('todo-extra')) return;
+      x.style.clipPath = `inset(0 -4px ${(m.x - m.h).toFixed(2)}px -4px)`;
+      x.style.translate = m.x ? `0 ${m.x.toFixed(2)}px` : '';
+      if (!m.fold) return;
+      const k = m.E ? Math.max(0, Math.min(1, ((m.open ? m.E : 0) + m.h) / m.E)) : 1, inn = x.firstElementChild;
+      inn.style.opacity = ss(0.12, 0.8, k).toFixed(3);
+      inn.style.transform = `translate3d(0, ${((1 - k) * -10).toFixed(2)}px, 0)`;
+    }
+    function rest(el, m) {
+      mv.delete(el);
+      el.style.translate = ''; el.style.opacity = ''; el.style.zIndex = '';
+      if (!m.skin) return;
+      m.skin.remove();
+      const x = el.querySelector('.todo-extra'); if (x) { x.style.clipPath = ''; x.style.translate = ''; x.firstElementChild.style.opacity = ''; x.firstElementChild.style.transform = ''; }
+      el.classList.add('fold-rest'); el.classList.remove('is-folding');
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('fold-rest')));
+    }
+    function step(dt, prof) {
+      const w = 15.5 / (prof?.durScale || 1), n = Math.max(1, Math.ceil(dt / 0.004)), h = dt / n;
+      mv.forEach((m, el) => {
+        if (!el.isConnected) { mv.delete(el); return; }
+        if (m.dl > 0) { m.dl -= dt; return; }
+        for (let i = 0; i < n; i++) {
+          m.vy += (-w * w * m.y - 1.72 * w * m.vy) * h; m.y += m.vy * h;
+          m.vh += (-w * w * m.h - 1.72 * w * m.vh) * h; m.h += m.vh * h;
+          m.vx += (-w * w * m.x - 1.72 * w * m.vx) * h; m.x += m.vx * h;
+          m.va += (-w * w * (m.a - 1) - 2 * w * m.va) * h; m.a += m.va * h;
+        }
+        if (Math.abs(m.y) < 0.12 && Math.abs(m.vy) < 4 && Math.abs(m.h) < 0.12 && Math.abs(m.vh) < 4 && Math.abs(m.x) < 0.12 && m.a > 0.995) rest(el, m); else draw(el, m);
+      });
+      return mv.size > 0;
+    }
+
+    // ---- actions
+    const wait = (ms) => new Promise((r) => setTimeout(r, reduce() ? 0 : ms));
+    const setDone = (t, on) => { t.done = on; if (on) t.doneAt = Date.now(); else { delete t.doneAt; todos = [t, ...todos.filter((x) => x !== t)]; } if (openId === t.id) openId = null; };
+    const offerUndo = (text, list) => { undo = { text, list }; clearTimeout(undoT); undoT = setTimeout(() => { undo = null; syncCounts(); }, 6000); };
+    const pop = (el) => { if (!reduce()) hbAnimate(el, [{ transform: 'scale(0.86)' }, { transform: 'scale(1)' }], { ...springT(320) }); };
+    function editText(card, t) {
+      const s = card.querySelector('.todo-text span');
+      s.contentEditable = 'plaintext-only'; s.classList.add('is-edit'); s.focus();
+      const r = document.createRange(); r.selectNodeContents(s); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      let over = false;
+      const end = (keep) => {
+        if (over) return; over = true;
+        const v = s.textContent.replace(/\s+/g, ' ').trim().slice(0, 80);
+        s.contentEditable = 'false'; s.removeAttribute('contenteditable'); s.classList.remove('is-edit');
+        change(() => { if (keep && v) t.text = v; s.textContent = t.text; });
+      };
+      s.onblur = () => end(true);
+      s.onkeydown = (e) => { e.stopPropagation(); if (e.isComposing) return; if (e.key === 'Enter') { e.preventDefault(); end(true); } else if (e.key === 'Escape') { e.preventDefault(); end(false); } };
+    }
     listEl.addEventListener('click', async (e) => {
-      const card = e.target.closest('.todo-card');
-      if (!card) return;
+      const hit = (s) => e.target.closest(s);
+      if (hit('.ts-act')) { e.stopPropagation(); change(() => todos.forEach((t) => { if (!t.done && bucket(t.date) === 'late') { t.date = dayKey(0); t.due = 'today'; } })); return; }
+      if (hit('.ts-fold')) { e.stopPropagation(); change(() => { foldDone = !foldDone; }, { from: -12, keepUndo: true }); return; }
+      const card = hit('.todo-card'); if (!card) return;
       e.stopPropagation();
-      const id = card.dataset.todoId;
-      const t = todos.find((x) => x.id === id);
+      const id = card.dataset.todoId, t = byId(id);
       if (!t || busy.has(id)) return;
-      if (e.target.closest('.todo-del')) {
-        busy.add(id);
-        if (!reduce()) await hbAnimate(card, [{ transform: 'none', opacity: 1 }, { transform: 'translate3d(22px, 0, 0)', opacity: 0 }], { ...springT(200, true), fill: 'forwards' }).finished.catch(() => {});
-        await collapse(card, 'translate3d(22px, 0, 0)');
-        todos = todos.filter((x) => x.id !== id);
-        busy.delete(id);
-        save(); render();
+      if (hit('.todo-del')) {
+        const list = todos.slice();
+        const next = card.contains(document.activeElement) ? (card.nextElementSibling || card.previousElementSibling) : null;
+        change(() => { todos = todos.filter((x) => x.id !== id); if (openId === id) openId = null; offerUndo('已删除 1 项', list); }, { slide: true, keepUndo: true });
+        next?.querySelector?.('.todo-check')?.focus({ preventScroll: true });
         return;
       }
-      if (e.target.closest('.todo-check')) {
+      if (hit('.todo-check')) {
         busy.add(id);
-        if (!t.done) { card.classList.add('is-checking'); await wait(560); }
-        else { card.classList.remove('is-done'); await wait(240); }
-        t.done = !t.done;
-        if (!t.done) todos = [t, ...todos.filter((x) => x !== t)];
+        if (!t.done) { card.classList.add('is-checking'); await wait(560); } else { card.classList.remove('is-done'); await wait(240); }
         busy.delete(id);
-        save(); renderMoved(id);
+        if (byId(id) !== t) return;
+        change(() => setDone(t, !t.done), { me: id });
+        return;
       }
+      if (hit('.todo-flag')) { change(() => { t.flag = !t.flag; }, { show: openId === id ? id : null }); pop(card.querySelector('.todo-flag svg')); return; }
+      const row = hit('.todo-step');
+      if (row) {
+        const s = (t.steps || []).find((x) => x.id === row.dataset.sid); if (!s) return;
+        if (hit('.st-del')) change(() => { t.steps = t.steps.filter((x) => x !== s); });
+        else { s.done = !s.done; undo = null; save(); paintCard(card, t); syncCounts(); }
+        return;
+      }
+      const due = hit('[data-setdue]');
+      if (due) { const d = due.dataset.setdue; if (bucket(t.date) !== d) change(() => { t.due = d; t.date = dateForDue(d) || undefined; if (!t.date) delete t.time; }, { show: id }); return; }
+      const tb = hit('[data-t]');
+      if (tb) {
+        const k = tb.dataset.t, day = Boolean(t.date);
+        change(() => {
+          if (k === 'x') { delete t.time; return; }
+          if (k === 'add') { if (!t.date || bucket(t.date) === 'late') { t.date = dayKey(0); t.due = 'today'; } t.time = isToday(t) ? hhmm(Math.min(1410, (Math.floor(nowMin() / 60) + 1) * 60)) : '09:00'; return; }
+          t.time = hhmm((mins(t.time) + (k === '+' ? 30 : -30) + 1440) % 1440);
+        }, { hold: day, show: id });
+        return;
+      }
+      if (hit('.todo-edit')) { editText(card, t); return; }
+      if (hit('.todo-main') && !t.done && !hit('.is-edit')) change(() => { openId = openId === id ? null : id; }, { show: openId === id ? null : id, keepUndo: true });
     });
+    listEl.addEventListener('keydown', (e) => {
+      if (e.target.matches('.todo-step-add input')) { e.stopPropagation(); if (e.key === 'Escape') e.target.blur(); return; }
+      if (e.target.matches('.todo-main') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); e.target.click(); }
+    });
+    listEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = e.target, card = f.closest('.todo-card'), t = byId(card?.dataset.todoId), box = f.querySelector('input'), text = box.value.trim();
+      if (!t || !text) return;
+      box.value = '';
+      change(() => { t.steps = [...(t.steps || []), { id: uid('s'), text, done: false }]; }, { show: t.id });
+      const r = card.querySelector('.todo-steps').lastElementChild;
+      if (r && !reduce()) hbAnimate(r, [{ opacity: 0, transform: 'translate3d(0, 10px, 0)' }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }], { ...springT(320, true) });
+    });
+
+    // ---- typed dates: 明天下午3点 交报告！ -> 明天 15:00 · 重要 · 「交报告」
+    const CN = { 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10, 十一: 11, 十二: 12 };
+    function parse(raw) {
+      const cut = [], r = { text: raw.trim(), date: null, time: null, flag: false };
+      const take = (m) => cut.push([m.index, m.index + m[0].length]);
+      let m, part = '', dEnd = -1;
+      if ((m = /[!！]+\s*$/.exec(raw))) { r.flag = true; take(m); }
+      if ((m = /大后天|后天|今天|明天|今晚|明晚/.exec(raw))) {
+        r.date = dayKey({ 今天: 0, 今晚: 0, 明天: 1, 明晚: 1, 后天: 2, 大后天: 3 }[m[0]]); if (/晚/.test(m[0])) part = '晚上';
+      } else if ((m = /(?<![每上一两几])(下)?[这本]?个?(?:周|星期|礼拜)([一二三四五六日天末])(?![次遍])/.exec(raw))) {
+        const want = { 日: 7, 天: 7, 末: 6 }[m[2]] || CN[m[2]], cur = new Date().getDay() || 7;
+        let off = want - cur; if (m[1]) off += 7; else if (off < 0) off += 7; r.date = dayKey(off);
+      } else if ((m = /(\d{1,2})月(\d{1,2})[日号]?/.exec(raw)) || (m = /(?:^|\s)(\d{1,2})\/(\d{1,2})(?=\s|$)/.exec(raw))) {
+        const d = new Date(new Date().getFullYear(), m[1] - 1, +m[2]);
+        if (+m[1] >= 1 && +m[1] <= 12 && d.getMonth() === m[1] - 1) { if (keyOf(d) < dayKey(0)) d.setFullYear(d.getFullYear() + 1); r.date = keyOf(d); } else m = null;
+      }
+      if (m && r.date) { take(m); dEnd = m.index + m[0].length; }
+      const re = /(凌晨|早上|早晨|上午|中午|下午|傍晚|晚上)?\s*(?:(\d{1,2})[:：](\d{2})|(\d{1,2}|十[一二]?|[一二两三四五六七八九])点(?:(半)|(一刻)|(三刻)|(\d{1,2})分?)?)(?:\s*(?:之?前(?![往台端面])|左右|整(?!理)))?/g;
+      while ((m = re.exec(raw))) {
+        const near = dEnd >= 0 && m.index >= dEnd && !raw.slice(dEnd, m.index).trim();
+        const word = m[4] !== undefined, cn = word && !/\d/.test(m[4]), after = raw[m.index + m[0].length];
+        if (word && !m[1] && !near && (cn || !(m[5] || m[6] || m[7] || m[8] || after === undefined || /\s/.test(after) || /\s$/.test(m[0])))) continue;
+        let h = word ? (cn ? CN[m[4]] : +m[4]) : +m[2]; const mm = word ? (m[5] ? 30 : m[6] ? 15 : m[7] ? 45 : +(m[8] || 0)) : +m[3], p = m[1] || part;
+        if (h > 23 || mm > 59) continue;
+        if (/下午|傍晚|晚/.test(p)) { if (h < 12) h += 12; else if (h === 12 && /晚/.test(p)) { r.time = '23:59'; take(m); break; } } else if (p === '中午') { if (h < 11) h += 12; } else if (p === '凌晨') { if (h === 12) h = 0; } else if (!p && h >= 1 && h <= 6 && !/^0/.test(m[2] || '')) h += 12;
+        r.time = hhmm(h * 60 + mm); take(m); break;
+      }
+      if (r.time && !r.date) r.date = dayKey(mins(r.time) > nowMin() ? 0 : 1);
+      // the recognised words leave the title only where that cannot tear a sentence: at its start or its end
+      const gap = /[\s,，、·]/, words = cut.map(([s, f]) => { const w = raw.slice(s, f); return [s + /^\s*/.exec(w)[0].length, f - /\s*$/.exec(w)[0].length]; });
+      let a = 0, z = raw.length;
+      for (let round = 0; round <= words.length; round++) { // each round can only shorten what is left
+        while (a < z && gap.test(raw[a])) a++;
+        while (z > a && gap.test(raw[z - 1])) z--;
+        words.forEach(([s, f]) => { if (s <= a && f > a) a = Math.min(z, f); if (f >= z && s < z) z = Math.max(a, s); });
+      }
+      let left = raw.slice(a, z).trim(); if (/^[的是之]/.test(left)) left = raw.slice(0, z).trim();
+      if (left) r.text = left;
+      return r;
+    }
+    let picked = null; // a date chosen on the button wins over a typed one
+    let read = parse('');
+    function paintDue(first) {
+      const p = read, date = picked !== null ? dateForDue(picked) : p.date;
+      const lab = `${date ? dateName(date) : '无期限'}${p.time ? ` ${p.time}` : ''}`, b = bucket(date), key = `${lab}|${p.flag}`;
+      if (dueBtn._k === key) return; dueBtn._k = key;
+      dueBtn.dataset.due = b === 'later' ? 'week' : b;
+      dueBtn.innerHTML = `${p.flag ? flagSvg : ''}<span></span>`; dueBtn.lastElementChild.textContent = lab;
+      dueBtn.classList.toggle('is-flag', p.flag);
+      if (!first) pop(dueBtn);
+    }
+    input.addEventListener('input', () => { read = parse(input.value); if (!input.value.trim()) picked = null; paintDue(); });
     dueBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      const next = DUE_ORDER[(DUE_ORDER.indexOf(dueBtn.dataset.due) + 1) % DUE_ORDER.length];
-      dueBtn.dataset.due = next;
-      dueBtn.textContent = DUE[next];
+      const cur = picked ?? (DUE_ORDER.includes(bucket(read.date)) ? bucket(read.date) : 'none');
+      picked = DUE_ORDER[(DUE_ORDER.indexOf(cur) + 1) % DUE_ORDER.length];
+      paintDue();
       input.focus({ preventScroll: true });
     });
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const text = input.value.trim();
-      if (!text) { if (!reduce()) hbAnimate(form, [{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { ...springT(260, true) }); return; }
-      const t = { id: `t${Date.now().toString(36)}`, text, due: dueBtn.dataset.due, date: dateForDue(dueBtn.dataset.due) || undefined, done: false, at: Date.now() };
-      todos = [t, ...todos];
-      input.value = '';
-      save();
-      listEl.scrollTo({ top: 0, behavior: reduce() ? 'auto' : 'smooth' });
-      render(t.id);
+      if (!input.value.trim()) { if (!reduce()) hbAnimate(form, [{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { ...springT(260, true) }); return; }
+      const p = parse(input.value), date = (picked !== null ? dateForDue(picked) : p.date) || (p.time ? p.date : null) || undefined, b = bucket(date);
+      const t = { id: uid('t'), text: p.text, due: DUE[b] ? b : 'none', date, time: date && p.time ? p.time : undefined, flag: p.flag || undefined, done: false, at: Date.now() };
+      input.value = ''; picked = null; read = parse(''); paintDue();
+      change(() => { todos = [t, ...todos]; }, { show: t.id, from: -16, lag: 0.04 });
     });
-    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); form.requestSubmit(); } e.stopPropagation(); if (e.key === 'Escape') input.blur(); });
-    clearBtn?.addEventListener('click', async (e) => {
+    input.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.isComposing) return; if (e.key === 'Enter') { e.preventDefault(); form.requestSubmit(); } if (e.key === 'Escape') input.blur(); });
+    clearBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      const cards = [...listEl.querySelectorAll('.todo-card.is-done, .todo-section')];
-      await Promise.all(cards.map((c) => collapse(c)));
-      todos = todos.filter((t) => !t.done);
-      save(); render();
+      if (undo) { const back = undo.list; clearTimeout(undoT); change(() => { todos = back; }, { from: 0 }); return; }
+      const list = todos.slice(), n = todos.filter((t) => t.done).length;
+      change(() => { todos = todos.filter((t) => !t.done); offerUndo(`已清除 ${n} 项`, list); }, { keepUndo: true });
     });
-    render();
+    let day = dayKey(0);
+    setInterval(() => { if (document.hidden) return; if (day !== dayKey(0)) { day = dayKey(0); change(); } else paintToday(); }, 20000);
+    window.UnifiedHost?.attachSmoothRubberScroll(listEl, { rubber: true });
+    paintDue(true);
+    sync(); syncCounts();
     // one list for the drawer's 待办 tab and the time card (no copy)
     window.DockTodos = {
       forDay: (k) => todos.filter((t) => t.date === k),
       dates: () => new Set(todos.filter((t) => t.date).map((t) => t.date)),
       activeCount: () => todos.filter((t) => !t.done).length,
-      toggle: (id) => {
-        const t = todos.find((x) => x.id === id);
-        if (!t || busy.has(id)) return;
-        t.done = !t.done;
-        if (!t.done) todos = [t, ...todos.filter((x) => x !== t)];
-        save(); render();
-      }
+      toggle: (id) => { const t = byId(id); if (!t || busy.has(id)) return; change(() => setDone(t, !t.done), { me: id }); },
+      parse
     };
-    announce();
+    window.dispatchEvent(new CustomEvent('docktodos:change'));
   })();
   </script>
   <script>
