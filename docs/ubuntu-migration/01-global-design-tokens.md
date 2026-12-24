@@ -18,12 +18,22 @@
 
 > `[迁移补充建议]` 原型里两种运行时的默认材质不一样。原生落地时要定一个默认值，建议放进配置文件并允许切换；从"最容易做出原型观感"的角度看，奶白更合适（理由见 §11）。
 
+### 1.0 一种材质只有一个底色（新，2026-12-23）
+
+原来收起的岛、展开的卡片、任务岛、通知各有一点色差，并排时看得出来。现在统一为：
+
+- **收起、展开、合并、通知卡片用同一个底色**，展开只换阴影，不换颜色。
+- **渐变和顶部高光按固定像素铺，不按高度的百分比**：从左上角起算，高卡片只是下面多出一段。否则同一个渐变铺在 40 高的胶囊和 274 高的卡片上，颜色对不上。
+- 液态连接用同一组数值画，接上和断开时颜色不变。
+
+下面各表里标"新"的数值就是统一以后的。原生端请写成一组变量，各岛都从这里取，不要各写各的。
+
 ### 1.1 黑曜石（`:root`，24–81）
 
 | Token | 值 | 行号 |
 |---|---|---|
 | `color-scheme` | `dark` | 25 |
-| `--glass-bg` | `linear-gradient(168deg, rgba(17,19,25,0.94) 0%, rgba(10,11,15,0.97) 58%, rgba(5,6,9,0.99) 100%)` | 27–32 |
+| `--glass-bg` | `linear-gradient(168deg, rgba(17,19,25,0.95) 0, rgba(12,13,18,0.97) 260px, rgba(6,7,10,0.99) 620px)` | 新；旧值 27–32 |
 | `--glass-card` | `linear-gradient(155deg, rgba(255,255,255,0.052) 0%, rgba(255,255,255,0.016) 56%, rgba(0,0,0,0.24) 100%)` | 33–38 |
 | `--glass-card-hover` | `linear-gradient(155deg, rgba(255,255,255,0.098) 0%, rgba(255,255,255,0.032) 58%, rgba(0,0,0,0.14) 100%)` | 39–44 |
 | `--glass-border` | `rgba(255,255,255,0.13)` | 45 |
@@ -74,9 +84,9 @@
 
 | Token | 值 | 语义 |
 |---|---|---|
-| `--cr-fill` | `rgba(250,246,238,0.94)` | 收起态岛面 |
+| `--cr-fill` | `rgba(250,246,238,0.96)` | 岛面，收起、展开都用它（新；原 0.94） |
 | `--cr-fill-solid` | `#faf6ee` | 完全不透明面（侧抽屉） |
-| `--cr-fill-exp` | `rgba(251,248,242,0.97)` | 展开态岛面、弹层、Toast |
+| `--cr-fill-exp` | `var(--cr-fill)` | 展开态岛面、弹层、Toast（新：与收起同色） |
 | `--cr-card` | `#f2ebdf` | 卡片 / 瓷砖 |
 | `--cr-card-hover` | `#ece3d4` | 卡片悬停 |
 | `--cr-card-light` | `#fffdf9` | 浅卡（列表行、邮件卡、剪贴板条目） |
@@ -105,7 +115,7 @@
 | 岛 / HUD / 导入确认 / 剪贴板弹层 / 演示台 | `var(--cr-fill)` | `blur(6px) saturate(115%)` | `1px solid var(--cr-line)` | `0 1px 2px rgba(80,60,30,0.06), 0 8px 24px rgba(80,60,30,0.10), 0 22px 48px rgba(80,60,30,0.08), inset 0 1px 0 rgba(255,255,255,0.85)` | 5001–5017 |
 | 展开的岛 / 剪贴板弹层 / 导入确认 | `var(--cr-fill-exp)` | 同上 | 同上 | `0 1px 2px rgba(80,60,30,0.06), 0 14px 34px rgba(80,60,30,0.13), 0 34px 70px rgba(80,60,30,0.10), inset 0 1px 0 rgba(255,255,255,0.9)` | 5018–5027 |
 | 侧抽屉 | `var(--cr-fill-solid)` | **无**（滑动时没有任何东西需要重新合成） | — | — | 5029–5033 |
-| 岛高光 `::before` | `linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 38%)`，`mix-blend-mode: normal`，`opacity 0.6` | | | | 5034–5038 |
+| 岛高光 `::before` | `linear-gradient(180deg, rgba(255,255,255,0.55) 0, rgba(255,255,255,0) 15px)`（新：固定 15px，不随高度变），`mix-blend-mode: normal`，`opacity 0.6` | | | | 5034–5038 |
 | 颗粒层 | `opacity 0.018`，`mix-blend-mode: multiply` | | | | 5039 |
 | 文字 | `color: var(--cr-text)`，`text-shadow: none`；岛内 SVG `filter: none`；环境光 `.dock-ambient-mesh` 隐藏；`idle-dim` 不再降饱和 | | | | 5015–5045 |
 
@@ -161,12 +171,13 @@
 | `--tile-border` | `rgba(255,255,255,0.30)` | 747 |
 | `--taskbar-bg` | `180deg, rgba(15,23,42,0.22) → rgba(15,23,42,0.14)` | 748–752 |
 | `--taskbar-border` / `--taskbar-text` | `rgba(255,255,255,0.38)` / `#ffffff` | 753–754 |
-| 收起态岛面 | `158deg, rgba(38,50,74,0.34) 0%, rgba(15,23,42,0.40) 46%, rgba(30,41,64,0.36) 100%`（Round 58 的烟熏底，白字在亮壁纸上也看得清；覆盖 765–770 的旧值） | 7153–7163 |
-| 收起态模糊 | `blur(var(--lg-blur)) saturate(140%) brightness(0.74) contrast(1.04)`；`lg-refract-on` 时前置 `url(#lgRefractPill)` | 7161–7168 |
+| 岛面（收起、展开相同） | `rgba(20,28,46,0.46)` 纯色（新） | 新 |
+| 收起态模糊 | `blur(var(--lg-blur)) saturate(140%) brightness(0.74)`（新：去掉对比度）；`lg-refract-on` 时前置 `url(#lgRefractPill)` | 7161–7168 |
 | 收起态边框 | `1px solid rgba(255,255,255, rim × 0.72)` | 773 |
 | 收起态阴影 | `0 0 0 0.5px rgba(15,23,42,0.16), 0 10px 28px rgba(15,23,42,0.16), 0 2px 8px rgba(15,23,42,0.10)`，四向内高光：上 `rim`、下 `rim × 0.42`、左 `rim × 0.54`、右 `rim × 0.36` | 774–781 |
-| 展开态 / 弹层面 | `162deg, rgba(18,28,48,0.48) 0%, rgba(15,23,42,0.40) 54%, rgba(24,36,56,0.46) 100%`，模糊 `blur(lg-blur + 10px) saturate(148%) brightness(0.98)`，边框 `rgba(255,255,255,0.44)` | 794–818 |
-| 高光 `::before` | 左上径向 `rgba(255,255,255,0.36)` + 竖向线性 `0.24 → 0.02 → transparent → 0.09`，`screen` 混合 | 821–832 |
+| 展开的岛 | 底色同收起，只把模糊加到 `blur(lg-blur + 12px)`，饱和度、亮度同收起 | 新 |
+| 弹层面 | `162deg, rgba(18,28,48,0.48) 0%, rgba(15,23,42,0.40) 54%, rgba(24,36,56,0.46) 100%`，模糊 `blur(lg-blur + 10px) saturate(148%) brightness(0.98)`，边框 `rgba(255,255,255,0.44)` | 794–818 |
+| 高光 `::before` | 左上椭圆光 `144 × 50`，圆心 (26, 0)，`rgba(255,255,255,0.36)` → 36% 处 0.08 → 66% 处 0；竖向线性 `0.24` → 9px 处 `0.02` → 22px 处 0，底部最后 18px 升到 0.09；`screen` 混合（新：全部按像素） | 821–832 |
 | 颗粒层 | `opacity 0.012` | 833–835 |
 | 折射贴图 | 胶囊 `buildCapsuleRefractionMap(260, 44, 22, 11)`，试镜胶囊 `(286, 62, 31, 15)`；位移强度：胶囊 `round(refract × 0.85)`，试镜 `round(refract × 1.15)`；滑杆默认 `refract = 18` | 13671–13672、13728、13736–13737 |
 
@@ -305,7 +316,7 @@
 | 右锚点 `.right-dock-anchor` | `position: fixed; top: 14px; right: 16px; width: 0; height: 0` | 331–339 |
 | 右锚点边缘隐藏 | `transform: translateY(-54px)`，`0.38s × dur-scale spring-ease` | 338–342 |
 | `#rightPeekStrip` | `top 0; right 52px; 128 × 5px`，下圆角 999px，渐变 `rgba(56,189,248,0.55) → rgba(52,211,153,0.85) → rgba(56,189,248,0.55)`，阴影 `0 2px 12px rgba(56,189,248,0.45)`，显隐 `opacity 0.25s` | 344–361 |
-| 空闲变暗 `idle-dim` | 未展开的岛 `opacity var(--idle-op, 0.72)`（黑曜石 0.72、奶白 0.88、清透 0.86）、`saturate(0.86)`，`0.55s` 过渡；奶白不降饱和 | 363–367、7111、7169 |
+| 空闲变暗 `idle-dim` | 未展开的岛 `opacity var(--idle-op, 0.72)`（黑曜石 0.72、奶白 0.88、清透 0.86）、`saturate(0.86)`，`0.55s` 过渡；奶白不降饱和。任务栏一起变淡，只改不透明度（新） | 363–367、7111、7169；新 · `.tb-root.idle-dim` |
 
 ---
 
@@ -343,7 +354,7 @@
 | 底面 | `.morph-island` | 见 §1.1 / §1.2 / §1.3；`isolation: isolate; overflow: clip; will-change: transform, opacity` | 372–388 |
 | 颗粒 | `.grain-overlay` | `opacity 0.025`，`overlay` 混合，z 1，128 × 128 平铺的内嵌 PNG | 443–453 |
 | 环境光 | `.dock-ambient-mesh` | 两层径向 `var(--dock-c1)`（默认 `rgba(56,189,248,0.20)`）、`var(--dock-c2)`（默认 `rgba(16,185,129,0.14)`），z 1；`.active` 时 `opacity 0.45`，`0.36s` 过渡 | 456–468 |
-| 高光 | `.morph-island::before` | `155deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.015) 28%, transparent 56%`，`screen` 混合，z 2 | 402–416 |
+| 高光 | `.morph-island::before` | `155deg, rgba(255,255,255,0.07) 0, rgba(255,255,255,0.015) 60px, transparent 130px`（新：按像素），`screen` 混合，z 2 | 402–416 |
 | 指针光晕 | `.morph-island::after` | **已停用**（`display: none`，"hover rim halo removed"）；保留的参数：200px 圆、`--mx/--my`、`--halo-tint`、`opacity var(--halo-op)`、z 40 | 418–441 |
 
 **Round 59 的两条省算规则**（7209–7215，原生端同样适用）：① 岛负责裁自己的圆角，高光、光晕、环境光、颗粒层自身圆角为 0，避免圆角变化时每个内层都跟着重算；② 宽阴影不逐帧重算：打开时在起步那一刻切到展开态阴影，收起时在 `0.26s × dur-scale` 切回收起态阴影，边框色仍用 0.35s 过渡。
@@ -358,7 +369,7 @@
 | `mailPulseRing` | 0.65s `smooth-ease`；`0 0 0 0 rgba(56,189,248,0.72)` → 75% 时 `0 0 0 8px` 透明 | 新邮件声纳 | 485–492 |
 | `pulseDot` | 2.2s `cubic-bezier(0.22,1,0.36,1)` 无限；`scale 1 → 2.15`、`opacity 0.62 → 0`（65% 起保持） | 在线绿点脉冲（`rgba(52,211,153,0.55)`） | 495–511 |
 | `caretPulse` | 1.05s `ease-in-out` 无限；`opacity 1 → 0.22 → 1` | 平滑光标闪烁 | 642–653 |
-| `digitRollIn` | 0.24s × dur-scale `spring-ease`；`opacity 0.15 → 1`、`translateY 6px → 0`、`scale 0.92 → 1`、`blur 1.5px → 0` | 数字滚动 | 656–664 |
+| `digitRollIn` | 0.24s × dur-scale `spring-ease`；`opacity 0.15 → 1`、`translateY 6px → 0`、`scale 0.92 → 1`（新：去掉了 1.5px 的模糊，逐帧变化的模糊会让显卡停顿） | 数字滚动 | 656–664 |
 | `pillSlideDown` / `pillSlideUp` | 0.28s × dur-scale `spring-ease`，`both` 填充；起点分别为 `translateY(12px)` / `translateY(-12px)`，同为 `scale(0.96) blur(4px)`、`opacity 0` | 胶囊内容切换（`.pill-enter-down` / `.pill-enter-up`） | 2292–2302 |
 
 空闲变暗或边缘隐藏时，脉冲类动画全部 `animation-play-state: paused`（512–521）。
@@ -580,7 +591,7 @@ closing 时 p < 0 → p = 0 且 v 不为负
 |---|---|---|
 | `--cr-*`、`--glass-*` 等颜色 | 一个 QML 单例 `Theme.qml`，按材质分组 | QML 的 8 位颜色写成 `#AARRGGBB`，透明度在最前面，和 CSS 相反，也可用 `Qt.rgba()`；带角度的渐变用 `QtQuick.Shapes` 的 `LinearGradient`（`Rectangle` 自带的渐变只有横竖两个方向）；oklab 插值 `[迁移补充建议]` 预先把渐变采样成多个 sRGB 色标 |
 | 材质切换 | 配置项 `material = "cream" \| "obsidian"`，运行中可热切换 | 原型两种运行时默认值不同（§1）`[迁移补充建议]` |
-| `backdrop-filter` | 岛进程无法读取背后像素：奶白直接用 `--cr-fill`（0.94 不透明度）纯色近似；黑曜石用 `--glass-bg` 近似；清透材质依赖背景采样，**不做原生落地**，只保留为演示 | `[迁移补充建议]` 合成器支持时可以只要普通模糊（`00` §4.10），清透的边缘折射做不到 |
+| `backdrop-filter` | 岛进程无法读取背后像素：奶白直接用 `--cr-fill`（0.96 不透明度）纯色近似；黑曜石用 `--glass-bg` 近似；清透材质依赖背景采样，**不做原生落地**，只保留为演示 | `[迁移补充建议]` 合成器支持时可以只要普通模糊（`00` §4.10），清透的边缘折射做不到 |
 | 颗粒层 `.grain-overlay` | 128 × 128 噪点纹理平铺，透明度按材质取 0.025 / 0.018 / 0.012 | 混合模式 `overlay` / `multiply` 需自写着色器（`ShaderEffect`）`[迁移补充建议]` |
 | 阴影（外阴影） | Qt Quick 的 `RectangularShadow`（Qt 6.9 起）每个只画一层外阴影，参数与 CSS `box-shadow` 相近（颜色、偏移、扩散、模糊）。原型的岛阴影是多层的，收起和展开还不同：奶白收起 `0 1px 2px rgba(80,60,30,0.06), 0 8px 24px rgba(80,60,30,0.10), 0 22px 48px rgba(80,60,30,0.08)`（5010–5014）；奶白展开 `0 1px 2px rgba(80,60,30,0.06), 0 14px 34px rgba(80,60,30,0.13), 0 34px 70px rgba(80,60,30,0.10)`（5022–5026）；黑曜石 `0 28px 68px rgba(0,0,0,0.72), 0 8px 22px rgba(0,0,0,0.52)`（§1.1） | `[迁移补充建议]` 每层阴影用一个叠在岛下方、同尺寸同圆角的 `RectangularShadow` 来叠出，模糊值要在实机上对照原型校准；收起 ↔ 展开时各层的偏移、模糊、透明度随开合进度 p 插值，不能只取最大的一层 |
 | 阴影（顶部内高光） | 原型每个材质都有 `inset 0 1px 0`：奶白收起 `rgba(255,255,255,0.85)`、展开 `0.9`；黑曜石 `var(--glass-highlight)` 外加底部 `inset 0 -1px 0 rgba(255,255,255,0.05)` | `[迁移补充建议]` `RectangularShadow` 画不出内阴影：在岛的圆角内侧顶边画一条 1px 的线（放进 Quickshell 的 `ClippingRectangle` 里按圆角裁剪），或写一个 `ShaderEffect`；不能用边框代替，边框会画满四周 |

@@ -40,7 +40,7 @@
 | 中置靠右 + 侧抽屉打开 | 卡片先收起，抽屉关闭后恢复；中途另开了别的面板则不恢复 | 16282–16305 |
 | 待办数据 | 读写 Round 9 的 `DockTodos`：`forDay(日期)`、`dates()`、`toggle(id)`；监听 `docktodos:change` | 14645、14707、14813、14818 |
 | 打开待办页 | "全部待办 →"先收起卡片，再 `SideDrawerTabs.open('todo')` | 14817 |
-| 任务岛 | 与任务岛融合时，展开高度再加任务列表高 `TaskActivity.islandExtra('left')` | 15074 |
+| 任务岛 | 与任务岛融合时，展开高度再加任务列表高 `TaskActivity.islandExtra('left')`；最后一个任务被吸回来时，时间岛吞下去微微一鼓，时间和日期从长条里滑回原位（新 · `stepTaskGulp`、`slideHostText`，Round 7 §3.4） | 15074 |
 | 写出 → Round 4 | 左岛实时右缘 `leftRightX`，终端岛据此让位 | 15537–15541 |
 | 写出 → Round 6 | `getLeftSummarySnapshot()`：给"终端 + 左岛"融合卡用的摘要 | 18000–18026 |
 
