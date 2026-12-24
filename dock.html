@@ -659,8 +659,8 @@
       will-change: transform, opacity;
     }
     @keyframes digitRollIn {
-      0% { opacity: 0.15; transform: translate3d(0, 6px, 0) scale(0.92); filter: blur(1.5px); }
-      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+      0% { opacity: 0.15; transform: translate3d(0, 6px, 0) scale(0.92); } /* Round 65: no blur, every radius of it made the graphics side stop for a moment */
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
 
     /* Skiper3 Apple Play Button Micro-Spring */
@@ -7341,9 +7341,14 @@
     #todoPanel .todo-del { margin: -2px -7px -2px 0; }
     #todoPanel .todo-card.is-done .todo-del { margin-right: 0; }
 
+    /* Round 65: everything a finished card loses (strength, second line, flag) fades while the tick is drawn, so nothing is left to jump when the card sets off */
+    #todoPanel .todo-card.is-checking { opacity: 0.72; transition: opacity calc(0.26s * var(--spring-dur-scale)) var(--smooth-ease) calc(0.16s * var(--spring-dur-scale)); }
+    #todoPanel .todo-card.is-checking :is(.todo-meta, .todo-flag) { opacity: 0; transition: opacity calc(0.22s * var(--spring-dur-scale)) var(--smooth-ease) calc(0.16s * var(--spring-dur-scale)); }
+    #todoPanel .todo-card.is-unchecking { transition: opacity calc(0.22s * var(--spring-dur-scale)) var(--smooth-ease); }
     .todo-extra { display: none; position: relative; }
     .todo-card.is-open .todo-extra { display: block; }
     .todo-card.is-folding:not(.is-open) .todo-extra { display: block; height: 0; pointer-events: none; }
+    #todoPanel .todo-card.no-fold .todo-extra { display: none; } /* a closed card that only gets lower: what it opens to stays out of sight */
     .todo-extra-in { position: relative; padding: 0 10px 9px 37px; }
     .todo-step { display: flex; align-items: flex-start; gap: 8px; padding: 3px 0; }
     .st-check { position: relative; width: 15px; height: 15px; margin-top: 1.5px; flex-shrink: 0; border-radius: 5px; border: 1.5px solid color-mix(in srgb, var(--td-dim) 62%, transparent); display: inline-flex; align-items: center; justify-content: center; transition: border-color calc(0.2s * var(--spring-dur-scale)) var(--smooth-ease), transform calc(0.2s * var(--spring-dur-scale)) var(--spring-ease); }
@@ -29158,7 +29163,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       if (badge) {
         badge.textContent = String(active);
         badge.classList.toggle('is-empty', active === 0);
-        if (lastActive !== null && lastActive !== active) { badge.classList.remove('check-pop'); void badge.offsetWidth; badge.classList.add('check-pop'); }
+        if (lastActive !== null && lastActive !== active) { badge.classList.remove('check-pop'); requestAnimationFrame(() => badge.classList.add('check-pop')); }
       }
       lastActive = active;
       window.dispatchEvent(new CustomEvent('docktodos:change')); // the time card's list and dots follow the same data
@@ -29314,6 +29319,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       } });
       g.run.onfinish = () => { if (m.g === g && mv.get(el) === m) rest(el, m); };
     }
+    let countR = 0;
     const extraOf = (el) => (el.classList.contains('is-open') ? el.querySelector('.todo-extra') : null);
     function change(fn, o = {}) {
       const anim = onShow() && !reduce(), was = new Map(), s0 = listEl.scrollTop;
@@ -29327,7 +29333,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       fn?.();
       save();
       const { gone, order } = sync(o.hold);
-      syncCounts();
+      if (!anim) syncCounts(); else { cancelAnimationFrame(countR); countR = requestAnimationFrame(() => { countR = requestAnimationFrame(() => setTimeout(syncCounts, 0)); }); }
       if (!anim) { mv.forEach((m, el) => rest(el, m)); window.UnifiedHost?.updateScrollEdgeFades(listEl); return; }
       // measure the new arrangement once, bring the row in question into view, then let everything glide there
       const room = listEl.clientHeight, last = order[order.length - 1], end = last ? last.offsetTop + last.offsetHeight + 2 : 0;
@@ -29368,6 +29374,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     function dress(el, m) { // while its height moves the card's face is a separate sheet, so nothing inside is laid out again
       el.classList.add('is-folding');
       if (!m.skin) { m.skin = document.createElement('div'); m.skin.setAttribute('aria-hidden', 'true'); el.prepend(m.skin); }
+      el.classList.toggle('no-fold', !m.fold && !m.open);
       m.skin.className = `${el.className.replace(/\b(is-folding|todo-card)\b/g, '')} mail-skin`;
     }
     const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -29394,7 +29401,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       if (!m.skin) return;
       m.skin.remove();
       const x = el.querySelector('.todo-extra'); if (x) { x.style.clipPath = ''; x.style.translate = ''; x.firstElementChild.style.opacity = ''; x.firstElementChild.style.transform = ''; }
-      el.classList.add('fold-rest'); el.classList.remove('is-folding');
+      el.classList.add('fold-rest'); el.classList.remove('is-folding', 'no-fold');
       requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('fold-rest')));
     }
     function step(dt, prof) {
@@ -29450,10 +29457,12 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       }
       if (hit('.todo-check')) {
         busy.add(id);
-        if (!t.done) { card.classList.add('is-checking'); await wait(560); } else { card.classList.remove('is-done'); await wait(240); }
+        if (!t.done) { card.classList.add('is-checking'); await wait(420); } else { card.classList.add('is-unchecking'); card.classList.remove('is-done'); await wait(240); card.classList.remove('is-unchecking'); }
         busy.delete(id);
         if (byId(id) !== t) return;
         change(() => setDone(t, !t.done), { me: id });
+        const meta = card.querySelector('.todo-meta');
+        if (!t.done && !meta.hidden && onShow() && !reduce()) hbAnimate(meta, [{ opacity: 0 }, { opacity: 1 }], { ...springT(260, true) }); // back again: its second line comes in with it
         return;
       }
       if (hit('.todo-flag')) { change(() => { t.flag = !t.flag; }, { show: openId === id ? id : null }); pop(card.querySelector('.todo-flag svg')); return; }
