@@ -507,7 +507,7 @@
       background: rgba(52, 211, 153, 0.55);
       pointer-events: none;
       will-change: transform, opacity;
-      animation: pulseDot 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      animation: pulseDot 2.2s var(--ripple, cubic-bezier(0.22, 1, 0.36, 1)) infinite;
     }
     .idle-dim .dot-pulse::after,
     .peeking .dot-pulse::after,
@@ -2801,7 +2801,7 @@
     }
     @media (prefers-reduced-motion: no-preference) {
       .music-ambient-mesh.active {
-        animation: ambientBreathe 4.2s ease-in-out infinite;
+        animation: ambientBreathe 4.2s var(--breathe-slow, ease-in-out) infinite;
       }
     }
     .morph-island.is-animating .music-ambient-mesh {
@@ -2873,7 +2873,7 @@
       border-radius: 99px;
       background: #34d399;
       transform-origin: bottom;
-      animation: eqBar 0.8s ease-in-out infinite;
+      animation: eqBar 0.8s var(--breathe-eq, ease-in-out) infinite; /* Round 71: 30 pictures a second, all bars on the same beat (their delays are whole steps) */
     }
     .eq-bar.paused { animation-play-state: paused; transform: scaleY(0.35); }
 
@@ -3033,7 +3033,7 @@
       background: rgba(52, 211, 153, 0.55);
       pointer-events: none;
       will-change: transform, opacity;
-      animation: pulseDot 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      animation: pulseDot 2.2s var(--ripple, cubic-bezier(0.22, 1, 0.36, 1)) infinite;
     }
     .fusion-proxy-dot.state-off,
     .proxy-mini-dot.state-off {
@@ -7378,8 +7378,8 @@
               <span id="pillAlbumDot" class="w-5 h-5 rounded-md bg-gradient-to-br from-rose-500/60 to-amber-600/60 border border-white/20 flex items-center justify-center text-white shrink-0"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
               <span class="pill-music-eq">
                 <span class="eq-bar" style="animation-delay:0s"></span>
-                <span class="eq-bar" style="animation-delay:0.22s"></span>
-                <span class="eq-bar" style="animation-delay:0.42s"></span>
+                <span class="eq-bar" style="animation-delay:0.2333s"></span>
+                <span class="eq-bar" style="animation-delay:0.4333s"></span>
               </span>
             </span>
           </div>
@@ -7406,8 +7406,8 @@
             </div>
             <span class="flex items-end gap-0.5 h-3 shrink-0">
               <span class="eq-bar" style="animation-delay:0s"></span>
-              <span class="eq-bar" style="animation-delay:0.22s"></span>
-              <span class="eq-bar" style="animation-delay:0.42s"></span>
+              <span class="eq-bar" style="animation-delay:0.2333s"></span>
+              <span class="eq-bar" style="animation-delay:0.4333s"></span>
             </span>
           </div>
         </div>
@@ -7609,8 +7609,8 @@
                         <div id="fusionExpTrackTitle" class="text-sm font-semibold text-white truncate">你的爱情</div>
                         <span class="flex items-end gap-0.5 h-3.5 shrink-0">
                           <span class="eq-bar" style="animation-delay:0s"></span>
-                          <span class="eq-bar" style="animation-delay:0.22s"></span>
-                          <span class="eq-bar" style="animation-delay:0.42s"></span>
+                          <span class="eq-bar" style="animation-delay:0.2333s"></span>
+                          <span class="eq-bar" style="animation-delay:0.4333s"></span>
                         </span>
                       </div>
                       <div id="fusionExpTrackArtist" class="text-[11px] text-slate-300 truncate mt-0.5">逃跑计划</div>
@@ -30594,6 +30594,15 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     }
   </style>
   <style id="termLineCss">
+    /* Round 71: a dot that breathes needs some 20 pictures a second, not one per screen refresh (300 on this screen, and the glass behind it is redrawn each time).
+       The same curves, cut into stairs: between two stairs nothing changes, so nothing is drawn. */
+    :root {
+      --breathe: linear(0.000 0.0% 6.2%, 0.017 6.2% 12.5%, 0.049 12.5% 18.8%, 0.098 18.8% 25.0%, 0.164 25.0% 31.2%, 0.246 31.2% 37.5%, 0.342 37.5% 43.8%, 0.446 43.8% 50.0%, 0.554 50.0% 56.2%, 0.658 56.2% 62.5%, 0.754 62.5% 68.8%, 0.836 68.8% 75.0%, 0.902 75.0% 81.2%, 0.951 81.2% 87.5%, 0.983 87.5% 93.8%, 1.000 93.8% 100.0%);
+      --breathe-fast: linear(0.000 0.0% 14.3%, 0.094 14.3% 28.6%, 0.266 28.6% 42.9%, 0.500 42.9% 57.1%, 0.734 57.1% 71.4%, 0.906 71.4% 85.7%, 1.000 85.7% 100.0%);
+      --breathe-eq: linear(0.000 0.0% 8.3%, 0.031 8.3% 16.7%, 0.089 16.7% 25.0%, 0.177 25.0% 33.3%, 0.293 33.3% 41.7%, 0.428 41.7% 50.0%, 0.572 50.0% 58.3%, 0.707 58.3% 66.7%, 0.823 66.7% 75.0%, 0.911 75.0% 83.3%, 0.969 83.3% 91.7%, 1.000 91.7% 100.0%);
+      --breathe-slow: linear(0.000 0.0% 2.4%, 0.002 2.4% 4.8%, 0.007 4.8% 7.1%, 0.014 7.1% 9.5%, 0.023 9.5% 11.9%, 0.034 11.9% 14.3%, 0.048 14.3% 16.7%, 0.065 16.7% 19.0%, 0.084 19.0% 21.4%, 0.105 21.4% 23.8%, 0.129 23.8% 26.2%, 0.156 26.2% 28.6%, 0.184 28.6% 31.0%, 0.215 31.0% 33.3%, 0.249 33.3% 35.7%, 0.284 35.7% 38.1%, 0.321 38.1% 40.5%, 0.359 40.5% 42.9%, 0.398 42.9% 45.2%, 0.439 45.2% 47.6%, 0.479 47.6% 50.0%, 0.521 50.0% 52.4%, 0.561 52.4% 54.8%, 0.602 54.8% 57.1%, 0.641 57.1% 59.5%, 0.679 59.5% 61.9%, 0.716 61.9% 64.3%, 0.751 64.3% 66.7%, 0.785 66.7% 69.0%, 0.816 69.0% 71.4%, 0.844 71.4% 73.8%, 0.871 73.8% 76.2%, 0.895 76.2% 78.6%, 0.916 78.6% 81.0%, 0.935 81.0% 83.3%, 0.952 83.3% 85.7%, 0.966 85.7% 88.1%, 0.977 88.1% 90.5%, 0.986 90.5% 92.9%, 0.993 92.9% 95.2%, 0.998 95.2% 97.6%, 1.000 97.6% 100.0%);
+      --ripple: linear(0.000 0.0% 4.5%, 0.286 4.5% 9.1%, 0.446 9.1% 13.6%, 0.578 13.6% 18.2%, 0.683 18.2% 22.7%, 0.765 22.7% 27.3%, 0.827 27.3% 31.8%, 0.874 31.8% 36.4%, 0.909 36.4% 40.9%, 0.935 40.9% 45.5%, 0.954 45.5% 50.0%, 0.968 50.0% 54.5%, 0.978 54.5% 59.1%, 0.986 59.1% 63.6%, 0.991 63.6% 68.2%, 0.994 68.2% 72.7%, 0.997 72.7% 77.3%, 0.998 77.3% 81.8%, 0.999 81.8% 86.4%, 1.000 86.4% 90.9%, 1.000 90.9% 95.5%, 1.000 95.5% 100.0%);
+    }
     @property --tl-fa { syntax: '<length>'; inherits: false; initial-value: 0px; }
     @property --tl-fb { syntax: '<length>'; inherits: false; initial-value: 0px; }
     /* ===== Round 66: terminal island — the only island you type into. The pill's row is the command line itself:
@@ -30648,11 +30657,11 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     .tl-ghost em { font-style: normal; color: var(--tl-text-2); opacity: 0.72; }
     /* the cursor: the island's own mark */
     #terminalIsland .tl-caret { width: 2px; height: 19px; margin-top: -9.5px; pointer-events: none; z-index: 2; }
-    .tl-caret i { display: block; width: 2px; height: 19px; border-radius: 1px; background: var(--tl-acc); animation: tlBlink 1.35s ease-in-out infinite; }
+    .tl-caret i { display: block; width: 2px; height: 19px; border-radius: 1px; background: var(--tl-acc); animation: tlBlink 1.35s var(--breathe-fast, ease-in-out) infinite; }
     @keyframes tlBlink { 0%, 48% { opacity: 1; } 56%, 94% { opacity: 0.2; } 100% { opacity: 1; } }
     @keyframes tlBusy { 0%, 100% { transform: scaleY(1); opacity: 1; } 50% { transform: scaleY(0.42); opacity: 0.55; } }
     .tl-caret.is-solid i { animation: none; }
-    .tl-caret.is-busy i, .tl-busy { animation: tlBusy 0.86s ease-in-out infinite; }
+    .tl-caret.is-busy i, .tl-busy { animation: tlBusy 0.86s var(--breathe, ease-in-out) infinite; }
     .is-shell-hidden .tl-caret i, .idle-dim .tl-caret i, .peeking .tl-caret i { animation-play-state: paused; }
     .tl-busy { display: inline-block; width: 2px; height: 13px; border-radius: 1px; background: var(--tl-acc); vertical-align: -2px; }
     #terminalIsland .header-extra { top: 14px; right: 13px; }
@@ -30789,7 +30798,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     :is(#taskIsland, #taskFusedIsland) .task-ring > svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
     :is(#taskIsland, #taskFusedIsland) .task-ring circle { fill: none; stroke-width: 3.8; }
     :is(#taskIsland, #taskFusedIsland) .task-track { stroke: var(--la-track); }
-    :is(#taskIsland, #taskFusedIsland) .task-run { stroke: currentColor; stroke-linecap: round; transition: stroke-dashoffset 0.32s linear; }
+    :is(#taskIsland, #taskFusedIsland) .task-run { stroke: currentColor; stroke-linecap: round; } /* moved by creep(), a fraction of a pixel at a time */
     :is(#taskIsland, #taskFusedIsland).is-swap .task-run { transition: stroke-dashoffset calc(0.46s * var(--spring-dur-scale)) var(--smooth-ease); }
     :is(#taskIsland, #taskFusedIsland) .task-ico { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
     :is(#taskIsland, #taskFusedIsland) .task-ico svg { width: 9px; height: 9px; }
@@ -30806,7 +30815,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     :is(#taskIsland, #taskFusedIsland).is-paused:not(.is-done) .task-hold { opacity: 1; transform: scale(1); }
     :is(#taskIsland, #taskFusedIsland).is-paused .task-glyph { opacity: 0; transform: scale(0.5); }
     :is(#taskIsland, #taskFusedIsland)[data-tone="err"] .task-val { color: var(--la-err); }
-    :is(#taskIsland, #taskFusedIsland) .task-rec-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: laRecPulse 1.6s ease-in-out infinite; }
+    :is(#taskIsland, #taskFusedIsland) .task-rec-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: laRecPulse 1.6s var(--breathe, ease-in-out) infinite; }
     @keyframes laRecPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.82); } }
     :is(#taskIsland, #taskFusedIsland) .task-val { position: relative; display: block; line-height: 16px; overflow: hidden; white-space: nowrap; font-variant-numeric: tabular-nums; }
     :is(#taskIsland, #taskFusedIsland) .task-lbl { display: grid; min-width: 22px; line-height: 16px; overflow: hidden; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -30844,15 +30853,13 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     :is(#taskIsland, .la-isl) .la-row.is-open { background: var(--la-fill); border-radius: 14px; padding-bottom: 8px; border-top-color: transparent; }
     :is(#taskIsland, .la-isl) .la-row.is-open + .la-row { border-top-color: transparent; }
     :is(#taskIsland, .la-isl) .desk-lit .la-row.is-primary:not(.is-open) { background: transparent; } /* one lit row at a time */
-    .la-row .la-bar { transition: opacity calc(0.16s * var(--spring-dur-scale)) var(--smooth-ease); }
-    .la-row.is-open .la-bar { opacity: 0; } /* the picture tells it now */
-    .la-row.is-open.is-folding .la-bar { opacity: 1; }
+    .la-row.is-open .la-bar { opacity: 0; } /* the picture has taken it over: it starts on the bar's own place, and folds back into it */
     :is(#taskIsland, .la-isl) .la-row.is-open.is-folding { background: transparent; }
     :is(#taskIsland, .la-isl) .task-list:not(.desk-lit) .la-row.is-primary.is-folding { background: var(--la-fill); }
     .la-row.is-open > .la-acts { display: none !important; }
     .la-desk { grid-column: 1 / -1; min-width: 0; padding-top: 7px; cursor: default; }
     .la-show { position: relative; height: 64px; }
-    .la-show > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+    .la-show > canvas { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(100% + 24px); display: block; pointer-events: none; } /* 24: up to the row's bar */
     .la-keys { position: relative; display: flex; height: 54px; margin-top: 9px; padding: 3px; border-radius: 15px; background: var(--la-well); }
     .la-blob { position: absolute; inset: 0; background: var(--la-lit); opacity: 0; clip-path: inset(3px round 12px); transition: opacity calc(0.16s * var(--spring-dur-scale)) var(--smooth-ease), background-color calc(0.2s * var(--spring-dur-scale)) var(--smooth-ease); pointer-events: none; }
     .la-blob.is-on { opacity: 1; }
@@ -30880,7 +30887,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     .ki-flap { transform-origin: 4px 19px; }
     .la-key:active .ki-flap { transform: skewX(-14deg) scaleY(0.8); }
     #desktopRoot.glass-clear .la-key.is-danger:is(:hover, :focus-visible) :is(.la-key-ico, .la-key-txt) { color: #ffb1a4; }
-    .la-tail.la-tail { box-sizing: border-box; height: 100%; margin: 0; padding: 7px 11px; border-radius: 11px; font-size: 10.5px; line-height: 16.6px; cursor: default; }
+    .la-tail.la-tail { transform-origin: 50% 0; box-sizing: border-box; height: 100%; margin: 0; padding: 7px 11px; border-radius: 11px; font-size: 10.5px; line-height: 16.6px; cursor: default; }
     .la-tail > div > div { height: 16.6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     .la-tail-p { font-weight: 600; color: var(--la-acc); }
     .la-tail-c { display: inline-block; width: 6px; height: 11px; vertical-align: -1px; border-radius: 1px; background: currentColor; animation: laCaret 1.1s steps(1) infinite; }
@@ -30890,7 +30897,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
     :is(#taskIsland, .la-isl) .la-row-sub { font-size: 10.5px; color: var(--la-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
     :is(#taskIsland, .la-isl) .la-row[data-tone="err"] .la-row-sub { color: var(--la-err); white-space: normal; }
     :is(#taskIsland, .la-isl) .la-bar { height: 3px; border-radius: 2px; background: var(--la-track); overflow: hidden; }
-    :is(#taskIsland, .la-isl) .la-bar i { display: block; height: 100%; background: var(--la-tone); transform-origin: 0 50%; transform: scaleX(0); transition: transform 0.32s linear, background-color calc(0.26s * var(--spring-dur-scale)) var(--smooth-ease); }
+    :is(#taskIsland, .la-isl) .la-bar i { display: block; height: 100%; background: var(--la-tone); transform-origin: 0 50%; transform: scaleX(0); transition: background-color calc(0.26s * var(--spring-dur-scale)) var(--smooth-ease); }
     :is(#taskIsland, .la-isl) .la-acts { display: flex; gap: 6px; margin-top: 3px; }
     :is(#taskIsland, .la-isl) .la-acts button { font-size: 10.5px; font-weight: 600; padding: 3px 10px; border-radius: 8px; border: 1px solid var(--la-line); background: transparent; color: var(--la-text); cursor: pointer; }
     :is(#taskIsland, .la-isl) .la-acts button.pri { background: var(--la-acc); border-color: transparent; color: #fff; }
@@ -31012,7 +31019,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         else if (timed(t)) { v = fmt(t.elapsed); off = RING * (1 - ((t.elapsed % 60) / 60)); }
         else { const p = t.total ? t.done / t.total : 0; v = `${Math.floor(p * 100)}%`; off = RING * (1 - p); }
         const from = shownVal; shownVal = { id: t.id, v };
-        faces.forEach((f) => { f.num.textContent = v; f.run.style.strokeDashoffset = off.toFixed(2); });
+        faces.forEach((f) => { if (f.num.textContent !== v) f.num.textContent = v; f.run.style.strokeDashoffset = off.toFixed(2); });
         if (from.id === t.id) slideApart(textW(v) - textW(from.v));
       }
       // the row is centred: when the number gets wider or narrower its neighbours slide to their new place instead of jumping
@@ -31152,7 +31159,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         [listEl, islList].forEach((L) => L.querySelectorAll('.la-row').forEach((row) => {
           const t = tasks.find((x) => String(x.id) === row.dataset.id);
           if (!t || t.failed || t.paused || t.gone) return;
-          row.querySelector('.la-row-sub').textContent = subLine(t);
+          const sub = row.querySelector('.la-row-sub'); const line = subLine(t); if (sub.textContent !== line) sub.textContent = line;
           const bar = row.querySelector('.la-bar i');
           if (bar && !timed(t)) bar.style.transform = `scaleX(${(t.done / t.total).toFixed(4)})`;
         }));
@@ -31166,11 +31173,17 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       }
 
       /* ---------- tasks ---------- */
-      let ticker = 0; let last = 0;
+      let ticker = 0; let last = 0; let beat = 0;
+      function creep() { // between two readings: the ring and the bars go on by what the speed says
+        const ahead = (performance.now() - last) / 1000; const at = (t) => Math.min(1, (t.done + t.cur * ahead) / t.total);
+        const p = primary(); if (p && p.id === shownId && goes(p) && !timed(p) && beat % 2 === 0) faces.forEach((f) => { f.run.style.strokeDashoffset = (RING * (1 - at(p))).toFixed(2); });
+        if (listShown()) home().querySelectorAll('.la-row:not(.is-open) .la-bar i').forEach((bar) => { const t = tasks.find((x) => String(x.id) === bar.closest('.la-row').dataset.id); if (t && goes(t) && !timed(t)) bar.style.transform = `scaleX(${at(t).toFixed(4)})`; });
+      }
       function ensureTicker() {
         if (ticker) return;
-        last = performance.now();
+        last = performance.now(); beat = 0;
         ticker = setInterval(() => {
+          if ((beat = (beat + 1) % 4)) { creep(); return; } // 16 small steps a second, 4 readings
           const now = performance.now(); const dt = (now - last) / 1000; last = now;
           let finished = null;
           tasks.forEach((t) => {
@@ -31184,7 +31197,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
           refresh(false); if (reduce()) wake();
           if (finished) complete(finished);
           if (!tasks.some((t) => !t.failed && !t.finishing && !t.paused && !t.gone)) { clearInterval(ticker); ticker = 0; }
-        }, 250);
+        }, 62.5);
       }
       function add(kind, want, own) { // own: a command handed over by the terminal island — { name, elapsed, again }
         if (!KINDS[kind]) return null;
@@ -31366,7 +31379,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         if (t.kind === 'download') return [holdKey, { ico: 'gauge', txt: '限速', on: Boolean(t.limit), go: () => { t.limit = !t.limit; inPlace([t]); } }, { ico: 'link', txt: '复制链接', said: '已复制', go: () => toClip(t.url) }, off('取消')];
         if (t.kind === 'copy') return [holdKey, { ico: 'folder', txt: '打开目标', go: () => say(`已打开 ${destOf(t)}`) }, ...(usb(t) ? [{ ico: 'eject', txt: '完成弹出', on: Boolean(t.eject), go: () => { t.eject = !t.eject; inPlace([t]); } }] : []), off('取消')];
         if (t.kind === 'rec') return [holdKey, { ico: 'save', txt: '保存', go: () => complete(t) }, { ico: 'mic', txt: '静音', on: Boolean(t.mute), go: () => { t.mute = !t.mute; inPlace([t]); } }, { ...off('放弃'), ico: 'trash', turn: 'rotate(-14deg)' }];
-        if (t.kind === 'build') return [{ ico: 'gauge', txt: '低速', on: Boolean(t.eco), go: () => { t.eco = !t.eco; inPlace([t]); } }, { ico: 'redo', txt: '从头编译', turn: 'rotate(-300deg)', go: () => { t.done = 0; t.cur = t.rate(); if (t.id === shownId) faceSwap(() => paintValue(t), false); tickList(); wake(); } }, { ...off('停下'), ico: 'stop', turn: 'scale(0.6)' }];
+        if (t.kind === 'build') return [{ ico: 'gauge', txt: '低速', on: Boolean(t.eco), go: () => { t.eco = !t.eco; inPlace([t]); } }, { ico: 'redo', txt: '从头编译', turn: 'rotate(-300deg)', go: () => { t.done = 0; t.cur = t.rate(); rowsOf(t).forEach((r) => { const b = r.querySelector('.la-bar i'); if (b) { b.style.transition = 'transform 0.46s ease'; setTimeout(() => { b.style.transition = ''; }, 480); } }); if (t.id === shownId) faceSwap(() => paintValue(t), false); tickList(); wake(); } }, { ...off('停下'), ico: 'stop', turn: 'scale(0.6)' }];
         return [...(t.own?.show ? [{ ico: 'lines', txt: '看输出', main: true, go: () => t.own.show() }] : []), { ico: 'copy', txt: '复制指令', said: '已复制', go: () => toClip(whole(t)) }, { ...off('停下'), ico: 'stop', turn: 'scale(0.6)' }];
       }
       const stateKey = (t) => `${t.failed ? 'f' : ''}${t.finishing ? 'd' : ''}${t.kind}`;
@@ -31404,13 +31417,15 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       /* one console */
       function makeDesk(t, wait) {
         const el = document.createElement('div'); el.className = 'la-desk';
-        el.innerHTML = `<div class="la-show">${t.kind === 'cmd' ? '<div class="la-tail tl-out"><div></div></div>' : '<canvas aria-hidden="true"></canvas>'}</div><div class="la-keys" role="toolbar" aria-label="控制这个任务"><span class="la-blob"></span></div>`;
+        el.innerHTML = `<div class="la-show">${t.kind === 'cmd' ? '<div class="la-tail tl-out"><div></div></div>' : ''}<canvas aria-hidden="true"></canvas></div><div class="la-keys" role="toolbar" aria-label="控制这个任务"><span class="la-blob"></span></div>`;
         const d = { t, id: t.id, el, row: null, h: 0, k: 0, v: 0, to: 1, W: 0, H: 0, cv: el.querySelector('canvas'), tail: el.querySelector('.la-tail > div'), keys: el.querySelector('.la-keys'), blob: el.querySelector('.la-blob'), wait: wait / 1000,
-          intro: 0, grey: t.paused ? 1 : 0, bad: t.failed ? 1 : 0, flow: goes(t) ? 1 : 0, p: t.total ? t.done / t.total : 0, at: 0, L: 0, R: 0, lv: 0, rv: 0, q: 0, qv: 0, press: 0, bo: 0 };
-        d.g = d.cv?.getContext('2d'); SHOW[t.kind]?.seed(d);
+          intro: 0, grey: t.paused ? 1 : 0, bad: t.failed ? 1 : 0, flow: goes(t) ? 1 : 0, p: t.total ? t.done / t.total : 0, at: 0, L: 0, R: 0, lv: 0, rv: 0, q: 0, qv: 0, press: 0, bo: 0, m: -1, acc: 0, live: true };
+        d.g = d.cv.getContext('2d'); SHOW[t.kind]?.seed(d);
         d.ro = new ResizeObserver(() => { // sizes come from here, never from the frame loop
           const w = el.offsetWidth; const h = el.firstElementChild.offsetHeight; if (!w || !h) return;
-          d.W = w; d.H = h; if (d.cv) { const r = Math.min(3, window.devicePixelRatio || 1); d.r = r; d.cv.width = Math.round(w * r); d.cv.height = Math.round(h * r); }
+          d.W = w; d.H = h; const r = Math.min(3, window.devicePixelRatio || 1); d.r = r; const cw = Math.round(w * r); const ch = Math.round((h + UP) * r); if (d.cv.width !== cw || d.cv.height !== ch) { d.cv.width = cw; d.cv.height = ch; }
+          const from = (n) => { let x = 0; let y = 0; for (let e = n; e && e !== d.row?.offsetParent; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return [x, y]; }; const b = d.row?.querySelector('.la-bar'); // where the row's bar is, seen from the picture
+          if (b) { const [bx, by] = from(b); const [sx, sy] = from(el.firstElementChild); d.bar = { x: bx - sx, y: by - sy + 1.5, w: b.offsetWidth }; } else d.bar = null;
           tint(d); draw(d, 0); wake();
         });
         d.ro.observe(el);
@@ -31437,6 +31452,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
           const row = L.querySelector(`.la-row[data-id="${d.id}"]`);
           if (!row) { drop1(d); return; }
           d.row = row; row.classList.add('is-open'); row.classList.toggle('is-folding', !d.to); if (d.el.parentElement !== row) row.appendChild(d.el);
+          const none = !row.querySelector('.la-bar'); if (none !== d.none) { d.none = none; d.ro.unobserve(d.el); d.ro.observe(d.el); } // failed: buttons stand where the bar was
           if (stateKey(d.t) !== d.key) buildKeys(d);
         });
         lit();
@@ -31475,7 +31491,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       }
       function turn(d, to, more = false) {
         d.to = to; if (!to) aimBlob(d, -1); d.row?.classList.toggle('is-folding', !to);
-        hbAnimate(d.el, [{ opacity: to ? 0 : 1 }, { opacity: to ? 1 : 0 }], { ...springT(to ? 200 : 150, true), fill: 'forwards' });
+        hbAnimate(d.keys, [{ opacity: to ? 0 : 1 }, { opacity: to ? 1 : 0 }], { ...springT(to ? 200 : 130, true), fill: 'forwards' });
         lit();
         if (reduce()) { if (!to) drop1(d); else d.k = 1; }
         if (!more) { fit(); wake(); }
@@ -31486,14 +31502,22 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       }
 
       /* the frame loop: only while a console can be seen and something in it moves */
-      let raf = 0; let was = 0; let unseen = 0;
-      const wake = () => { if (!raf && desks.length) { was = performance.now(); raf = requestAnimationFrame(frame); } };
+      const UP = 24; const PACE = { download: 1 / 30, copy: 1 / 60, build: 1 / 24, rec: 1 / 60, cmd: 0.12 }; // Round 71: seconds between two pictures while it just flows — each moves by about a pixel. Opening, folding and changing run at the screen's own rate
+      let raf = 0; let nap = 0; let was = 0; let unseen = 0; let rest = true;
+      const wake = () => { if (nap) { clearTimeout(nap); nap = 0; } if (raf || !desks.length) return; if (rest) { was = performance.now(); desks.forEach((d) => { d.acc = 1; }); rest = false; } raf = requestAnimationFrame(frame); };
+      const hot = (d) => d.wait > 0 || d.intro < 1 || d.grey !== (d.t.paused ? 1 : 0) || d.bad !== (d.t.failed ? 1 : 0) || d.m !== 1 - d.k;
       function frame(now) {
-        raf = 0; const dt = Math.max(0, Math.min(0.05, (now - was) / 1000)); was = now;
-        unseen = listShown() ? 0 : unseen + dt; if (unseen > 0.7) return; // closed: it rests
-        let busy = stepRows(dt);
-        for (const d of desks) busy = draw(d, dt) || busy;
-        if (busy) raf = requestAnimationFrame(frame);
+        raf = 0; const gap = Math.max(0, (now - was) / 1000); const dt = Math.min(0.05, gap); was = now;
+        unseen = listShown() ? 0 : unseen + dt; if (unseen > 0.7) { rest = true; return; } // closed: it rests
+        let full = stepRows(dt); let next = Infinity;
+        for (const d of desks) {
+          full = stepBlob(d, dt) || full; d.acc += gap; const h = hot(d);
+          if (h || d.acc >= PACE[d.t.kind] - 0.002) { d.live = draw(d, Math.min(h ? 0.05 : 0.13, d.acc)); d.acc = 0; }
+          if (h) full = true; else if (d.live) next = Math.min(next, PACE[d.t.kind] - d.acc);
+        }
+        if (full) raf = requestAnimationFrame(frame);
+        else if (next < Infinity) nap = setTimeout(() => { nap = 0; if (!raf) raf = requestAnimationFrame(frame); }, Math.max(0, next * 1000 - 3));
+        else rest = true;
       }
       function stepRows(dt) { // the same spring as the island's own height, started on the same frame: its lower edge and the rows travel together
         if (!desks.some((d) => Math.abs(d.k - d.to) > 0)) return false;
@@ -31513,8 +31537,8 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       const mix = (a, b, k) => a.map((x, i) => lerp(x, b[i], k));
       function tint(d) { // the theme's own colours, as numbers
         if (!d.g) return; const cs = getComputedStyle(d.el);
-        const num = (name) => { d.g.fillStyle = '#000'; d.g.fillStyle = cs.getPropertyValue(name).trim(); const v = d.g.fillStyle; return v[0] === '#' ? [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16)).concat(1) : v.match(/[\d.]+/g).map(Number); };
-        d.c = { acc: num(d.t.kind === 'rec' ? '--la-err' : '--la-acc'), err: num('--la-err'), dim: num('--la-text-2'), hold: num('--la-text-2').map((x, i) => (i === 3 ? 0.6 : x)), track: num('--la-track') };
+        const num = (name) => { d.g.fillStyle = '#000'; d.g.fillStyle = cs.getPropertyValue(name).trim(); const v = d.g.fillStyle; if (v.startsWith('color(')) return v.match(/[\d.]+/g).map((x, i) => (i < 3 ? x * 255 : +x)).concat(1).slice(0, 4); return v[0] === '#' ? [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16)).concat(1) : v.match(/[\d.]+/g).map(Number); };
+        d.c = { acc: num(d.t.kind === 'rec' ? '--la-err' : '--la-acc'), err: num('--la-err'), dim: num('--la-text-2'), hold: num('--la-text-2').map((x, i) => (i === 3 ? 0.6 : x)), track: num('--la-track'), still: num('--la-hold') };
       }
       new MutationObserver(() => { if (desks.length && listShown()) { desks.forEach((d) => { tint(d); draw(d, 0); }); wake(); } }).observe(document.getElementById('desktopRoot') || document.body, { attributes: true, attributeFilter: ['class'] });
       function draw(d, dt) {
@@ -31523,12 +31547,16 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         if (calm) { d.intro = 1; d.grey = t.paused ? 1 : 0; d.bad = t.failed ? 1 : 0; d.flow = 0; d.p = t.total ? t.done / t.total : 0; }
         if (d.wait > 0) { d.wait -= dt; busy = true; } else if (d.intro < 1) { d.intro = Math.min(1, d.intro + dt / 0.75); busy = true; }
         busy = ease(d, 'grey', t.paused ? 1 : 0, dt, 0.13) || busy; busy = ease(d, 'bad', t.failed ? 1 : 0, dt, 0.13) || busy;
-        busy = stepBlob(d, dt) || busy;
-        if (d.g) {
-          if (!d.c) tint(d);
-          const g = d.g; g.setTransform(d.r, 0, 0, d.r, 0, 0); g.clearRect(0, 0, d.W, d.H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-          busy = SHOW[t.kind].draw(d, g, d.W, d.H, dt, mix(mix(d.c.acc, d.c.hold, d.grey), d.c.err, d.bad)) || busy;
-        } else busy = tail(d, dt) || busy;
+        const m = d.m = 1 - d.k; const a = soft(m); const B = (!d.none && d.bar) || { x: 0, y: -8, w: d.W }; const pic = SHOW[t.kind]; const y0 = pic.line(d.H); const sx = lerp(1, B.w / d.W, a); const x = B.x * a; const y = lerp(y0, B.y, a);
+        if (!d.c) tint(d);
+        const g = d.g; const r = d.r; const col = mix(mix(d.c.acc, d.c.hold, d.grey), d.c.err, d.bad); g.setTransform(r, 0, 0, r, 0, UP * r); g.clearRect(0, -UP, d.W, d.H + UP); g.globalCompositeOperation = 'source-over';
+        d.sy = Math.max(0.05, 1 - a); const [f0, f1, l0, l1] = pic.turn || [0.5, 0.4, 0.12, 0.4]; const seen = 1 - soft(d.bar && !d.none ? (m - f0) / f1 : m * 2); // turn: when the picture goes, when its line comes
+        if (d.tail) { busy = tail(d, dt) || busy; if (d.sq !== m) { d.sq = m; const c = d.tail.parentElement; c.style.transform = m ? `translateY(${(B.y * a).toFixed(2)}px) scaleY(${d.sy.toFixed(3)})` : ''; c.style.opacity = m ? seen.toFixed(3) : ''; } } else {
+          g.save(); g.translate(x, y); g.scale(sx, d.sy); g.translate(0, -y0); g.globalAlpha = seen; // pressed flat onto its own line, which travels to the bar's place
+          busy = pic.draw(d, g, d.W, d.H, dt, col) || busy; g.restore();
+        }
+        const own = pic.bar ? 1 : soft((m - l0) / l1); // the line: for a download it is there all the time
+        if (own > 0.01 && ((d.bar && !d.none) || pic.bar)) { const w = d.W * sx; const p = timed(t) || t.finishing ? 1 : d.p; g.globalAlpha = d.bar && !d.none ? own : own * seen; bar(g, x, y - 1.5, w, 3, 1.5); g.fillStyle = ink(d.c.track); g.fill(); const q = pic.bar ? soft(d.intro * 1.6 + m * 1.6) : 1; bar(g, x, y - 1.5, Math.max(3, w * p * q), 3, 1.5); g.fillStyle = ink(d.grey && m ? mix(col, d.c.still, d.grey * a) : col); g.fill(); g.globalAlpha = 1; }
         return !calm && busy;
       }
       function stepBlob(d, dt) {
@@ -31554,6 +31582,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       const SHOW = {
         // a download: its speed, flowing by. Paused, it sinks to the ground; limited, it settles under the dashed line
         download: {
+          bar: true, line: (h) => h - 1.5,
           seed(d) {
             const t = d.t; const log = t.log || []; d.buf = [{ at: -log.length * 0.25 - 0.3, v: 0 }, ...log.map((v, i) => ({ at: (i + 1 - log.length) * 0.25, v }))];
             d.sp = t.paused || t.failed ? 0 : t.cur; d.lim = t.limit ? 1 : 0; if (t.paused || t.failed) { d.buf.push({ at: 0.55, v: 0 }); d.at = 2.4; }
@@ -31575,12 +31604,12 @@ window.TerminalIslandAPI = apiRegistry.terminal;
             const y = Y(d.sp, X); const live = d.flow * (1 - d.grey) * soft(d.intro * 2 - 1); d.beat = ((d.beat || 0) + dt / 1.5) % 1;
             if (live > 0.02) { g.fillStyle = ink(col, 0.3 * (1 - d.beat) * live); g.beginPath(); g.arc(X, y, 3.4 + 6 * d.beat, 0, 7); g.fill(); }
             const r = 3.4 * back(d.intro * 2.6 - 1.2); if (r > 0.2) { g.fillStyle = ink(col); g.beginPath(); g.arc(X, y, r, 0, 7); g.fill(); }
-            bar(g, 0, Hh - 3, W, 3, 1.5); g.fillStyle = ink(d.c.track); g.fill(); bar(g, 0, Hh - 3, Math.max(3, W * d.p * soft(d.intro * 1.6)), 3, 1.5); g.fillStyle = ink(col); g.fill();
             return busy;
           }
         },
         // a copy: sheet after sheet leaves the folder and falls into the drive, which fills up like a glass
         copy: {
+          line: () => 26, turn: [0.06, 0.42, 0.34, 0.36],
           seed(d) { d.fly = goes(d.t) ? [0.12, 0.34, 0.56, 0.78].map((u) => ({ u })) : [{ u: 0.3 }, { u: 0.56 }]; d.rip = 0; d.ph = 0; d.ej = d.t.eject ? 1 : 0; if (d.t.finishing) d.fly = []; },
           draw(d, g, W, Hh, dt, col) {
             const t = d.t; let busy = ease(d, 'p', t.done / t.total, dt, 0.25); busy = ease(d, 'flow', goes(t) ? 1 : 0, dt, goes(t) ? 0.2 : 0.42) || busy; busy = ease(d, 'ej', t.eject ? 1 : 0, dt, 0.1) || busy;
@@ -31605,12 +31634,13 @@ window.TerminalIslandAPI = apiRegistry.terminal;
             const show = soft(d.intro * 2 - 0.8);
             F.forEach((s) => { const u = s.u; const i = 1 - u; const sx = i * i * a[0] + 2 * i * u * b[0] + u * u * c[0]; const sy = i * i * a[1] + 2 * i * u * b[1] + u * u * c[1]; const z = Math.min(1, u * 6, (1 - u) * 7) * show; if (z < 0.03) return;
               g.save(); g.translate(sx, sy + 3); g.rotate((u - 0.5) * 0.9); g.scale(0.55 + 0.45 * z, 0.55 + 0.45 * z); bar(g, -4.5, -5.5, 9, 11, 2.2); g.fillStyle = ink(col, 0.92 * z); g.fill(); g.fillStyle = `rgba(255,255,255,${(0.75 * z).toFixed(2)})`; g.fillRect(-2.4, -2.4, 4.8, 1.1); g.fillRect(-2.4, 0.2, 3.4, 1.1); g.restore(); });
-            font(g, 500, 9.5); g.fillStyle = ink(d.c.dim, soft(d.intro * 2 - 0.6)); g.textAlign = 'left'; g.fillText(from, 4, Hh - 4); g.textAlign = 'right'; g.fillText(to, W - 4, Hh - 4); g.textAlign = 'left';
+            font(g, 500, 9.5); g.fillStyle = ink(d.c.dim, soft(d.intro * 2 - 0.6) * (1 - soft(d.m * 6))); g.textAlign = 'left'; g.fillText(from, 4, Hh - 4); g.textAlign = 'right'; g.fillText(to, W - 4, Hh - 4); g.textAlign = 'left';
             return busy || d.rip > 0.02;
           }
         },
         // a build: every step lights a cell, a few at a time (one, when it takes it slowly)
         build: {
+          line: (h) => h / 2, turn: [0.56, 0.28, 0.6, 0.24],
           seed(d) { d.jobs = d.t.eco ? 1 : 5; d.clock = 0; d.cell = null; },
           draw(d, g, W, Hh, dt, col) {
             const t = d.t; const s = 9; const gap = 3; const R = 5; const C = Math.floor((W + gap) / (s + gap)); const N = C * R; const x0 = (W - C * (s + gap) + gap) / 2; const y0 = (Hh - R * (s + gap) + gap) / 2;
@@ -31629,21 +31659,22 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         },
         // a recording: what the microphone hears. Muted, it is a row of dots; paused, the tape stands still
         rec: {
+          line: (h) => h / 2,
           seed(d) { const n = Math.min(90, Math.floor(d.t.elapsed * 13)); d.lv8 = 0.4; d.bars = []; for (let i = 0; i < n; i++) d.bars.push(this.voice(d)); d.mv = d.t.mute ? 0 : 1; if (d.t.mute) d.bars = d.bars.map(() => 0.02); d.fr = 0; },
           voice(d) { d.syl = (d.syl || 0) + 0.36 + Math.random() * 0.5; const e = Math.max(0, Math.sin(d.syl) * 0.55 + Math.sin(d.syl * 0.31) * 0.5 + 0.28); d.lv8 = lerp(d.lv8, e * (0.55 + 0.6 * Math.random()), 0.72); return Math.max(0.05, Math.tanh(d.lv8 * 1.15)); },
           draw(d, g, W, Hh, dt, col) {
-            const t = d.t; let busy = ease(d, 'flow', goes(t) ? 1 : 0, dt, goes(t) ? 0.14 : 0.32); busy = ease(d, 'mv', t.mute ? 0 : 1, dt, 0.1) || busy;
+            const t = d.t; let busy = ease(d, 'flow', goes(t) ? 1 : 0, dt, goes(t) ? 0.14 : 0.32); busy = ease(d, 'mv', t.mute ? 0 : 1, dt, t.mute ? 0.36 : 0.2) || busy;
             const step = 5; d.fr += dt * 13 * d.flow; while (d.fr >= 1) { d.fr -= 1; d.bars.push(Math.max(0.02, this.voice(d) * d.mv)); if (d.bars.length > 130) d.bars.shift(); }
             const mid = Hh / 2; const full = Hh - 12; const n = Math.ceil(W / step) + 1;
             for (let i = 0; i < n; i++) {
-              const x = W - 9 - (i + d.fr) * step; if (x < 0) break; const lv = d.bars[d.bars.length - 1 - i]; const fresh = i === 0 ? d.fr : 1; const k = back(d.intro * 2 - (i / n) * 1); const a = Math.min(1, x / 90) * Math.min(1, k * 2); if (a <= 0) continue;
-              const hh = lv === undefined ? 2.4 : Math.max(2.4, lv * full * Math.max(0, k) * soft(0.25 + fresh)); bar(g, x - 1.25, mid - hh / 2, 2.5, hh, 1.25); g.fillStyle = lv === undefined ? ink(d.c.track, a) : ink(col, a * (lv < 0.04 ? 0.55 : 1)); g.fill();
+              const x = W - 9 - (i + d.fr) * step; if (x < 0) break; const lv = d.bars[d.bars.length - 1 - i]; const fresh = i === 0 ? d.fr : 1; const k = back(d.intro * 2 - (i / n) * 1); const a = Math.min(1, x / 90 + d.m * 1.5) * Math.min(1, k * 2 + d.m); if (a <= 0) continue;
+              const least = 2.4 / d.sy; const hh = lv === undefined ? least : Math.max(least, lv * full * Math.max(0, k) * soft(0.25 + fresh)); const wd = 2.5 + 2.5 * soft(d.m * 1.8); bar(g, x - wd / 2, mid - hh / 2, wd, hh, 1.25); g.fillStyle = lv === undefined ? ink(mix(d.c.track, col, soft(d.m * 1.6)), a) : ink(col, a * lerp(0.55, 1, soft(lv / 0.14 + d.m))); g.fill();
             }
-            d.beat = ((d.beat || 0) + dt / 1.6) % 1; const b = d.flow * (1 - d.grey); g.fillStyle = ink(col, (0.35 + 0.65 * (1 - b * soft(Math.abs(d.beat * 2 - 1)) * 0.7)) * soft(d.intro * 2)); bar(g, W - 3.4, 6, 1.8, Hh - 12, 0.9); g.fill();
+            d.beat = ((d.beat || 0) + dt / 1.6) % 1; const b = d.flow * (1 - d.grey); g.fillStyle = ink(col, (1 - soft(d.m * 3)) * (0.35 + 0.65 * (1 - b * soft(Math.abs(d.beat * 2 - 1)) * 0.7)) * soft(d.intro * 2)); bar(g, W - 3.4, 6, 1.8, Hh - 12, 0.9); g.fill();
             return busy;
           }
         },
-        cmd: { seed(d) { d.said = ''; d.next = 0; } },
+        cmd: { line: () => 0, turn: [0.3, 0.4, 0.45, 0.35], seed(d) { d.said = ''; d.next = 0; } },
       };
       function tail(d, dt) { // a command: its last lines, as they come
         d.next -= dt; if (d.next > 0) return false; d.next = 0.12;
