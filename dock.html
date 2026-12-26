@@ -514,9 +514,7 @@
     .idle-dim .proxy-mini-dot.state-ok::after,
     .peeking .proxy-mini-dot.state-ok::after,
     .idle-dim .fusion-proxy-dot.state-ok::after,
-    .peeking .fusion-proxy-dot.state-ok::after,
-    .idle-dim .term-pill-cursor,
-    .peeking .term-pill-cursor {
+    .peeking .fusion-proxy-dot.state-ok::after {
       animation-play-state: paused !important;
     }
 
@@ -3861,88 +3859,15 @@
       z-index: 12;
       will-change: opacity, transform;
     }
-    .term-pill-left-meta {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-      flex: 1 1 auto;
-    }
-    .term-pill-right-meta {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .terminal-island.is-medium .term-pill-kbd,
-    .terminal-island.is-medium .term-pill-extra {
-      display: none;
-    }
-    .terminal-island.is-narrow .term-pill-path,
-    .terminal-island.is-narrow .term-pill-extra,
-    .terminal-island.is-narrow .term-pill-cursor,
-    .terminal-island.is-narrow .term-pill-kbd {
-      display: none;
-    }
     .terminal-island.is-narrow .term-pill-content {
       padding: 0 6px 0 10px;
     }
-    .terminal-island.is-compact .term-pill-dot,
-    .terminal-island.is-compact .term-pill-cmd,
-    .terminal-island.is-compact .term-pill-extra,
-    .terminal-island.is-compact .term-pill-kbd,
     .terminal-island.is-compact .term-dock-expand-btn {
       display: none;
     }
     .terminal-island.is-compact .term-pill-content {
       padding: 0;
       justify-content: center;
-    }
-    .term-pill-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 999px;
-      background: #64748b;
-      flex-shrink: 0;
-      transition: background calc(0.25s * var(--spring-dur-scale)) var(--smooth-ease), box-shadow calc(0.25s * var(--spring-dur-scale)) var(--smooth-ease);
-    }
-    .terminal-island.has-windows .term-pill-dot,
-    .term-pill-dot.is-active {
-      background: #34d399;
-      box-shadow: 0 0 8px rgba(52, 211, 153, 0.9);
-    }
-    .term-pill-cmd {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-      font-size: 11.5px;
-      line-height: 1;
-    }
-    @keyframes termPillCursorBlink {
-      0%, 48% { opacity: 0.9; }
-      56%, 94% { opacity: 0.22; }
-      100% { opacity: 0.9; }
-    }
-    .term-pill-cursor {
-      width: 1.5px;
-      height: 11px;
-      border-radius: 1px;
-      background: #38bdf8;
-      box-shadow: 0 0 6px rgba(56, 189, 248, 0.65);
-      animation: termPillCursorBlink 1.35s ease-in-out infinite;
-      flex-shrink: 0;
-    }
-    .term-pill-kbd {
-      font-size: 9.5px;
-      line-height: 1;
-      padding: 2.5px 5.5px;
-      border-radius: 6px;
-      color: #94a3b8;
-      background: rgba(255, 255, 255, 0.055);
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      flex-shrink: 0;
-      transition: color calc(0.2s * var(--spring-dur-scale)) var(--smooth-ease), background calc(0.2s * var(--spring-dur-scale)) var(--smooth-ease), border-color calc(0.2s * var(--spring-dur-scale)) var(--smooth-ease);
     }
     .term-dock-expand-btn {
       width: 24px;
@@ -3979,42 +3904,6 @@
     .terminal-island .header-extra {
       right: 10px;
       top: 8px;
-    }
-    .terminal-island.expanded .term-pill-right-meta {
-      opacity: 0;
-      pointer-events: none;
-      transform: scale(0.9);
-      transition: opacity calc(0.14s * var(--spring-dur-scale)) var(--smooth-ease), transform calc(0.18s * var(--spring-dur-scale)) var(--smooth-ease);
-    }
-    .terminal-island .term-pill-right-meta {
-      transition: opacity calc(0.22s * var(--spring-dur-scale)) var(--smooth-ease) 0.06s, transform calc(0.26s * var(--spring-dur-scale)) var(--spring-ease);
-    }
-    .terminal-island.expanded .term-pill-left-meta {
-      flex: 0 1 auto;
-      max-width: calc(100% - 122px);
-    }
-    .term-cmd-chip {
-      border-radius: 11px;
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      background: rgba(255, 255, 255, 0.045);
-      padding: 6px 9px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      transition: background calc(0.18s * var(--spring-dur-scale)) var(--smooth-ease), border-color calc(0.18s * var(--spring-dur-scale)) var(--smooth-ease), transform calc(0.2s * var(--spring-dur-scale)) var(--spring-ease);
-      cursor: pointer;
-    }
-    .term-cmd-chip:hover {
-      background: rgba(56, 189, 248, 0.14);
-      border-color: rgba(125, 211, 252, 0.34);
-    }
-    .term-cmd-chip:active {
-      transform: scale(0.975);
-    }
-    .win-desktop.wp-bright .term-cmd-chip {
-      border-color: rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.07);
     }
 
     /* Multi-Instance Floating macOS Desktop Terminal Windows (Popped Out Without Hiding Dock Pill) */
@@ -4291,11 +4180,6 @@
     }
     .term-resize-handle:hover {
       opacity: 0.9;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .term-pill-cursor {
-        animation: none !important;
-      }
     }
 
     /* ===== Polish: readable expanded glass on bright wallpapers ===== */
@@ -5063,8 +4947,6 @@
     #desktopRoot.glass-cream .qs-icon-box,
     #desktopRoot.glass-cream .term-dock-expand-btn,
     #desktopRoot.glass-cream .term-chip-btn,
-    #desktopRoot.glass-cream .term-pill-kbd,
-    #desktopRoot.glass-cream .term-cmd-chip,
     #desktopRoot.glass-cream .demo-collapse-btn,
     #desktopRoot.glass-cream .skiper-tooltip-kbd { background: rgba(92, 70, 40, 0.07); color: var(--cr-text-2); }
     #desktopRoot.glass-cream .slider-icon-btn:hover,
@@ -5147,8 +5029,7 @@
     #desktopRoot.glass-cream .term-quick-chips { background: transparent; }
     #desktopRoot.glass-cream .term-window-title,
     #desktopRoot.glass-cream .term-dock-expand-btn,
-    #desktopRoot.glass-cream .term-chip-btn,
-    #desktopRoot.glass-cream .term-pill-kbd { color: var(--cr-text-2); }
+    #desktopRoot.glass-cream .term-chip-btn { color: var(--cr-text-2); }
     #desktopRoot.glass-cream .drag-tear-hint,
     #desktopRoot.glass-cream .right-drag-tear-hint { color: var(--cr-text-2); }
     #desktopRoot.glass-cream .fusion-mode-dot:not(.fusion-subtab-btn) { background: rgba(92, 70, 40, 0.22); }
@@ -5707,9 +5588,6 @@
     #desktopRoot.glass-cream .term-viewport .term-input-field { color: #efe7db; caret-color: #e8a985; }
     #desktopRoot.glass-cream .term-viewport .term-input-field::placeholder { color: #8f8273; }
     /* terminal pill + panel hints in cream */
-    #desktopRoot.glass-cream #termPillContent .text-sky-300,
-    #desktopRoot.glass-cream #termCmdCommonPane .text-sky-300\/85,
-    #desktopRoot.glass-cream #terminalIsland [class*="text-sky-300"] { color: #a5512f !important; }
 
     /* --- Shared list row (clipboard / 工作栏), same anatomy as mail & search rows --- */
     .ru-ico {
@@ -6059,8 +5937,8 @@
       --track-accent: #e0a283;
     }
     #desktopRoot.glass-cream { --focus-ring: #c9714d; }
-    #desktopRoot :is(.rounded-md, .rounded, .skiper-tooltip-kbd, .term-pill-kbd, .dk-kbd, #trafficPeakLabel, #importProtoBadge) { border-radius: var(--r-xs); }
-    #desktopRoot :is(.rounded-lg, .demo-ctrl-btn, .demo-collapse-btn, .term-cmd-chip, .ev-chip, .ev-btn, .ru-ico, .tray-app-btn, #evChipInd, #btnSubRefresh) { border-radius: var(--r-sm); }
+    #desktopRoot :is(.rounded-md, .rounded, .skiper-tooltip-kbd, .dk-kbd, #trafficPeakLabel, #importProtoBadge) { border-radius: var(--r-xs); }
+    #desktopRoot :is(.rounded-lg, .demo-ctrl-btn, .demo-collapse-btn, .ev-chip, .ev-btn, .ru-ico, .tray-app-btn, #evChipInd, #btnSubRefresh) { border-radius: var(--r-sm); }
     #desktopRoot :is(.rounded-xl, .rounded-2xl, .list-row, .node-row, .inbox-card, .clip-item, .glass-tile, .scene-btn, .power-btn, .qs-tile, #ccBatteryCard, #powerConfirmBox, #todoForm, .ev-pv-hero, #evPvStage,
       #fusionExpLeftCard, #fusionExpProxyCard, #midExpProxyCard, #midExpTermCard, #tlExpLeftCard, #tlExpTermCard, #rightExpRightCard, #rightExpTermCard) { border-radius: var(--r-md); }
     #desktopRoot :is(#demoCard, #clipPopover, #importConfirm, #unifiedHudIsland, #evSearch, #evPreview, .nt-card) { border-radius: var(--r-lg); }
@@ -7099,8 +6977,7 @@
 
     /* ===== Round 58: legibility + leftover cool colours on cream, see-through pills readable on light wallpaper ===== */
     #desktopRoot.glass-cream { --idle-op: 0.88; }
-    #desktopRoot.glass-cream :is(#pillTimeDate, .term-pill-path, #termPillStatusMeta, .task-lbl) { color: var(--cr-text-2); }
-    #desktopRoot.glass-cream #termPanelWindowList .text-slate-500 { color: #6b6256; }
+    #desktopRoot.glass-cream :is(#pillTimeDate, .task-lbl) { color: var(--cr-text-2); }
     #desktopRoot.glass-cream :is(#tabMailCount, #tabNotifCount) { opacity: 1; }
     #desktopRoot.glass-cream #paneControl .cc-conn-dot { opacity: 1; }
 
@@ -7124,9 +7001,6 @@
     #desktopRoot.glass-cream .fusion-proxy-toggle.state-ok { background: rgba(102, 131, 79, 0.13); border-color: rgba(102, 131, 79, 0.28); }
     #desktopRoot.glass-cream .fusion-proxy-toggle.state-ok:hover { background: rgba(102, 131, 79, 0.20); }
     #desktopRoot.glass-cream .dock-trigger[aria-expanded="true"] { border-color: rgba(201, 113, 77, 0.34); }
-    #desktopRoot.glass-cream .term-pill-dot { background: #a89b8a; }
-    #desktopRoot.glass-cream :is(.terminal-island.has-windows .term-pill-dot, .term-pill-dot.is-active) { background: #6f9a62; box-shadow: none; }
-    #desktopRoot.glass-cream .term-pill-cursor { background: var(--cr-accent); box-shadow: none; }
     #desktopRoot.glass-cream .ime-active-dot { background: var(--cr-accent); box-shadow: none; }
     #desktopRoot.glass-cream .smooth-caret-bar { background: var(--cr-accent); box-shadow: none; }
     #desktopRoot.glass-cream #clipSearch:focus { box-shadow: 0 0 0 2px rgba(201, 113, 77, 0.26); }
@@ -7164,7 +7038,7 @@
     #desktopRoot.glass-clear #leftIsland .cal-card { --cal-dim: rgba(248, 250, 252, 0.8); }
     #desktopRoot.glass-clear { --idle-op: 0.86; }
     #desktopRoot.glass-clear :is(.term-dock-expand-btn, #leftDrawer .ld-sec-sub) { color: rgba(248, 250, 252, 0.88); }
-    #desktopRoot.glass-clear .morph-island:not(.expanded) :is(.text-slate-300, .text-slate-400, .text-slate-400\/85, .text-slate-500, .term-pill-path, .term-pill-kbd, #termPillStatusMeta, #pillTimeDate, .task-lbl) { color: rgba(248, 250, 252, 0.94); }
+    #desktopRoot.glass-clear .morph-island:not(.expanded) :is(.text-slate-300, .text-slate-400, .text-slate-400\/85, .text-slate-500, #pillTimeDate, .task-lbl) { color: rgba(248, 250, 252, 0.94); }
 
     /* Unread hint at the left end of the right capsule (upright bar: between battery and tray) */
     #pillMailGroup { transition: opacity calc(0.14s * var(--spring-dur-scale)) var(--smooth-ease); }
@@ -7957,75 +7831,35 @@
 
     <!-- Persistent Top-Right-Outer Terminal Island (Alt + ` Spawns Blank Terminal; Click Whole Island to Expand Preset & Favorite Commands) -->
 
-    <div id="terminalIsland" class="morph-island terminal-island" role="region" aria-label="终端指令中心" aria-expanded="false" title="点击展开常用与收藏指令 · Alt + ` 呼出新空白终端 · 左右拖拽可与相邻岛结合">
+    <!-- Round 66: the pill's own row IS the command line — path and last result when closed, the input when open -->
+    <div id="terminalIsland" class="morph-island terminal-island" role="region" aria-label="终端岛" aria-expanded="false">
       <div class="grain-overlay"></div>
-
-      <!-- Persistent 40px Top Terminal Bar + Header-Extra Morph -->
-      <div id="termPillContent" class="term-pill-content cursor-pointer">
-        <div class="term-pill-left-meta">
-          <span id="termPillDot" class="term-pill-dot"></span>
-          <svg class="w-3.5 h-3.5 text-sky-300 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="4 17 10 11 4 5"></polyline>
-            <line x1="12" y1="19" x2="20" y2="19"></line>
-          </svg>
-          <span class="term-pill-cmd mono">
-            <span class="text-slate-100 font-semibold">zsh</span>
-            <span class="term-pill-path text-slate-400 truncate">~/linux-dock</span>
-            <span class="term-pill-cursor" aria-hidden="true"></span>
-          </span>
+      <div id="termPillContent" class="term-pill-content tl-head cursor-pointer" data-tip="点开输入指令 · Alt + ` 新开终端窗口 · 左右拖可与相邻岛合并">
+        <span id="termPrompt" class="tl-prompt"><svg class="tl-chev" aria-hidden="true" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 3 8 8 2 13"/></svg></span>
+        <span id="termFace" class="tl-face" aria-live="off">~/linux-dock</span>
+        <span id="termFaceSum" class="tl-sum tl-face-sum"></span>
+        <div id="termLineBox" class="tl-linebox">
+          <span id="termGhost" class="tl-ghost" aria-hidden="true"><i></i><em></em></span>
+          <input id="termLineInput" class="tl-input" type="text" maxlength="4000" autocomplete="off" autocapitalize="off" spellcheck="false" tabindex="-1" aria-label="输入终端指令" />
         </div>
-        <div class="term-pill-right-meta">
-          <span id="termPillStatusMeta" class="term-pill-extra mono text-[10px] text-slate-400/85">ready</span>
-          <kbd class="term-pill-kbd mono" title="仅快捷键可呼出空白桌面终端">Alt+`</kbd>
-          <button id="btnTermDockExpand" type="button" class="term-dock-expand-btn" aria-label="展开或收起终端指令中心">
-            <svg class="w-3 h-3 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-        </div>
-
-        <!-- Expanded Header Action Strip (Uses shared .header-extra blur-in reveal) -->
+        <span id="termCaret" class="tl-caret" aria-hidden="true"><i></i></span>
         <div class="header-extra shrink-0">
-          <span id="termExpWinCountBadge" class="mono text-[10px] px-1.5 py-0.5 rounded-full bg-white/8 text-slate-300 border border-white/10">0 窗口</span>
           <button id="btnTermPanelCollapse" type="button" title="收起终端岛" class="w-6 h-6 rounded-lg bg-white/8 hover:bg-white/16 border border-white/10 text-slate-300 flex items-center justify-center transition cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="18 15 12 9 6 15"/></svg>
           </button>
         </div>
       </div>
 
-      <!-- Fixed-Width Expanded Content Stage (Reuses Right Dock .dock-body-stage + .dock-panel-pane + .stagger-item) -->
-      <div class="dock-body-stage" style="height: 360px;">
-        <section id="termDockExpandedBody" class="dock-panel-pane" style="width: min(420px, calc(100vw - 24px)); padding: 4px 14px 14px;" aria-hidden="true">
-          <!-- Stagger 1: Command Category Tabs + Active Window Chips -->
-          <div class="stagger-item stagger-1 flex flex-col gap-1.5 mb-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="inline-flex items-center gap-1 p-0.5 rounded-lg bg-black/45 border border-white/10" role="tablist" aria-label="终端指令分类">
-                <button id="btnTermTabCommon" type="button" data-term-tab="common" role="tab" aria-selected="true" class="px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-white/15 text-white transition cursor-pointer">常用指令</button>
-                <button id="btnTermTabFav" type="button" data-term-tab="fav" role="tab" aria-selected="false" class="px-2.5 py-0.5 rounded-md text-[11px] font-medium text-slate-400 hover:text-slate-200 transition cursor-pointer">收藏指令</button>
-              </div>
-              <div class="flex items-center gap-2 text-[10px] text-slate-400">
-                <span class="mono">Alt+` 空白终端</span>
-                <button id="btnTermCloseAll" type="button" class="text-rose-300/85 hover:text-rose-200 transition hidden cursor-pointer">关闭全部</button>
-              </div>
-            </div>
-            <div id="termPanelWindowList" class="flex flex-wrap gap-1.5 items-center text-[10.5px] text-slate-500">
-              <span>点击下方指令直接呼出终端执行</span>
-            </div>
-          </div>
-
-          <!-- Stagger 2: Common Presets OR Manual-Add Favorites (Strictly NO quick-import) -->
-          <div class="stagger-item stagger-2">
-            <div id="termCmdCommonPane" class="grid grid-cols-2 gap-1.5" aria-label="常用指令列表"></div>
-            <div id="termCmdFavPane" class="hidden flex-col gap-2" aria-label="收藏指令管理">
-              <form id="termFavForm" class="flex items-center gap-1.5 min-w-0">
-                <input id="termFavCmdInput" type="text" maxlength="72" autocomplete="off" spellcheck="false" placeholder="手动输入指令（如 git status）" class="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-black/45 border border-white/12 text-[11px] mono text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-sky-400/50" />
-                <input id="termFavLabelInput" type="text" maxlength="16" autocomplete="off" placeholder="标签" class="w-12 shrink-0 px-1.5 py-1.5 rounded-lg bg-black/45 border border-white/12 text-[11px] text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-sky-400/50" />
-                <button id="btnTermFavAdd" type="submit" class="px-2 py-1.5 rounded-lg bg-sky-500/22 hover:bg-sky-500/34 border border-sky-400/40 text-[11px] font-medium text-sky-100 transition cursor-pointer shrink-0">+ 收藏</button>
-              </form>
-              <div id="termFavList" class="grid grid-cols-2 gap-1.5 max-h-[118px] overflow-y-auto dock-scroll"></div>
-            </div>
-          </div>
+      <div class="dock-body-stage tl-stage" style="height: 560px;">
+        <section id="termDockExpandedBody" class="dock-panel-pane tl-pane" style="width: min(420px, calc(100vw - 24px));" aria-hidden="true">
+          <div class="stagger-item stagger-1"><div id="termChips" class="tl-chips" role="group" aria-label="常用与收藏指令"></div></div>
+          <div class="stagger-item stagger-2"><div id="termLog" class="tl-log" role="log" aria-label="运行记录"></div></div>
+          <div class="stagger-item stagger-3"><div id="termFoot" class="tl-foot"></div></div>
         </section>
       </div>
     </div>
+    <!-- a result pulled out of the island by hand: it becomes a window when let go -->
+    <div id="termDrop" class="tl-drop" aria-hidden="true"><span class="tl-prompt"><svg class="tl-chev" aria-hidden="true" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 3 8 8 2 13"/></svg></span><span class="tl-drop-t"></span></div>
 
     <!-- Container for Dynamically Spawned Multi-Instance macOS Terminal Windows -->
     <div id="terminalWindowsLayer" aria-live="polite"></div>
@@ -8043,9 +7877,8 @@
           </div>
           <span class="w-[1px] h-4 bg-white/15 shrink-0"></span>
           <div id="midFusionTermZone" class="fusion-pill-zone flex items-center gap-1.5 min-w-0 flex-1">
-            <span id="midFusionTermDot" class="term-pill-dot"></span>
-            <span class="mono text-[11px] font-semibold text-slate-100 truncate">>_ zsh</span>
-            <span id="midFusionWinCount" class="mono text-[10px] text-slate-400 shrink-0">0 窗</span>
+            <span class="tl-prompt"><svg class="tl-chev" aria-hidden="true" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 3 8 8 2 13"/></svg></span>
+            <span class="tl-sum tl-cap" data-tl-cap="mid"></span>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
@@ -8078,23 +7911,20 @@
           </div>
 
           <!-- Master Pane 2: Full-Width Terminal Command Grid -->
-          <div id="midExpTermCard" class="fusion-focus-pane hidden">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-white">终端快捷指令</span>
-              <div class="flex items-center gap-2">
-                <span id="midExpTermCount" class="mono text-[10px] text-sky-300">0/0 活跃</span>
-                <span class="text-[10px] text-slate-400 mono">Alt+` 空白窗</span>
-              </div>
+          <div id="midExpTermCard" class="fusion-focus-pane tl-mini hidden">
+            <div class="tl-mini-head">
+              <span class="tl-prompt"><svg class="tl-chev" aria-hidden="true" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 3 8 8 2 13"/></svg></span><span class="tl-cmd" data-tl-cmd></span><span class="tl-sum" data-tl-sum></span>
             </div>
-            <div id="midExpQuickCmdList" class="grid grid-cols-2 gap-1.5"></div>
+            <div class="tl-out tl-mini-out dock-scroll" data-tl-out></div>
+            <div id="midExpQuickCmdList" class="tl-chips"></div>
           </div>
 
           <!-- 38px Companion Strips -->
-          <div id="midStripToTerm" class="fusion-companion-strip" role="button" tabindex="0" title="点击翻面聚焦终端快捷指令">
+          <div id="midStripToTerm" class="fusion-companion-strip" role="button" tabindex="0" title="点击翻到终端">
             <div class="flex items-center gap-2 min-w-0">
               <span class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
               <span class="text-[11px] text-slate-300 shrink-0">终端</span>
-              <span id="midStripTermSummary" class="mono text-[11px] font-medium text-white truncate">&gt;_ zsh · 0 活跃窗口</span>
+              <span id="midStripTermSummary" class="mono text-[11px] font-medium text-white truncate">~/linux-dock</span>
             </div>
             <span class="fusion-swap-chip">终端主舱 ⇄</span>
           </div>
@@ -8117,13 +7947,8 @@
       <div class="fusion-pill-content">
         <div id="tlFusionLeftZone" class="inline-flex items-center gap-2 min-w-0 flex-1 cursor-pointer" title="点左聚焦终端 · 点右聚焦媒体工作台">
           <span id="tlFusionTermZone" class="fusion-pill-zone inline-flex items-center gap-1.5 shrink-0">
-            <span id="tlFusionTermDot" class="term-pill-dot"></span>
-            <svg class="w-3.5 h-3.5 text-sky-300 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="4 17 10 11 4 5"></polyline>
-              <line x1="12" y1="19" x2="20" y2="19"></line>
-            </svg>
-            <span class="mono text-[11px] font-semibold text-slate-100">zsh</span>
-            <span id="tlFusionWinCount" class="mono text-[10px] text-slate-400 shrink-0">0 窗</span>
+            <span class="tl-prompt"><svg class="tl-chev" aria-hidden="true" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 3 8 8 2 13"/></svg></span>
+            <span class="tl-sum tl-cap" data-tl-cap="tl"></span>
           </span>
           <span class="w-[1px] h-4 bg-white/15 shrink-0"></span>
           <div id="tlFusionWheelZone" class="fusion-pill-zone inline-flex items-center gap-1.5 text-xs text-slate-200 min-w-0 flex-1" title="滚轮切换：音乐 / 时钟 / 剪贴板 / 工作栏">
@@ -8214,23 +8039,21 @@
           </div>
 
           <!-- Master Pane 2: Full-Width Terminal Command Grid -->
-          <div id="tlExpTermCard" class="fusion-focus-pane hidden">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-semibold text-white">终端快捷指令</span>
-                <span id="tlExpTermCount" class="mono text-[10px] text-sky-300">0/0 活跃</span>
-              </div>
-              <button id="btnTlOpenTermFull" type="button" class="text-[10px] text-slate-300 hover:text-white px-2 py-0.5 rounded-md bg-white/6 hover:bg-white/14 transition cursor-pointer shrink-0">拆开完整终端库</button>
+          <div id="tlExpTermCard" class="fusion-focus-pane tl-mini hidden">
+            <div class="tl-mini-head">
+              <span class="tl-prompt"><svg class="tl-chev" aria-hidden="true" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 3 8 8 2 13"/></svg></span><span class="tl-cmd" data-tl-cmd></span><span class="tl-sum" data-tl-sum></span>
+              <button id="btnTlOpenTermFull" type="button" class="text-[10px] text-slate-300 hover:text-white px-2 py-0.5 rounded-md bg-white/6 hover:bg-white/14 transition cursor-pointer shrink-0">拆开</button>
             </div>
-            <div id="tlExpQuickCmdList" class="grid grid-cols-2 gap-1.5"></div>
+            <div class="tl-out tl-mini-out dock-scroll" data-tl-out></div>
+            <div id="tlExpQuickCmdList" class="tl-chips"></div>
           </div>
 
           <!-- 38px Companion Strips -->
-          <div id="tlStripToTerm" class="fusion-companion-strip" role="button" tabindex="0" title="点击翻面聚焦终端快捷指令">
+          <div id="tlStripToTerm" class="fusion-companion-strip" role="button" tabindex="0" title="点击翻到终端">
             <div class="flex items-center gap-2 min-w-0">
               <span class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
               <span class="text-[11px] text-slate-300 shrink-0">终端</span>
-              <span id="tlStripTermSummary" class="mono text-[11px] font-medium text-white truncate">&gt;_ zsh · 0 活跃窗口</span>
+              <span id="tlStripTermSummary" class="mono text-[11px] font-medium text-white truncate">~/linux-dock</span>
             </div>
             <span class="fusion-swap-chip">终端主舱 ⇄</span>
           </div>
@@ -8258,13 +8081,8 @@
         <div class="fusion-pill-content">
           <div id="rightFusionLeftZone" class="inline-flex items-center gap-2 min-w-0 flex-1 cursor-pointer" title="点左聚焦终端 · 点右聚焦系统快控">
             <span id="rightFusionTermZone" class="fusion-pill-zone inline-flex items-center gap-1.5 shrink-0">
-              <span id="rightFusionTermDot" class="term-pill-dot"></span>
-              <svg class="w-3.5 h-3.5 text-sky-300 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="4 17 10 11 4 5"></polyline>
-                <line x1="12" y1="19" x2="20" y2="19"></line>
-              </svg>
-              <span class="mono text-[11px] font-semibold text-slate-100">zsh</span>
-              <span id="rightFusionWinCount" class="mono text-[10px] text-slate-400 shrink-0">0 窗</span>
+              <span class="tl-prompt"><svg class="tl-chev" aria-hidden="true" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 3 8 8 2 13"/></svg></span>
+            <span class="tl-sum tl-cap" data-tl-cap="right"></span>
             </span>
             <span class="w-[1px] h-4 bg-white/15 shrink-0"></span>
             <div id="rightFusionWheelZone" class="fusion-pill-zone inline-flex items-center gap-1.5 text-xs text-slate-200 min-w-0 flex-1" title="滚轮切换右岛联合卡（系统快控 / 输入法 / 通知）">
@@ -8335,23 +8153,20 @@
             </div>
 
             <!-- Master Pane 2: Full-Width Terminal Command Grid -->
-            <div id="rightExpTermCard" class="fusion-focus-pane hidden">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-semibold text-white">终端快捷指令</span>
-                <div class="flex items-center gap-2">
-                  <span id="rightExpTermCount" class="mono text-[10px] text-sky-300">0/0 活跃</span>
-                  <span class="text-[10px] text-slate-400 mono">Alt+` 空白窗</span>
-                </div>
-              </div>
-              <div id="rightExpQuickCmdList" class="grid grid-cols-2 gap-1.5"></div>
+            <div id="rightExpTermCard" class="fusion-focus-pane tl-mini hidden">
+            <div class="tl-mini-head">
+              <span class="tl-prompt"><svg class="tl-chev" aria-hidden="true" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 3 8 8 2 13"/></svg></span><span class="tl-cmd" data-tl-cmd></span><span class="tl-sum" data-tl-sum></span>
+            </div>
+            <div class="tl-out tl-mini-out dock-scroll" data-tl-out></div>
+            <div id="rightExpQuickCmdList" class="tl-chips"></div>
             </div>
 
             <!-- 38px Companion Strips -->
-            <div id="rightStripToTerm" class="fusion-companion-strip" role="button" tabindex="0" title="点击翻面聚焦终端快捷指令">
+            <div id="rightStripToTerm" class="fusion-companion-strip" role="button" tabindex="0" title="点击翻到终端">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
                 <span class="text-[11px] text-slate-300 shrink-0">终端</span>
-                <span id="rightStripTermSummary" class="mono text-[11px] font-medium text-white truncate">&gt;_ zsh · 0 活跃窗口</span>
+                <span id="rightStripTermSummary" class="mono text-[11px] font-medium text-white truncate">~/linux-dock</span>
               </div>
               <span class="fusion-swap-chip">终端主舱 ⇄</span>
             </div>
@@ -12377,11 +12192,6 @@ function createRuntimeBridge() {
           btnTriggerTray: b.tray,
           terminalIsland: b.terminal
         });
-        if (b.terminal) {
-          document.querySelectorAll('.term-pill-kbd').forEach((el) => {
-            el.textContent = b.terminal;
-          });
-        }
         if (Array.isArray(report.conflicts) && report.conflicts.length > 0) {
           const list = report.conflicts.map((c) => `${c.binding} (${c.action})`).join('、');
           const tipText = `全局热键冲突：${list}`;
@@ -13368,12 +13178,12 @@ const { escapeHtml } = __req("core/ui-primitives.js");
  */
 
 const COMMON_COMMANDS = Object.freeze([
-  { id: 'fastfetch', cmd: 'fastfetch', label: '系统概览', desc: 'Niri / Wayland / Proxy' },
-  { id: 'ls_la', cmd: 'ls -la', label: '目录详情', desc: '项目文件清单' },
-  { id: 'proxy_st', cmd: 'proxy status', label: '代理状态', desc: '节点与延迟探测' },
-  { id: 'git_st', cmd: 'git status', label: '仓库状态', desc: 'Git 分支与变更' },
-  { id: 'uname', cmd: 'uname -a', label: '内核信息', desc: 'Kernel 版本参数' },
-  { id: 'date', cmd: 'date', label: '系统时间', desc: '本地时钟校准' }
+  { id: 'git_st', cmd: 'git status', label: '仓库状态' },
+  { id: 'ls_la', cmd: 'ls -la', label: '目录详情' },
+  { id: 'df', cmd: 'df -h /', label: '磁盘空间' },
+  { id: 'fastfetch', cmd: 'fastfetch', label: '系统概览' },
+  { id: 'npm_t', cmd: 'npm test', label: '跑测试' },
+  { id: 'cargo_b', cmd: 'cargo build --release', label: '编译' }
 ]);
 
 const WINDOWS_COMMON_COMMANDS = Object.freeze([
@@ -13386,14 +13196,16 @@ const WINDOWS_COMMON_COMMANDS = Object.freeze([
 ]);
 
 const INITIAL_FAVORITE_COMMANDS = [
-  { id: 'fav_1', cmd: 'proxy on', label: '开代理' },
-  { id: 'fav_2', cmd: 'whoami && pwd', label: '当前路径' }
+  { id: 'fav_1', cmd: 'proxy on', label: '开代理' }
 ];
 
 const WINDOWS_FAVORITE_COMMANDS = [
   { id: 'fav_1', cmd: 'whoami; Get-Location', label: '当前路径' },
   { id: 'fav_2', cmd: 'Get-Process | Sort-Object CPU -Descending | Select-Object -First 8 Name,CPU', label: 'CPU 排行' }
 ];
+
+const pingLine = (host, i) => `64 bytes from ${host}: icmp_seq=${i + 1} time=<span class="text-emerald-300">${(36 + ((i * 7) % 11) + ((i * 3) % 10) / 10).toFixed(1)} ms</span>`;
+const INTERACTIVE = /^(vim|nvim|vi|nano|top|htop|btop|ssh|less|man|python3?|node|tmux|lazygit|yazi)$/;
 
 function createTerminalService(bridge = null) {
   const isNative = Boolean(bridge?.isNative);
@@ -13416,7 +13228,7 @@ function createTerminalService(bridge = null) {
       return lines;
     }
     if (lower === 'help') {
-      lines.push('<span class="text-sky-300">可用命令：</span>fastfetch, proxy [status|on|off], ls, pwd, whoami, uname, date, clear, exit');
+      lines.push('<span class="text-sky-300">可用命令：</span>fastfetch, git, ls, cd, df, free, npm, cargo, ping, journalctl, sleep, proxy [status|on|off], pwd, whoami, uname, uptime, date, echo, clear, exit');
       return lines;
     }
     if (lower === 'fastfetch' || lower === 'neofetch') {
@@ -13441,19 +13253,64 @@ function createTerminalService(bridge = null) {
       return lines;
     }
     if (lower === 'ls') {
-      const showLong = args.some((a) => a.includes('l') || a.includes('a'));
-      if (showLong) {
-        lines.push('<span class="text-slate-400">total 512K</span>');
-        lines.push('<span class="text-slate-400">-rw-r--r--</span> <span class="text-sky-300">dock.html</span>   <span class="text-slate-400">-rw-r--r--</span> <span class="text-sky-300">README.md</span>   <span class="text-slate-400">drwxr-xr-x</span> <span class="text-emerald-300">src/</span>');
-      } else {
-        lines.push('<span class="text-sky-300">dock.html</span>   <span class="text-sky-300">README.md</span>   <span class="text-emerald-300">src/</span>');
-      }
+      const all = args.some((a) => a.startsWith('-') && a.includes('a'));
+      const long = args.some((a) => a.startsWith('-') && a.includes('l'));
+      const items = [['.git/', 'd', '4.0K'], ['docs/', 'd', '4.0K'], ['scripts/', 'd', '4.0K'], ['dock.html', 'f', '1.9M'], ['README.md', 'f', '9.1K']].filter(([n]) => all || !n.startsWith('.'));
+      const name = ([n, k]) => (k === 'd' ? `<span class="text-sky-300">${n}</span>` : n);
+      if (long) items.forEach((it) => lines.push(`<span class="text-slate-400">${it[1] === 'd' ? 'drwxr-xr-x' : '-rw-r--r--'} ${it[2].padStart(5)}</span>  ${name(it)}`));
+      else lines.push(items.map(name).join('   '));
       return lines;
     }
+    if (lower === 'df') {
+      lines.push('<span class="text-slate-400">Filesystem      Size  Used Avail Use%</span>');
+      lines.push('/dev/nvme0n1p2  953G  448G  457G  <span class="text-emerald-300">47%</span>  /');
+      return lines;
+    }
+    if (lower === 'free') {
+      lines.push('<span class="text-slate-400">        total   used   free   available</span>');
+      lines.push('Mem:    15.3G   7.4G   1.7G   <span class="text-emerald-300">7.9G</span>');
+      lines.push('Swap:    8.0G     0B   8.0G');
+      return lines;
+    }
+    if (lower === 'uptime') { lines.push('up 3 days, 4:12,  1 user,  load average: 0.42, 0.51, 0.47'); return lines; }
+    if (lower === 'npm' || lower === 'pnpm') {
+      if (args[0] === 'test' || args[0] === 't') {
+        lines.push('<span class="text-emerald-300">✓</span> spring.settle     <span class="text-slate-400">12 ms</span>');
+        lines.push('<span class="text-emerald-300">✓</span> liquid.contour    <span class="text-slate-400">8 ms</span>');
+        lines.push('<span class="text-rose-300">✗ drawer.scroll</span>     <span class="text-slate-400">expected 0, got 2</span>');
+        lines.push('<span class="text-rose-300">✗ proxy.latency</span>     <span class="text-slate-400">timeout 2000 ms</span>');
+        lines.push('18 passed, <span class="text-rose-300">2 failed</span>');
+      } else lines.push('<span class="text-slate-400">npm 11.0.0 · node v22.12.0</span>');
+      return lines;
+    }
+    if (lower === 'ping') {
+      const host = escapeHtml(args.find((a) => !a.startsWith('-')) || 'archlinux.org');
+      for (let i = 0; i < 4; i++) lines.push(pingLine(host, i));
+      lines.push('<span class="text-slate-400">4 packets transmitted, 4 received, 0% packet loss</span>');
+      return lines;
+    }
+    if (lower === 'sleep') return lines;
+    if (lower === 'docker') { lines.push('<span class="text-slate-400">Unable to find image locally, pulling</span>', 'Status: Downloaded newer image', '<span class="text-emerald-300">b7f1c04e92ad</span>'); return lines; }
+    if (lower === 'journalctl') {
+      const n = Math.min(2000, Number(cmd.match(/-n\s*(\d+)/)?.[1]) || 60);
+      const say = ['<span class="text-sky-300">niri</span>: output HDMI-A-1 at 2560x1440@300', '<span class="text-sky-300">NetworkManager</span>: device wlan0 is connected', '<span class="text-sky-300">pipewire</span>: node 47 is running', '<span class="text-amber-300">bluetoothd</span>: profile a2dp-sink is ready', '<span class="text-sky-300">systemd</span>: Started session scope'];
+      for (let i = 0; i < n; i++) lines.push(`<span class="text-slate-400">${String(9 + Math.floor(i / 60) % 14).padStart(2, '0')}:${String(i % 60).padStart(2, '0')}</span> ${say[i % say.length]}`);
+      return lines;
+    }
+    if (lower === 'cargo') { lines.push('<span class="text-slate-400">cargo 1.83.0</span>'); return lines; }
+    if (INTERACTIVE.test(lower)) { lines.push(`<span class="text-slate-400">${escapeHtml(head)} 是全屏程序，直接开在终端窗口里（演示中没有内容）</span>`); return lines; }
     if (lower === 'git') {
       if ((args[0] || '').toLowerCase() === 'status') {
-        lines.push('<span class="text-emerald-300">On branch main</span> · Your branch is up to date with <span class="text-sky-300">origin/main</span>.');
-        lines.push('<span class="text-slate-400">modified:</span>   <span class="text-amber-300">dock.html</span>');
+        lines.push('On branch <span class="text-emerald-300">main</span>, up to date with <span class="text-sky-300">origin/main</span>');
+        lines.push('<span class="text-amber-300">modified</span>   dock.html');
+        lines.push('<span class="text-amber-300">modified</span>   README.md');
+        lines.push('<span class="text-emerald-300">new file</span>   scripts/probe-layout.mjs');
+      } else if ((args[0] || '').toLowerCase() === 'log') {
+        [['0264f36', '勾选待办不再顿挫'], ['11feea7', '任务岛统一成时间岛的样子'], ['55f5437', '抽屉滑动与删除动画脱离页面卡顿'], ['b802f55', '修掉写说明时发现的 7 处毛病']]
+          .forEach(([h, t]) => lines.push(`<span class="text-amber-300">${h}</span> ${t}`));
+      } else if ((args[0] || '').toLowerCase() === 'clone') {
+        const dir = escapeHtml((args[args.length - 1] || 'repo').split('/').pop().replace(/\.git$/, ''));
+        lines.push(`Cloning into '<span class="text-sky-300">${dir}</span>'...`, 'remote: Enumerating objects: 48213, done.', 'remote: Compressing objects: <span class="text-emerald-300">100%</span> (9120/9120)', 'Receiving objects: <span class="text-emerald-300">100%</span> (48213/48213), 61.4 MiB', 'Resolving deltas: <span class="text-emerald-300">100%</span> (31877/31877), done.');
       } else {
         lines.push('<span class="text-slate-300">git version 2.47.1 · arch-niri</span>');
       }
@@ -13483,7 +13340,33 @@ function createTerminalService(bridge = null) {
     return lines;
   }
 
+  // Round 66: what one command comes to, in the islands' own words — a bold number and a light word (sum), how long it takes here (ms),
+  // where it runs (kind: 'win' full-screen program, 'task' long job for the task island).
+  // Round 67: `steps` — its lines arrive one by one while it runs (0..1 of ms); `feed` — it goes on until it is stopped.
+  const SUMS = [
+    [/^git\s+status/, () => ['3', '处改动'], 240], [/^git\s+log/, () => ['4', '条提交'], 200],
+    [/^ls\b/, (c) => [/\s-\S*a/.test(c) ? '5' : '4', '项'], 170], [/^df\b/, () => ['47%', '已用'], 190], [/^free\b/, () => ['7.9', 'GB 可用'], 170],
+    [/^p?npm\s+t(est)?\b/, () => ['2', '个失败', true], 1900], [/^(fastfetch|neofetch)/, () => ['', 'Niri · Wayland'], 420],
+    [/^uptime/, () => ['3', '天 4 小时'], 170], [/^uname/, () => ['', '6.12.9-zen1'], 160], [/^whoami/, () => ['', 'aether'], 160], [/^help/, () => ['', '可用命令'], 160],
+    [/^docker\s+run/, () => ['', '已启动'], 900], [/^git\s+clone/, () => ['', '完成'], 14000], [/^journalctl/, (c, l) => [String(l.length), '行'], 260],
+    [/^date/, () => { const d = new Date(); return [`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`, '']; }, 160]
+  ];
+  function describe(raw, lines, { getProxySummary } = {}) {
+    const cmd = raw.trim();
+    const head = cmd.split(/\s+/)[0].toLowerCase();
+    if (INTERACTIVE.test(head)) return { kind: 'win', sum: null, ms: 0 };
+    if (/^(cargo\s+(build|test)|make\b|p?npm\s+run\s+build)/.test(cmd)) return { kind: 'task', sum: ['', '在任务岛里'], ms: 700 };
+    if (head === 'proxy') { const ps = getProxySummary?.(); return { sum: ps?.connected ? [String(ps.ping), 'ms'] : ['', '已直连'], ms: 260 }; }
+    if (/command not found/.test(lines[0] || '')) return { sum: ['', '没有这个命令', true], ms: 160 };
+    if (head === 'ping') { const host = escapeHtml(cmd.split(/\s+/).slice(1).find((a) => !a.startsWith('-')) || 'archlinux.org'); return { sum: ['', '完成'], ms: Infinity, feed: { every: 1000, line: (i) => pingLine(host, i) } }; }
+    if (head === 'sleep') return { sum: ['', '完成'], ms: Math.min(3600, Number(cmd.split(/\s+/)[1]) || 1) * 1000 };
+    const hit = SUMS.find(([re]) => re.test(cmd));
+    const steps = /^p?npm\s+t(est)?\b/.test(cmd) ? [0.2, 0.38, 0.62, 0.86, 1] : /^git\s+clone/.test(cmd) ? [0.01, 0.12, 0.3, 0.8, 1] : null;
+    return { sum: hit ? hit[1](cmd, lines) : ['', '完成'], ms: hit ? hit[2] : 180, steps };
+  }
+
   return {
+    describe,
     COMMON_COMMANDS: commonCommands,
     createInitialFavorites: () => initialFavorites.map((f) => ({ ...f })),
     executeShellCommand
@@ -14112,9 +13995,9 @@ function createLiquidField() {
     if (len) stops.forEach((x) => { x.at = Math.min(1, x.px ? x.at / len : x.at); });
     return stops.length > 1 ? { rad: deg * Math.PI / 180, stops, len } : null;
   }
-  function fillStyle(ctx, minX, minY, maxX, maxY) {
-    if (!mat.gradient) return mat.fill;
-    const { rad, stops, len } = mat.gradient;
+  function fillStyle(ctx, minX, minY, maxX, maxY, m = mat) {
+    if (!m.gradient) return m.fill;
+    const { rad, stops, len } = m.gradient;
     const sx = Math.sin(rad); const sy = -Math.cos(rad);
     const half = (Math.abs((maxX - minX) * sx) + Math.abs((maxY - minY) * sy)) / 2;
     const cx = (minX + maxX) / 2; const cy = (minY + maxY) / 2;
@@ -14122,6 +14005,23 @@ function createLiquidField() {
     const g = ctx.createLinearGradient(x0, y0, x0 + sx * L, y0 + sy * L);
     for (const s of stops) g.addColorStop(s.at, s.color);
     return g;
+  }
+  function readFill(cs, cream) {
+    const gradient = parseGradient(cs.backgroundImage);
+    let fill = cs.backgroundColor;
+    if (!fill || fill === 'rgba(0, 0, 0, 0)' || fill === 'transparent') fill = cream ? 'rgba(250,246,238,0.94)' : 'rgba(16,18,24,0.9)';
+    // a canvas cannot darken what is behind it the way backdrop-filter does: fold that brightness into the colour
+    const dark = +((cs.backdropFilter || '').match(/brightness\(([\d.]+)\)/) || [])[1] || 1;
+    const c = !gradient && dark < 1 && fill.match(/[\d.]+/g);
+    if (c) { const al = +(c[3] ?? 1); const a2 = 1 - dark * (1 - al); fill = `rgba(${[0, 1, 2].map((i) => Math.round(c[i] * al / a2)).join(',')},${a2.toFixed(3)})`; }
+    return { fill, gradient };
+  }
+  function parseShadows(v) {
+    return splitTop(!v || v === 'none' ? '' : v).map((s) => {
+      const color = (s.match(/(rgba?\([^)]*\)|#[0-9a-f]+)/i) || [])[1] || 'rgba(0,0,0,0.2)';
+      const n = s.replace(color, '').match(/-?[\d.]+px/g) || [];
+      return { color, x: parseFloat(n[0]) || 0, y: parseFloat(n[1]) || 0, blur: parseFloat(n[2]) || 0, inset: /inset/.test(s) };
+    });
   }
   function readMaterial() {
     const root = document.getElementById('desktopRoot');
@@ -14136,18 +14036,8 @@ function createLiquidField() {
     const cs = getComputedStyle(probe);
     const grain = getComputedStyle(probe.firstElementChild);
     const cream = root.classList.contains('glass-cream');
-    const shadows = splitTop(cs.boxShadow === 'none' ? '' : cs.boxShadow).map((s) => {
-      const color = (s.match(/(rgba?\([^)]*\)|#[0-9a-f]+)/i) || [])[1] || 'rgba(0,0,0,0.2)';
-      const n = s.replace(color, '').match(/-?[\d.]+px/g) || [];
-      return { color, x: parseFloat(n[0]) || 0, y: parseFloat(n[1]) || 0, blur: parseFloat(n[2]) || 0, inset: /inset/.test(s) };
-    });
-    const gradient = parseGradient(cs.backgroundImage);
-    let fill = cs.backgroundColor;
-    if (!fill || fill === 'rgba(0, 0, 0, 0)' || fill === 'transparent') fill = cream ? 'rgba(250,246,238,0.94)' : 'rgba(16,18,24,0.9)';
-    // a canvas cannot darken what is behind it the way backdrop-filter does: fold that brightness into the colour
-    const dark = +((cs.backdropFilter || '').match(/brightness\(([\d.]+)\)/) || [])[1] || 1;
-    const c = !gradient && dark < 1 && fill.match(/[\d.]+/g);
-    if (c) { const al = +(c[3] ?? 1); const a2 = 1 - dark * (1 - al); fill = `rgba(${[0, 1, 2].map((i) => Math.round(c[i] * al / a2)).join(',')},${a2.toFixed(3)})`; }
+    const shadows = parseShadows(cs.boxShadow);
+    const { fill, gradient } = readFill(cs, cream);
     const next = {
       fill, gradient, shadows, border: cs.borderTopColor, grain: null, grainAlpha: parseFloat(grain.opacity) || 0,
       grainBlend: grain.mixBlendMode === 'normal' ? 'source-over' : grain.mixBlendMode,
@@ -14442,10 +14332,13 @@ function createLiquidField() {
     skin(ctx, path, { minX, maxX, minY, maxY }, { x: minX, y: minY, w: maxX - minX, h: maxY - minY }, frame, shape.pieces);
   }
   // fill, top light, grain, inner light and rim of one silhouette; `b` places the gradients, `area` is what gets covered
-  function skin(ctx, path, b, area, frame, pieces, veil = null) {
+  function skin(ctx, path, b, area, frame, pieces, veil = null, from = null) {
     const { minY, maxY } = b;
+    ctx.save(); // from: another surface it is still part of ({ m, b, a }): that one's colour, crossed over to its own
+    if (from) { ctx.globalAlpha = from.a; ctx.fillStyle = fillStyle(ctx, from.b.minX, from.b.minY, from.b.maxX, from.b.maxY, from.m); ctx.fill(path); ctx.globalAlpha = 1 - from.a; ctx.globalCompositeOperation = 'lighter'; }
     ctx.fillStyle = fillStyle(ctx, b.minX, minY, b.maxX, maxY);
     ctx.fill(path);
+    ctx.restore();
     ctx.save();
     ctx.clip(path);
     const hr = mat.hi.deg * Math.PI / 180; const hl = mat.hi.stops[mat.hi.stops.length - 1][0];
@@ -14695,6 +14588,90 @@ function createLiquidField() {
     wx.restore();
   }
 
+  /* ---- Round 66: a drop pulled out of any side of an open card (the terminal's result). Same melt as the wall joint;
+     the card's rim is opened exactly where the neck runs through it, all the way round. ---- */
+  let dc = null; let dx2 = null; let dcW = 0; let dcH = 0; let cast = null; let ground = null; let host = null;
+  // the drop is see-through and lies on the card's own shadow, which would tint it: how strong that shadow is at a point,
+  // so the plain wallpaper colour can be put back behind the drop there (even wallpapers only; busy ones hide it anyway)
+  const phi = (z) => { const t = 1 / (1 + 0.2316419 * Math.abs(z)); const q = 0.3989423 * Math.exp(-z * z / 2) * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - q : q; };
+  function castAt(x, y, c) {
+    let keep = 1;
+    for (const q of cast) { const sg = Math.max(0.5, q.blur / 2); keep *= 1 - q.a * (phi((x - c.x - q.x) / sg) - phi((x - c.x - c.w - q.x) / sg)) * (phi((y - c.y - q.y) / sg) - phi((y - c.y - c.h - q.y) / sg)); }
+    return 1 - keep;
+  }
+  function dropPaint(pill, card, k, shade, own1) { // shade: how much of its own shadow / top light it already has
+    if (!mat) { readMaterial(); if (!mat) return; }
+    if (!dc) { dc = document.createElement('canvas'); dc.id = 'dropSkin'; dc.setAttribute('aria-hidden', 'true'); document.getElementById('desktopRoot').appendChild(dc); dx2 = dc.getContext('2d'); }
+    if (!cast) {
+      cast = parseShadows(card.el ? getComputedStyle(card.el).boxShadow : '').filter((q) => !q.inset).map((q) => ({ ...q, a: +((q.color.match(/[\d.]+/g) || [])[3] ?? 1) }));
+      const cl = document.getElementById('desktopRoot').classList;
+      host = card.el ? readFill(getComputedStyle(card.el), cl.contains('glass-cream')) : null;
+      ground = cl.contains('wp-cream') ? (cl.contains('glass-clear') ? '242,230,208' : '216,205,190') : cl.contains('wp-bright') ? '226,232,240' : null;
+    }
+    const A = { cx: pill.x + pill.w / 2, cy: pill.y + pill.h / 2, hw: pill.w / 2, hh: pill.h / 2, r: Math.min(pill.h, pill.w) / 2 };
+    const B = { cx: card.x + card.w / 2, cy: card.y + card.h / 2, hw: card.w / 2, hh: card.h / 2, r: Math.min(card.r, card.h / 2) };
+    const st = 2; const M = 46;
+    const x0 = pill.x - M; const y0 = pill.y - M; const nx = Math.ceil((pill.w + 2 * M) / st) + 1; const ny = Math.ceil((pill.h + 2 * M) / st) + 1;
+    const x1 = x0 + (nx - 1) * st; const y1 = y0 + (ny - 1) * st;
+    const path = contour(A, B, k, x0, y0, nx, ny, st);
+    const own = new Path2D(); let first = true;
+    const pt = (x, y, ux, uy) => {
+      let e = 0;
+      if (x > x0 - 4 && x < x1 + 4 && y > y0 - 4 && y < y1 + 4) e = 2.3 * smooth(0.15, 1.6, -melt(x, y, A, B, k));
+      if (first) own.moveTo(x + ux * e, y + uy * e); else own.lineTo(x + ux * e, y + uy * e);
+      first = false;
+    };
+    const l = card.x; const t = card.y; const r = card.x + card.w; const b = card.y + card.h; const R = B.r; const S = 3;
+    const arc = (ox, oy, a0) => { for (let i = 0; i <= 14; i++) { const a = a0 + (i / 14) * Math.PI / 2; const ux = Math.cos(a); const uy = Math.sin(a); pt(ox + R * ux, oy + R * uy, -ux, -uy); } };
+    for (let x = l + R; x < r - R; x += S) pt(x, t, 0, 1);
+    arc(r - R, t + R, -Math.PI / 2);
+    for (let y = t + R; y < b - R; y += S) pt(r, y, -1, 0);
+    arc(r - R, b - R, 0);
+    for (let x = r - R; x > l + R; x -= S) pt(x, b, 0, -1);
+    arc(l + R, b - R, Math.PI / 2);
+    for (let y = b - R; y > t + R; y -= S) pt(l, y, 1, 0);
+    arc(l + R, t + R, Math.PI);
+    own.closePath();
+    const dpr = window.devicePixelRatio || 1;
+    const X = Math.floor(x0 - 40); const Y = Math.floor(y0 - 16); const W = Math.ceil((x1 + 40 - X) / 64) * 64; const Hh = Math.ceil((y1 + 62 - Y) / 32) * 32;
+    if (W > dcW || Hh > dcH || dc.width !== Math.round(dcW * dpr)) {
+      dcW = Math.max(dcW, W); dcH = Math.max(dcH, Hh);
+      dc.width = Math.round(dcW * dpr); dc.height = Math.round(dcH * dpr); dc.style.width = `${dcW}px`; dc.style.height = `${dcH}px`;
+    }
+    dc.style.transform = `translate3d(${X}px, ${Y}px, 0)`; dc.style.visibility = 'visible';
+    const c = dx2; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, dc.width, dc.height); c.setTransform(dpr, 0, 0, dpr, -X * dpr, -Y * dpr);
+    const frame = () => { const f = new Path2D(); f.rect(X, Y, dcW, dcH); return f; };
+    c.save();
+    if (shade > 0.01) {
+      c.save();
+      const outside = frame(); outside.addPath(path); c.clip(outside, 'evenodd');
+      const body = new Path2D(); body.roundRect(pill.x, pill.y, pill.w, pill.h, A.r);
+      c.globalAlpha = shade; const FAR = 20000;
+      for (let i = mat.shadows.length - 1; i >= 0; i--) {
+        const q = mat.shadows[i]; if (q.inset) continue;
+        c.save(); c.shadowColor = q.color; c.shadowBlur = q.blur * dpr; c.shadowOffsetX = (q.x + FAR) * dpr; c.shadowOffsetY = q.y * dpr;
+        c.translate(-FAR, 0); c.fillStyle = '#000'; c.fill(body); c.restore();
+      }
+      c.restore();
+    }
+    const win = new Path2D(); win.rect(x0 + st, y0 + st, x1 - x0 - 2 * st, y1 - y0 - 2 * st); c.clip(win);
+    const hi = mat.hi; // the drop's own top light comes in as it lets go: the neck stays the card's plain colour
+    mat.hi = { ...hi, stops: hi.stops.map(([at, al]) => [at, al * own1]), glow: hi.glow ? { ...hi.glow, stops: hi.glow.stops.map(([at, al]) => [at, al * own1]) } : hi.glow };
+    skin(c, path, { minX: pill.x, maxX: pill.x + pill.w, minY: pill.y, maxY: pill.y + pill.h }, { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, frame, [], null,
+      host && own1 < 0.995 ? { m: host, b: { minX: l, minY: t, maxX: r, maxY: b }, a: 1 - own1 } : null);
+    mat.hi = hi;
+    if (ground) {
+      const up = A.cy < B.cy; const oy = Math.max(card.y - A.cy, A.cy - (card.y + card.h)); const ox = Math.max(card.x - A.cx, A.cx - (card.x + card.w)); const side = ox > oy;
+      const g = side ? c.createLinearGradient(x0, 0, x1, 0) : c.createLinearGradient(0, y0, 0, y1);
+      const qx = Math.max(card.x + 1, Math.min(card.x + card.w - 1, A.cx)); const qy = up ? Math.max(A.cy, card.y + 1) : Math.min(A.cy, card.y + card.h - 1);
+      for (let i = 0; i <= 12; i++) { const f = i / 12; const a = side ? castAt(x0 + (x1 - x0) * f, qy, card) : castAt(qx, y0 + (y1 - y0) * f, card); g.addColorStop(f, `rgba(${ground},${smooth(0.004, 0.09, a).toFixed(3)})`); }
+      c.globalCompositeOperation = 'destination-over'; c.fillStyle = g; c.fill(path);
+    }
+    c.restore();
+    c.save(); c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; c.fill(own); c.restore(); // the card keeps its own surface: cut it out once, so the seam has a single soft edge
+  }
+  function dropHide() { cast = null; if (dc) dc.style.visibility = 'hidden'; }
+
   function flush() {
     queued = false;
     const next = new Set(); let dim = false;
@@ -14721,7 +14698,7 @@ function createLiquidField() {
     setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { if (!wall.on) warmWall(); }), 900);
     window.__liquid = { state: () => [...specs.keys()], shapes: () => [...specs.entries()].map(([k, s]) => ({ k, A: s.A, B: s.B, floor: s.floor, conn: s.conn, tau: s.tau, wob: s.wob })) }; // read by the recording scripts
   }
-  return { tear, merge, end, endAll, step, show, active, merging, wallShow, wallStep, wallEnd };
+  return { tear, merge, end, endAll, step, show, active, merging, wallShow, wallStep, wallEnd, dropPaint, dropHide };
 }
 
 // A tear is ONE spring: the fusion spring itself, underdamped on the selected preset. Its overshoot past "apart" is the
@@ -24561,13 +24538,11 @@ function initTerminalIsland({ H, services, apis }) {
     const tlExpandedBodyEl = $('tlFusionExpandedBody');
     const rightExpandedBodyEl = $('rightFusionExpandedBody');
     const windowsLayerEl = $('terminalWindowsLayer');
-    const winListPanelEl = $('termPanelWindowList');
     const midFusedEl = $('midFusedIsland');
     const termLeftFusedEl = $('termLeftFusedIsland');
     const rightFusedEl = $('rightFusedIsland');
     const rightTearHintEl = $('rightDragTearHint');
 
-    H.observePanelHeight(dockExpandedBodyEl, 176);
     H.observePanelHeight(midExpandedBodyEl, 222);
     H.observePanelHeight(tlExpandedBodyEl, 222);
     H.observePanelHeight(rightExpandedBodyEl, 222);
@@ -24597,7 +24572,6 @@ function initTerminalIsland({ H, services, apis }) {
       rightFocus: 'sys', // 'sys' | 'term'
       rightFusionPane: 'sys', // 'sys' | 'ime' | 'mail'
       tlFusionMode: 'music', // 'music' | 'heatmap' | 'clipboard' | 'shelf'
-      termTab: 'common', // 'common' | 'fav'
       favoriteCommands: services.terminal.createInitialFavorites(),
       peeking: false,
       springPreset: H.state.springPreset || 'apple',
@@ -24634,49 +24608,11 @@ function initTerminalIsland({ H, services, apis }) {
       };
     }
 
-    function renderQuickCommandChipList(targetEl, list, { allowDelete = false, maxCount = list.length } = {}) {
-      if (!targetEl) return;
-      const items = list.slice(0, maxCount);
-      if (!items.length) {
-        targetEl.innerHTML = '<div class="col-span-2 text-[10.5px] text-slate-400/85 py-2 text-center">暂无收藏指令 · 请在上方手动输入并收藏</div>';
-        return;
-      }
-      targetEl.innerHTML = items.map((item) => `
-        <div class="term-cmd-chip" data-run-cmd="${escapeHtml(item.cmd)}" title="点击呼出终端并执行：${escapeHtml(item.cmd)}">
-          <div class="min-w-0 flex-1">
-            <div class="text-[11px] font-medium text-slate-100 truncate">${escapeHtml(item.label || item.cmd)}</div>
-            <div class="mono text-[9.5px] text-sky-300/85 truncate">${escapeHtml(item.cmd)}</div>
-          </div>
-          ${allowDelete
-            ? `<button type="button" data-del-fav="${escapeHtml(item.id)}" class="w-4 h-4 rounded text-slate-400 hover:text-rose-300 hover:bg-white/10 flex items-center justify-center shrink-0 cursor-pointer" title="移除收藏">×</button>`
-            : '<span class="mono text-[9.5px] text-slate-400 shrink-0">↵</span>'}
-        </div>
-      `).join('');
-    }
-
-    function renderTerminalCommandViews() {
-      const isCommon = state.termTab === 'common';
-      $('btnTermTabCommon')?.classList.toggle('bg-white/15', isCommon);
-      $('btnTermTabCommon')?.classList.toggle('text-white', isCommon);
-      $('btnTermTabCommon')?.classList.toggle('text-slate-400', !isCommon);
-      $('btnTermTabCommon')?.setAttribute('aria-selected', isCommon ? 'true' : 'false');
-
-      $('btnTermTabFav')?.classList.toggle('bg-white/15', !isCommon);
-      $('btnTermTabFav')?.classList.toggle('text-white', !isCommon);
-      $('btnTermTabFav')?.classList.toggle('text-slate-400', isCommon);
-      $('btnTermTabFav')?.setAttribute('aria-selected', !isCommon ? 'true' : 'false');
-
-      $('termCmdCommonPane')?.classList.toggle('hidden', !isCommon);
-      $('termCmdFavPane')?.classList.toggle('hidden', isCommon);
-      $('termCmdFavPane')?.classList.toggle('flex', !isCommon);
-
-      renderQuickCommandChipList($('termCmdCommonPane'), COMMON_COMMANDS);
-      renderQuickCommandChipList($('termFavList'), state.favoriteCommands, { allowDelete: true });
-
-      const combinedQuick = [...state.favoriteCommands.slice(0, 2), ...COMMON_COMMANDS].slice(0, 4);
-      renderQuickCommandChipList($('midExpQuickCmdList'), combinedQuick, { maxCount: 4 });
-      renderQuickCommandChipList($('rightExpQuickCmdList'), combinedQuick, { maxCount: 4 });
-      renderQuickCommandChipList($('tlExpQuickCmdList'), combinedQuick, { maxCount: 4 });
+    function renderTerminalCommandViews() { // Round 66: the island's own row is drawn by `line`; the fused cards get the first four
+      line.refresh();
+      const list = [...state.favoriteCommands, ...COMMON_COMMANDS].slice(0, 5);
+      const html = list.map((c) => `<button type="button" class="tl-chip" data-run-cmd="${escapeHtml(c.cmd)}" title="${escapeHtml(c.label || c.cmd)}">${escapeHtml(c.cmd)}</button>`).join('');
+      ['midExpQuickCmdList', 'rightExpQuickCmdList', 'tlExpQuickCmdList'].forEach((id) => { const el = $(id); if (el) el.innerHTML = html; });
     }
 
     const stateListeners = new Set();
@@ -24724,6 +24660,752 @@ function initTerminalIsland({ H, services, apis }) {
     };
 
     const kickSpring = H.kickSpring;
+
+    /* =====================================================================
+       Round 66 · the command line. The pill's own row is the input: one prompt and one cursor travel from the
+       closed pill into the open card on the island's spring. Commands run here, their results stay here as short rows;
+       a row can be pulled out by hand (drop → window). Long jobs go to the task island, full-screen programs to a window.
+       ===================================================================== */
+    const line = (() => {
+      const HEAD = 54; const FACE_X = 30; const OPEN_X = 39; const MAX_REC = 4;
+      const inputEl = $('termLineInput'); const boxEl = $('termLineBox'); const ghostEl = $('termGhost');
+      const caretEl = $('termCaret'); const promptEl = $('termPrompt'); const faceEl = $('termFace'); const faceSumEl = $('termFaceSum');
+      const chipsEl = $('termChips'); const logEl = $('termLog'); const footEl = $('termFoot'); const dropEl = $('termDrop');
+      const MONO = "ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace";
+      const ctx2d = document.createElement('canvas').getContext('2d');
+      const widthOf = (txt, px) => { ctx2d.font = `400 ${px}px ${MONO}`; return ctx2d.measureText(txt).width; };
+      const CHEV = '<span class="tl-prompt"><svg class="tl-chev" aria-hidden="true" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 3 8 8 2 13"/></svg></span>';
+      const ICO = {
+        star: '<svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/></svg>',
+        stop: '<svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.6"/></svg>',
+        again: '<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.2"/><path d="M20 4.5V11h-6.5"/></svg>',
+        out: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-8.5 8.5"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>'
+      };
+      const T = (ms, calm) => window.springT(ms, calm);
+      const sumHtml = (sum) => (sum ? `${sum[0] ? `<b>${escapeHtml(sum[0])}</b>` : ''}${sum[1] ? `<span>${escapeHtml(sum[1])}</span>` : ''}` : '');
+
+      // Round 67: words never pop. The old ones fade where they stand, the new ones come in beside them.
+      const calmly = () => state.dockExpanded && termDockSpring.p > 0.6 && !prefersReducedMotion;
+      function swap(el, html, live, { dx = 0, dy = 0, kids = false, ms = 300 } = {}) {
+        const host = el.offsetParent;
+        el._was?.remove(); el._was = null;
+        if (live && host && el.innerHTML) {
+          const c = el.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach((q) => q.removeAttribute('id')); c.setAttribute('aria-hidden', 'true');
+          const o = Number(getComputedStyle(el).opacity) || 0;
+          c.style.cssText = `position:absolute;left:${el.offsetLeft}px;right:auto;top:${el.offsetTop}px;width:${Math.ceil(el.offsetWidth) + 1}px;height:${el.offsetHeight}px;margin:0;pointer-events:none;transition:none`;
+          host.appendChild(c); el._was = c;
+          window.hbAnimate(c, [{ opacity: o, translate: '0px 0px' }, { opacity: 0, translate: `${-dx * 0.6}px ${-dy}px` }], T(150, true)).onfinish = () => { c.remove(); if (el._was === c) el._was = null; };
+        }
+        el.innerHTML = html;
+        if (!live || !html) return;
+        for (const q of kids ? el.children : [el]) {
+          if (kids) q.style.display = 'inline-block';
+          window.hbCancel(q, { props: ['opacity', 'translate'] });
+          window.hbAnimate(q, [{ opacity: 0, translate: `${dx}px ${dy}px` }, { opacity: 1, translate: '0px 0px' }], T(ms));
+        }
+      }
+      const isSec = (sum) => Boolean(sum && sum[1] === '秒');
+
+      let cwd = '~/linux-dock';
+      let records = []; let seq = 0; let histAt = -1; let draft = '';
+      const history = ['npm test', 'df -h /', 'git status'];
+
+      /* ---------- the row itself: per-frame geometry ---------- */
+      const caret = { p: 0, v: 0, target: 0, active: false };   // width typed so far
+      const face = { txt: cwd, want: cwd, w: 0, max: 160, sum: null, seen: true, busy: 0 };
+      const wipe = { p: 0, v: 0, target: 0, active: false };    // the closed pill's cursor: rubs the old text out, writes the new one
+      // one spring for everything a changed list moves: the card's lower edge, the rows below, the block that grows or folds (r: 1 → 0)
+      // outs: a result block whose drawn length differs from its place (e < 0 still opening, e > 0 still closing the difference); shut: blocks folding away
+      const flow = { r: 0, v: 0, active: false, from: 176, to: 176, rows: [], outs: [], shut: [], was: null };
+      const cardH = () => flow.to + (flow.from - flow.to) * flow.r;
+      const OUT_GAP = 8;
+      function paintFlow() {
+        const r = flow.r;
+        for (const q of flow.rows) q.el.style.transform = Math.abs(q.d * r) < 0.01 ? '' : `translate3d(0px, ${(q.d * r).toFixed(2)}px, 0px)`;
+        for (const q of flow.outs) { const c = q.e < 0 ? Math.min(-q.e, -q.e * r) : Math.min(q.e, q.e * (1 - r)); q.el.style.clipPath = c <= 0.05 ? '' : `inset(0 0 ${c.toFixed(2)}px 0 round 12px)`;
+          if (q.fresh) q.el.style.opacity = Math.max(0, Math.min(1, (q.lh - c - 3) / 20)).toFixed(3); } // no dark sliver at the start either
+        for (const q of flow.shut) { q.el.style.clipPath = `inset(0 0 ${Math.max(0, q.h - q.vis * Math.min(1, r)).toFixed(2)}px 0 round 12px)`; q.el.style.opacity = Math.min(q.o, smoothstep(0.02, 0.36, r)).toFixed(3); } // no dark sliver at the end
+      }
+      const freeOut = (el) => { el.style.clipPath = el.style.height = el.style.marginBottom = el.style.opacity = el.style.transition = ''; };
+      function flowEnd() { flow.r = 0; flow.v = 0; flow.active = false; paintFlow(); flow.outs.forEach((q) => freeOut(q.el)); flow.shut.forEach((q) => q.el.remove()); flow.rows = []; flow.outs = []; flow.shut = []; }
+      let solidUntil = 0; let last = {};
+      const put = (el, key, prop, val) => { if (last[key] !== val) { last[key] = val; el.style[prop] = val; } };
+      const faceMax = () => {
+        const w = Math.max(40, termWidthSpring.target) - 2;
+        if (w < LAYOUT_TOKENS.TERM_NARROW_THRESHOLD - 2) return 0;
+        const room = w - FACE_X - 14 - 8 - (face.sum ? face.sumW + 12 : 0);
+        return room < 26 ? 0 : room;
+      };
+      const faceW = () => Math.min(face.w, face.max);
+      function measureFace() {
+        face.w = Math.ceil(widthOf(face.txt, 12)); face.max = faceMax();
+        const mw = `${Math.max(0, Math.floor(face.max))}px`; put(faceEl, 'fmw', 'maxWidth', mw);
+      }
+      function draw(dp, k, pillW, expW) {
+        const w = pillW - 2;
+        if (face.max !== faceMax()) { measureFace(); if (!wipe.active) wipe.p = wipe.target = faceW(); }
+        const bare = face.max === 0;                    // no room for the words: prompt + cursor (+ the number)
+        const num = bare && face.sum && w >= 76;
+        const px0 = bare && !num ? (w - 17) / 2 : 14; const px = px0 + (18 - px0) * dp;
+        const y = 19 + 8 * dp;
+        const cx0 = bare ? px0 + 15 : FACE_X + wipe.p + 5;
+        const cx = cx0 + (OPEN_X - 1 + caret.p - cx0) * dp;
+        const cs = 0.64 + 0.36 * dp;
+        const out = 1 - smoothstep(0.04, 0.5, k); const into = smoothstep(0.42, 0.9, k); const hint = smoothstep(0.9, 1, k);
+        const fx = FACE_X + (OPEN_X - FACE_X) * dp;
+        put(promptEl, 'pt', 'transform', `translate3d(${px.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${(1 + 0.12 * dp).toFixed(3)})`);
+        put(faceEl, 'ft', 'transform', `translate3d(${fx.toFixed(2)}px, ${y.toFixed(2)}px, 0)`);
+        put(ghostEl, 'gh', 'opacity', hint.toFixed(3));
+        put(faceEl, 'fo', 'opacity', (bare ? 0 : out).toFixed(3));
+        put(faceEl, 'fc', 'clipPath', wipe.active || dp > 0.002 ? `inset(0 calc(100% - ${Math.max(0, cx - 4 - fx).toFixed(1)}px) 0 0)` : 'none');
+        put(faceSumEl, 'so', 'opacity', (bare && !num ? 0 : out).toFixed(3));
+        put(faceSumEl, 'st', 'transform', `translate3d(${(6 * (1 - out)).toFixed(2)}px, 0, 0)`);
+        put(boxEl, 'bw', 'width', `${Math.round(expW - 2 - OPEN_X - 50)}px`);
+        put(boxEl, 'bt', 'transform', `translate3d(${OPEN_X}px, ${y.toFixed(2)}px, 0)`);
+        put(boxEl, 'bo', 'opacity', into.toFixed(3));
+        put(boxEl, 'bv', 'visibility', state.dockExpanded || into > 0.004 ? 'visible' : 'hidden'); // there from the first frame: it takes the keyboard at once
+        put(caretEl, 'co', 'opacity', num ? dp.toFixed(3) : '1'); // too narrow for the words: the number stands alone
+        put(caretEl, 'ct', 'transform', `translate3d(${cx.toFixed(2)}px, ${y.toFixed(2)}px, 0) scaleY(${cs.toFixed(3)})`);
+      }
+      const solid = (ms = 520) => { solidUntil = performance.now() + ms; caretEl.classList.add('is-solid'); clearTimeout(solid.t); solid.t = setTimeout(() => { if (performance.now() >= solidUntil - 20) caretEl.classList.remove('is-solid'); }, ms); };
+      const glide = (sp, dt, om) => { // critically damped: quick, never past the letter
+        if (!sp.active) return false;
+        const n = Math.max(1, Math.ceil(dt / 0.004)); const h = dt / n;
+        for (let i = 0; i < n; i++) { sp.v += (-om * om * (sp.p - sp.target) - 2 * om * sp.v) * h; sp.p += sp.v * h; }
+        if (Math.abs(sp.p - sp.target) < 0.1 && Math.abs(sp.v) < 4) { sp.p = sp.target; sp.v = 0; sp.active = false; }
+        return sp.active;
+      };
+      const go = (sp, to) => { if (prefersReducedMotion) { sp.p = sp.target = to; sp.v = 0; sp.active = false; renderRightTerminalGroup(); return; } sp.target = to; sp.active = true; H.kickPhysics(); };
+      function step(dt, prof) {
+        dt = Math.min(0.032, dt);
+        const sc = prof.speedScale || 1;
+        glide(caret, dt, sweep.on ? 40 : 74);
+        if (sweep.on) paintSweep();
+        if (chips.active) stepChips(dt, sc);
+        if (glide(wipe, dt, 34 * sc) === false && face.want !== face.txt && wipe.p <= 0.2) { // rubbed out: write the next one
+          face.txt = face.want; faceEl.textContent = face.txt; measureFace(); wipe.target = faceW(); wipe.active = wipe.target > 0.5;
+        }
+        if (flow.active) {
+          const K = prof.heightStiffness; const C = 2 * Math.sqrt(K) * prof.heightDampingRatio; const n = Math.max(1, Math.ceil(dt / 0.004)); const h = dt / n;
+          for (let i = 0; i < n; i++) { flow.v += (-K * flow.r - C * flow.v) * h; flow.r += flow.v * h; }
+          if (Math.abs(flow.r) < 0.0012 && Math.abs(flow.v) < 0.01) flowEnd(); else paintFlow();
+        }
+        const d = stepDrop(dt, prof);
+        return active() || d;
+      }
+      const active = () => caret.active || wipe.active || flow.active || chips.active || Boolean(drop);
+
+      /* ---------- closed pill: what it says ---------- */
+      let faceTimer = 0;
+      function setFace(txt, sum, { quiet = false } = {}) {
+        const shown = termDockSpring.p < 0.3 && !state.activeMerge && !prefersReducedMotion && !quiet;
+        const key = JSON.stringify(sum);
+        if (key !== face.key) {
+          const tick = isSec(sum) && isSec(face.sum); // the seconds count on in place
+          if (shown && !tick) swap(faceSumEl, sumHtml(sum), true, { dx: 7, kids: true }); else faceSumEl.innerHTML = sumHtml(sum);
+          face.key = key; face.sum = sum;
+          faceSumEl.classList.toggle('is-err', Boolean(sum?.[2]) && !face.seen);
+          face.sumW = sum ? faceSumEl.offsetWidth : 0;
+          for (const el of faceSumEl.children) el.style.display = 'inline-block';
+        }
+        termEl.classList.toggle('has-err', Boolean(sum?.[2]) && !face.seen);
+        clearTimeout(faceTimer);
+        if (txt === face.want && txt === face.txt) { measureFace(); if (wipe.target !== faceW()) go(wipe, faceW()); }
+        else {
+          face.want = txt;
+          if (shown) { solid(700); go(wipe, 0); } else { face.txt = txt; faceEl.textContent = txt; measureFace(); wipe.p = wipe.target = faceW(); wipe.v = 0; wipe.active = false; }
+        }
+        if (sum && !face.busy) faceTimer = setTimeout(() => { if (!face.busy) { face.seen = true; setFace(cwd, null); paintCaps(); } }, 5 * 60 * 1000); // an old result says nothing: back to the path
+        paintCaps();
+        if (!termDockSpring.active) renderRightTerminalGroup();
+      }
+      const busy = (d) => { face.busy = Math.max(0, face.busy + d); caretEl.classList.toggle('is-busy', face.busy > 0); };
+
+      /* ---------- open: the input ---------- */
+      let boxFrame = 0;
+      const boxW = () => parseFloat(last.bw) || 300;
+      function syncCaret() {
+        const v = inputEl.value; const at = inputEl.selectionDirection === 'backward' ? inputEl.selectionStart : inputEl.selectionEnd;
+        const full = boxW(); const sl = inputEl.scrollLeft; const w = widthOf(v, 15);
+        const x = Math.max(0, Math.min(full - 1, widthOf(v.slice(0, at ?? v.length), 15) - sl));
+        if (sweep.on && v !== sweep.v) endSweep();
+        if (Math.abs(x - caret.target) > 0.2) { solid(); go(caret, x); }
+        inputEl.classList.toggle('is-l', sl > 1); inputEl.classList.toggle('is-r', w - sl > full + 1); // more of it on that side
+        syncGhost(at); syncFull(v, at ?? v.length, w > full - 2);
+      }
+      const words = () => [...history].reverse().concat(state.favoriteCommands.map((f) => f.cmd), COMMON_COMMANDS.map((c) => c.cmd), ['git log', 'proxy status', 'proxy off', 'ping archlinux.org', 'journalctl -n 60', 'free -h', 'uptime', 'whoami', 'clear', 'help']);
+      const ghostFor = (v) => (v.trim() ? words().find((w) => w.length > v.length && w.startsWith(v)) || '' : '');
+      const [ghostPad, ghostTxt] = ghostEl.children;
+      const ghost = { g: '', x: 0, hint: true };
+      function fadeOff(cls, txt, x, { o = 1, dy = 0, ms = 130, late = 0 } = {}) { // a copy of the words that are leaving, where they stood
+        ghostEl.querySelector(`.tl-off.${cls}`)?.remove();
+        const s = document.createElement('b'); s.className = `tl-off ${cls}`; s.textContent = txt; s.style.left = `${x.toFixed(2)}px`; ghostEl.appendChild(s);
+        window.hbAnimate(s, [{ opacity: o, translate: '0px 0px' }, { opacity: 0, translate: `0px ${dy}px` }], { ...T(ms, true), delay: late, fill: 'backwards' }).onfinish = () => s.remove();
+        return s;
+      }
+      function syncGhost(at) {
+        const v = inputEl.value; const g = at === v.length && !inputEl.scrollLeft && !composing ? ghostFor(v) : '';
+        const hint = !v && !composing; const rest = g ? g.slice(v.length) : hint ? '输入指令' : '';
+        const old = ghostTxt.textContent; const same = g && g === ghost.g; // the same word going on: its letters already stand where they belong
+        const soft = calmly() && !same && !sweep.on && (rest !== old || hint !== ghost.hint);
+        if (soft && old) fadeOff(ghost.hint ? 'is-hint' : 'is-dim', old, ghost.hint ? 8 : ghost.x, { o: Number(getComputedStyle(ghostTxt).opacity) || 0, ms: ghost.hint ? 70 : 110 });
+        const pad = g ? v : ''; if (ghostPad.textContent !== pad) ghostPad.textContent = pad;
+        if (old !== rest) ghostTxt.textContent = rest;
+        ghostEl.classList.toggle('is-hint', hint); ghostEl.classList.toggle('is-r', Boolean(g) && widthOf(g, 15) > boxW());
+        ghost.g = g; ghost.x = widthOf(v, 15); ghost.hint = hint;
+        if (soft && rest) { window.hbCancel(ghostTxt, { props: ['opacity'] }); window.hbAnimate(ghostTxt, [{ opacity: 0 }, { opacity: 0.72 }], { ...T(190, true), delay: window.springD(hint ? 70 + hintLate : 30), fill: 'backwards' }); }
+        else if (!same) window.hbCancel(ghostTxt, { props: ['opacity'] });
+      }
+      let composing = false; let hintLate = 0;
+      // taking the suggestion: the cursor runs along it and the grey letters turn to ink behind it
+      const sweep = { on: false, v: '', el: null };
+      function paintSweep() {
+        const x = caret.p + 1; const w = boxW();
+        inputEl.style.clipPath = `inset(0 ${Math.max(0, w - x).toFixed(1)}px 0 0)`; sweep.el.style.clipPath = `inset(0 0 0 ${Math.max(0, x - sweep.x).toFixed(1)}px)`;
+        if (!caret.active) endSweep();
+      }
+      function endSweep() { sweep.on = false; inputEl.style.clipPath = ''; sweep.el?.remove(); sweep.el = null; }
+      function accept(g) {
+        const v0 = inputEl.value; const x0 = widthOf(v0, 15);
+        if (!calmly() || widthOf(g, 15) > boxW() - 4) { setInput(g); return; }
+        const o = Number(getComputedStyle(ghostTxt).opacity) || 0;
+        endSweep(); sweep.on = true; sweep.v = g; sweep.x = x0;
+        const s = document.createElement('b'); s.className = 'tl-off is-dim'; s.textContent = g.slice(v0.length); s.style.left = `${x0.toFixed(2)}px`; s.style.opacity = o; sweep.el = s; ghostEl.appendChild(s);
+        setInput(g); paintSweep();
+      }
+      function setInput(v, { roll = 0, off = false } = {}) { // roll: the history turning under the cursor; off: the words are wiped away
+        const v0 = inputEl.value; const live = calmly() && v0 !== v;
+        if (live && v0 && (roll || off)) fadeOff('is-ink', v0, -inputEl.scrollLeft, { dy: -roll * 9, ms: 130 });
+        inputEl.value = v; inputEl.setSelectionRange(v.length, v.length);
+        if (widthOf(v, 15) > boxW() - 2) inputEl.scrollLeft = 1e6;
+        if (live && roll && v) window.hbAnimate(inputEl, [{ opacity: 0, translate: `0px ${roll * 9}px` }, { opacity: 1, translate: '0px 0px' }], T(210));
+        syncCaret(); paintChips();
+      }
+
+      /* ---------- a command longer than the row: the whole of it stands below, in place of the suggestions ---------- */
+      const fullEl = document.createElement('div'); fullEl.className = 'tl-full'; fullEl.innerHTML = '<span></span><i></i><span></span>'; fullEl.title = ''; chipsEl.appendChild(fullEl);
+      const full = { on: false, h: 27, key: '' };
+      function syncFull(v, at, want) {
+        const key = want ? `${at}|${v}` : ''; if (key === full.key) return; full.key = key;
+        const [a, mark, b] = fullEl.children;
+        if (want) { a.textContent = v.slice(0, at); b.textContent = v.slice(at); }
+        if (want !== full.on) {
+          full.on = want; chipsEl.classList.toggle('has-full', want); paintChips();
+          if (calmly()) window.hbAnimate(fullEl, [{ opacity: want ? 0 : 1 }, { opacity: want ? 1 : 0 }], { ...T(want ? 220 : 110, true), delay: want ? window.springD(60) : 0, fill: 'both' }); else { window.hbCancel(fullEl); }
+        }
+        const h = want ? Math.max(27, fullEl.offsetHeight) : 27;
+        if (want) { const y = mark.offsetTop; if (y < fullEl.scrollTop + 4) fullEl.scrollTop = y - 8; else if (y > fullEl.scrollTop + fullEl.clientHeight - 24) fullEl.scrollTop = y - fullEl.clientHeight + 28; }
+        if (h !== full.h) { full.h = h; const set = () => { chipsEl.style.height = `${h}px`; }; if (state.dockExpanded) reflow(set); else set(); }
+      }
+      function reveal(i) { // bring that letter into the row's view
+        const x = widthOf(inputEl.value.slice(0, i), 15); const w = boxW();
+        if (x < inputEl.scrollLeft + 30) inputEl.scrollLeft = Math.max(0, x - 60); else if (x > inputEl.scrollLeft + w - 10) inputEl.scrollLeft = x - w + 60;
+      }
+      fullEl.addEventListener('click', (e) => {
+        e.stopPropagation(); if (!full.on) return;
+        const c = document.caretRangeFromPoint?.(e.clientX, e.clientY); if (!c || !fullEl.contains(c.startContainer)) return;
+        const i = c.startContainer.parentNode === fullEl.children[2] ? fullEl.children[0].textContent.length + c.startOffset : c.startOffset;
+        inputEl.focus({ preventScroll: true }); inputEl.setSelectionRange(i, i); reveal(i); syncCaret();
+      });
+
+      /* ---------- the suggestions: each one has its own place and its own spring ---------- */
+      const chips = { items: new Map(), active: false, key: null, late: 0 };
+      const NONE = ' ';
+      const CHIP_MAX = 200;
+      function paintChips() { // one quiet row: favourites and usual commands, narrowed by what is typed
+        const q = inputEl.value.trim().toLowerCase();
+        const seen = new Set(); const list = [];
+        for (const c of [...state.favoriteCommands, ...COMMON_COMMANDS]) {
+          if (seen.has(c.cmd)) continue; seen.add(c.cmd);
+          if (!q || c.cmd.toLowerCase().includes(q) || (c.label || '').toLowerCase().includes(q)) list.push(c);
+        }
+        const room = Math.min(LAYOUT_TOKENS.TERM_EXPANDED_MAX_W, cachedWinW - 24) - 26; const want = []; let x = 0;
+        if (!full.on) {
+          if (!list.length) want.push({ key: NONE, x: 2, w: 90 });
+          for (const c of list) { const w = Math.min(CHIP_MAX, Math.ceil(widthOf(c.cmd, 11.5)) + 21); if (x + w > room && want.length) break; want.push({ key: c.cmd, c, x, w }); x += w + 6; }
+        }
+        const key = want.map((c) => `${c.key}@${c.x}`).join('\n'); if (key === chips.key) return; chips.key = key;
+        const live = calmly(); const base = live ? window.springD(chips.late) / 1000 : 0; const stay = new Set();
+        const now = new Set(want.map((w) => w.key)); const leaving = [...chips.items].some(([k, it]) => !now.has(k) && it.o > 0.3); // the ones that go clear the way first
+        for (const w of want) {
+          stay.add(w.key);
+          let it = chips.items.get(w.key);
+          if (!it) {
+            const none = w.key === NONE; const el = document.createElement(none ? 'span' : 'button');
+            if (none) { el.className = 'tl-none'; el.textContent = '回车直接运行'; } else { el.type = 'button'; el.className = 'tl-chip'; el.dataset.runCmd = w.key; el.textContent = w.key; el.title = w.c.label && w.w < CHIP_MAX ? w.c.label : w.key; el.tabIndex = -1; el.style.width = `${w.w}px`; }
+            chipsEl.appendChild(el); it = { el, x: w.x + 9, v: 0, o: 0, ov: 0 }; chips.items.set(w.key, it); paintChip(it);
+          } else if (it.o < 0.06) { it.x = w.x + 9; it.v = 0; }
+          it.el.style.pointerEvents = '';
+          if (it.to !== 1) it.wait = base + (leaving ? window.springD(75) / 1000 : 0); else if (it.tx !== w.x) it.wait = Math.max(it.wait || 0, base + (leaving && Math.abs(it.v) < 1 ? window.springD(28) / 1000 : 0));
+          it.tx = w.x; it.to = 1;
+        }
+        for (const [k, it] of chips.items) if (!stay.has(k)) { it.to = 0; it.wait = 0; it.el.style.pointerEvents = 'none'; } // it fades where it stands
+        if (!live) { for (const [k, it] of [...chips.items]) { it.x = it.tx; it.v = 0; it.o = it.to; it.ov = 0; it.wait = 0; if (!it.to) { it.el.remove(); chips.items.delete(k); } else paintChip(it); } chips.active = false; return; }
+        chips.active = true; H.kickPhysics();
+      }
+      function paintChip(it) { it.el.style.transform = `translate3d(${it.x.toFixed(2)}px, 0px, 0px) scale(${(0.94 + 0.06 * it.o).toFixed(4)})`; it.el.style.opacity = it.o.toFixed(3); }
+      function stepChips(dt, sc) {
+        let moving = false; const n = Math.max(1, Math.ceil(dt / 0.004)); const h = dt / n;
+        for (const [k, it] of [...chips.items]) {
+          if (it.wait > 0) { it.wait -= dt; moving = true; continue; }
+          const om = 30 * sc; const oo = (it.to ? 26 : 66) * sc;
+          for (let i = 0; i < n; i++) {
+            it.v += (-om * om * (it.x - it.tx) - 2 * om * it.v) * h; it.x += it.v * h;
+            it.ov += (-oo * oo * (it.o - it.to) - 2 * oo * it.ov) * h; it.o += it.ov * h;
+          }
+          const still = Math.abs(it.x - it.tx) < 0.05 && Math.abs(it.v) < 2 && Math.abs(it.o - it.to) < 0.004;
+          if (still) { it.x = it.tx; it.v = 0; it.o = it.to; it.ov = 0; } else moving = true;
+          if (still && !it.to) { it.el.remove(); chips.items.delete(k); } else paintChip(it);
+        }
+        chips.active = moving;
+      }
+
+      /* ---------- the log ---------- */
+      const recEl = (r) => logEl.querySelector(`.tl-rec[data-id="${r.id}"]:not(.is-gone)`);
+      const isFav = (cmd) => state.favoriteCommands.some((f) => f.cmd === cmd);
+      const MAX_LINES = 400;
+      const sumOf = (r) => (r.state !== 'run' ? sumHtml(r.sum) : r.job > 0 ? sumHtml(['', '在任务岛里']) : r.sec ? sumHtml([String(r.sec), '秒']) : r.again && !r.late ? sumHtml(r.sum) : '<i class="tl-busy"></i>');
+      const errOf = (r) => Boolean(r.sum?.[2]) && (r.state !== 'run' || (r.again && !r.late));
+      function rowHtml(r) {
+        return `<div class="tl-row">${CHEV}<span class="tl-cmd">${escapeHtml(r.cmd)}</span><span class="tl-acts">
+            <button type="button" class="tl-act${isFav(r.cmd) ? ' is-on' : ''}" data-act="fav" title="收藏" tabindex="-1">${ICO.star}</button>
+            <button type="button" class="tl-act" data-act="again" title="再跑一次" tabindex="-1">${ICO.again}</button>
+            <button type="button" class="tl-act" data-act="out" title="拿出来变成窗口" tabindex="-1">${ICO.out}</button>
+            <button type="button" class="tl-act tl-stop" data-act="stop" title="停下 · Ctrl + C" tabindex="-1">${ICO.stop}</button></span><span class="tl-sum${errOf(r) ? ' is-err' : ''}">${sumOf(r)}</span></div>`;
+      }
+      function paintSum(r, live, how = { dx: 8 }) { // the word at the end of the row
+        const el = recEl(r); if (!el) return; const e = el.querySelector('.tl-row > .tl-sum'); const html = sumOf(r); const err = errOf(r);
+        if (e._h === html && e.classList.contains('is-err') === err && !how.tick) return;
+        if (how.plain) e.innerHTML = html; else swap(e, html, live, how);
+        e._h = html; e.classList.toggle('is-err', err);
+      }
+      const isCut = (r) => { const c = recEl(r)?.querySelector('.tl-cmd'); return Boolean(c) && widthOf(r.cmd, 12.5) > c.clientWidth + 1; }; // the row cannot show the whole command
+      const linesOf = (r) => (r.lines.length > MAX_LINES ? [`<span class="text-slate-400">前面还有 ${r.lines.length - MAX_LINES} 行</span>`, ...r.lines.slice(-MAX_LINES)] : r.lines);
+      function setKids(box, lines, live, from = 0) { // line by line: what has not changed is not touched
+        const kids = [...box.children]; let n = 0;
+        lines.forEach((h, i) => {
+          let d = kids[i];
+          if (!d) { d = document.createElement('div'); d._h = h; d.innerHTML = h; box.appendChild(d); if (live && n < 9) window.hbAnimate(d, [{ opacity: 0, transform: 'translate3d(0px, 9px, 0px)' }, { opacity: 1, transform: 'translate3d(0px, 0px, 0px)' }], { ...T(300, true), delay: window.springD(from + n++ * 28), fill: 'backwards' }); } else if (d._h !== h) { d._h = h; d.innerHTML = h; if (live) window.hbAnimate(d, [{ opacity: 0.35 }, { opacity: 1 }], T(260, true)); }
+        });
+        kids.slice(lines.length).forEach((d) => d.remove());
+      }
+      const longH = (sc) => { const b = sc.lastElementChild; return b && b.classList.contains('tl-lines') ? b.offsetTop - sc.firstElementChild.offsetTop + b.offsetHeight : sc.scrollHeight; }; // lines still sliding in do not count as more to read
+      const nearEnd = (sc) => sc.scrollTop + sc.clientHeight >= longH(sc) - 6;
+      function edge(sc) { const t = sc.scrollTop > 2; const b = sc.scrollTop + sc.clientHeight < longH(sc) - 2; sc.classList.toggle('is-t', t); sc.classList.toggle('is-b', b); }
+      function follow(sc, live) { // output keeps coming: stay with its last line, gliding
+        const d = longH(sc) - sc.clientHeight - sc.scrollTop; if (d <= 0) return;
+        const box = sc.lastElementChild; const y = parseFloat((box.style.translate || '0 0').split(' ')[1]) || 0; sc.scrollTop += d;
+        if (!live) return;
+        window.hbCancel(box, { props: ['translate'] }); window.hbAnimate(box, [{ translate: `0px ${Math.min(60, y + d).toFixed(2)}px` }, { translate: '0px 0px' }], T(260, true));
+      }
+      function openH() { return HEAD + (dockExpandedBodyEl.offsetHeight || 120); }
+      function fit() { flowEnd(); flow.from = flow.to = openH(); }
+      function reflow(change) { // change the list, then let every row travel from where it was, glued to the card's edge
+        const live = state.dockExpanded && termDockSpring.p > 0.05 && !prefersReducedMotion;
+        if (!live) { flowEnd(); change(false); fit(); if (state.dockExpanded) renderRightTerminalGroup(); return; }
+        const rows = () => [...logEl.querySelectorAll('.tl-rec:not(.is-gone)'), footEl];
+        const was = new Map(rows().map((el) => [el, el.getBoundingClientRect().top])); const logTop = logEl.getBoundingClientRect().top;
+        const h0 = cardH(); const r0 = Math.max(0, flow.r); const speed = flow.active ? flow.v * (flow.from - flow.to) : 0; // where the edge is, and how fast it moves
+        const outs = () => [...logEl.querySelectorAll('.tl-rec:not(.is-gone) > .tl-out')];
+        const held = new Map(flow.outs.map((q) => [q.el, q.lh + q.e * r0])); flow.shut.forEach((q) => held.set(q.el, q.vis * Math.min(1, r0)));
+        const seen = new Map(outs().map((o) => [o, held.has(o) ? held.get(o) : o.offsetHeight])); // how much of every block is drawn right now
+        flow.rows.forEach((q) => { q.el.style.transform = ''; }); flow.outs.forEach((q) => freeOut(q.el));
+        flow.rows = []; flow.outs = []; flow.shut = []; flow.was = { at: was, top: logTop };
+        change(true);
+        for (const o of outs()) {
+          const vis = seen.get(o) ?? 0;
+          if (o.classList.contains('is-leaving')) { flow.shut.push({ el: o, h: o.offsetHeight, vis, o: o.style.opacity === '' ? 1 : Number(o.style.opacity) }); continue; }
+          const lh = o.offsetHeight; const e = vis - lh; if (Math.abs(e) <= 0.5) continue;
+          const fresh = vis < 24 && e < 0; if (fresh) o.style.transition = 'none';
+          flow.outs.push({ el: o, lh, e, fresh }); if (e > 0) { o.style.height = `${vis}px`; o.style.marginBottom = `${OUT_GAP - e}px`; } // shorter now: it keeps its length and is drawn in
+        }
+        const h1 = openH();
+        for (const el of rows()) { if (!was.has(el)) continue; const d = was.get(el) - el.getBoundingClientRect().top; if (Math.abs(d) > 0.4) flow.rows.push({ el, d }); }
+        const span = h0 - h1;
+        Object.assign(flow, { from: h0, to: h1, r: 1, v: Math.abs(span) > 12 ? Math.max(-30, Math.min(30, speed / span)) : 0, active: true, was: null });
+        if (Math.abs(span) <= 0.5) flow.from = h1;
+        paintFlow(); H.kickPhysics();
+      }
+      function fold(r, live) {
+        r.open = false; const el = recEl(r); const o = el?.querySelector('.tl-out:not(.is-leaving)'); el?.classList.remove('is-open');
+        if (!o) return;
+        if (!live) { o.remove(); return; }
+        o.classList.add('is-leaving');
+      }
+      function unfold(r, live) {
+        const el = recEl(r); if (!el) return;
+        r.open = true; let o = el.querySelector('.tl-out');
+        if (o) { // still folding away: it comes back
+          o.classList.remove('is-leaving'); const op = Number(o.style.opacity || 1); o.style.opacity = ''; if (live && op < 0.98) window.hbAnimate(o, [{ opacity: op }, { opacity: 1 }], T(160, true));
+        } else {
+          o = document.createElement('div'); o.className = 'tl-out';
+          o.innerHTML = `<div class="tl-scroll">${isCut(r) ? `<div class="tl-whole">${escapeHtml(r.cmd)}</div>` : ''}<div class="tl-lines"></div></div>`;
+          o.firstElementChild.addEventListener('scroll', (e) => edge(e.currentTarget), { passive: true });
+        }
+        const sc = o.firstElementChild; const fresh = !o.isConnected;
+        if (fresh) { setKids(sc.lastElementChild, linesOf(r), live, 60); el.appendChild(o); } else setKids(sc.lastElementChild, linesOf(r), false);
+        el.classList.add('is-open'); if (r.state === 'run' || r.feed) follow(sc, false); edge(sc);
+      }
+      function setLines(r, live) { // the block stays open; only the lines that changed are written again
+        const sc = recEl(r)?.querySelector('.tl-out:not(.is-leaving) > .tl-scroll'); if (!sc) return;
+        const end = r.got > 0 && nearEnd(sc);
+        setKids(sc.lastElementChild, linesOf(r), live);
+        const kids = sc.lastElementChild.children; for (let i = 0; i < kids.length; i++) { // not answered yet: the old line, dimmed
+          const old = r.state === 'run' && r.late && i >= r.got; const k = kids[i]; if (k.classList.contains('is-old') === old) continue;
+          k.classList.toggle('is-old', old); if (!old && live) window.hbAnimate(k, [{ opacity: 0.4 }, { opacity: 1 }], T(260, true));
+        }
+        if (end) follow(sc, live); edge(sc);
+      }
+      function dropRec(r, live) {
+        const el = recEl(r); records = records.filter((x) => x !== r); if (!el) return;
+        if (!live) { el.remove(); return; }
+        const top = flow.was?.at.has(el) ? flow.was.at.get(el) - flow.was.top : el.offsetTop;
+        el.classList.add('is-gone'); el.style.cssText = `position:absolute;left:0;right:0;top:${top.toFixed(2)}px;pointer-events:none`;
+        const a = window.hbAnimate(el, [{ opacity: 1 }, { opacity: 0 }], { ...T(160, true), fill: 'forwards' }); a.onfinish = () => el.remove();
+      }
+      function addRec(r) { const el = document.createElement('div'); el.className = `tl-rec${r.state === 'run' && (r.sec || r.job > 0) ? ' is-long' : ''}${widthOf(r.cmd, 12.5) > 270 ? ' is-wide' : ''}`; el.dataset.id = r.id; el.innerHTML = rowHtml(r); el.querySelector('.tl-row > .tl-sum')._h = sumOf(r); logEl.prepend(el); records.unshift(r); return el; }
+
+      /* ---------- running ---------- */
+      const env = () => ({
+        tty: 'zsh', windowCount: state.windows.length,
+        getProxySummary: () => apis.center?.getProxySummary?.(), toggleProxy: (on) => apis.center?.toggleProxyFromTerminal?.(on)
+      });
+      const HAND_OVER = 10; // seconds: from here on it is the task island's business
+      function run(raw, from = null) { // from: where the words come from (a chip's box), 'row' = its own row, null = the input
+        const cmd = raw.trim(); if (!cmd) return;
+        if (history[history.length - 1] !== cmd) history.push(cmd);
+        histAt = -1; draft = '';
+        if (services.bridge?.isNative) { spawnTerminalWindow(cmd); return; } // a real shell answers in its own window
+        if (/^(clear|cls)$/i.test(cmd)) { reflow((live) => records.filter((r) => r.state !== 'run').forEach((r) => dropRec(r, live))); if (!records.length) { face.seen = true; setFace(cwd, null); } return; } // what is still running stays
+        if (/^(exit|quit)$/i.test(cmd)) { setDockExpanded(false); return; }
+        const cd = cmd.match(/^cd(?:\s+(\S+))?$/);
+        if (cd) {
+          const to = (cd[1] || '~').replace(/\/+$/, '');
+          cwd = to === '~' || to === '' ? '~' : to === '..' ? (cwd.includes('/') ? cwd.replace(/\/[^/]+$/, '') : '~') : /^[~/]/.test(to) ? to : `${cwd}/${to}`;
+        }
+        const same = records.find((x) => x.cmd === cmd);
+        if (same?.state === 'run') { join(same); return; } // still at it: nothing is started twice
+        const lines = cd ? [] : services.terminal.executeShellCommand(cmd, env());
+        const about = cd ? { sum: ['', cwd], ms: 140 } : services.terminal.describe(cmd, lines, env());
+        if (about.kind === 'win') { spawnTerminalWindow(cmd, { src: (from !== 'row' && from) || (state.dockExpanded ? lineRect() : null) }); return; }
+        const r = same || { id: ++seq, cmd, open: false, sum: null, lines: [] };
+        Object.assign(r, { state: 'run', again: Boolean(same), t0: performance.now(), sec: 0, late: false, got: 0, hand: false, job: 0, kind: about.kind, next: lines, goal: about.sum, feed: about.feed, timers: [] });
+        if (same) join(same); else addRecAnimated(r, from === 'row' ? null : from); // the same command again: its own row answers anew
+        busy(1); face.seen = true;
+        setFace(cmd, same && face.want === cmd ? face.sum : null, { quiet: state.dockExpanded });
+        const at = (ms, fn) => r.timers.push(setTimeout(fn, ms));
+        at(320, () => { // it takes its time: now the old answer steps back
+          r.late = true; if (!r.again) { paintCaps(); return; }
+          paintSum(r, state.dockExpanded, {}); setLines(r, true); if (!state.dockExpanded && face.want === cmd) setFace(cmd, null); paintCaps();
+        });
+        r.timers.push(setInterval(() => tick(r), 250));
+        const ms = about.ms;
+        if (about.steps) lines.forEach((l, i) => { if (i < lines.length - 1) at(ms * about.steps[i], () => feed(r, l)); });
+        if (about.feed) { const next = () => { feed(r, about.feed.line(r.got)); at(about.feed.every, next); }; at(260, next); }
+        if (r.kind === 'task') at(ms, () => handOver(r)); else if (Number.isFinite(ms)) at(ms, () => done(r));
+      }
+      function tick(r) { // only a command that takes its time shows the seconds, and the button that stops it
+        const sec = Math.floor((performance.now() - r.t0) / 1000);
+        if (r.job > 0) { if (r.kind === 'task') watch(r); return; }
+        if (sec === r.sec || r.state !== 'run') return;
+        const first = !r.sec; r.sec = sec;
+        if (r.kind !== 'task' && sec >= HAND_OVER && r.job === 0) { handOver(r); if (r.job > 0) return; }
+        recEl(r)?.classList.add('is-long'); paintSum(r, state.dockExpanded, first ? { dx: 8 } : { plain: true }); if (first) paintFoot();
+        if (!state.dockExpanded) setFace(r.cmd, [String(sec), '秒']);
+      }
+      function handOver(r) { // a long job is the task island's business; the row only learns how it ended
+        const T0 = window.TaskActivity;
+        r.job = (r.kind === 'task' ? T0?.start?.('build', r.cmd.split(/\s+/).slice(0, 2).join(' ')) : T0?.start?.('cmd', null, { name: r.cmd, elapsed: (performance.now() - r.t0) / 1000, again: () => run(r.cmd, 'row') })) || -1;
+        if (r.job < 0) { if (r.kind === 'task') { r.goal = ['', '没有开始', true]; done(r); } return; }
+        busy(-1); recEl(r)?.classList.add('is-long'); paintSum(r, state.dockExpanded); paintFoot();
+        if (face.want === r.cmd) setFace(cwd, null, { quiet: state.dockExpanded });
+      }
+      function watch(r) { // the build in the task island: over, or failed?
+        const job = window.TaskActivity?.state?.().tasks.find((x) => x.id === r.job);
+        if (job && !job.failed && job.p < 1) return;
+        r.goal = job?.failed ? ['', '没编译过', true] : ['', '编译好了']; done(r);
+      }
+      function feed(r, html) { // one more line of output while it runs
+        if (r.state !== 'run') return;
+        r.lines = r.got || r.again ? r.lines.slice() : []; r.lines[r.got++] = html;
+        if (r.lines.length > MAX_LINES * 2) { r.lines.splice(0, MAX_LINES); r.got -= MAX_LINES; }
+        paintCaps(); if (!recEl(r)) return;
+        if (r.open) { const o = recEl(r).querySelector('.tl-lines'); if (o && r.got > o.children.length) reflow((live) => setLines(r, live)); else setLines(r, state.dockExpanded); return; }
+        if (records[0] === r && !r.hand) reflow((live) => { records.filter((x) => x !== r && x.open).forEach((x) => fold(x, live)); unfold(r, live); });
+      }
+      function stop(r) { if (r?.state === 'run') done(r, true); }
+      const running = () => records.find((r) => r.state === 'run');
+      const lineRect = () => ({ left: liveShellRects.term.left + 14, top: liveShellRects.term.top + 10, width: 220, height: 34 });
+      function join(r) { // the row that already says it: at the top (or open) it stays as it is, else it fades where it was and comes in quietly at the top
+        if (records[0] === r || r.open || !recEl(r)) { rise(r); land(r); } else addRecAnimated(r, 'row');
+      }
+      function rise(r) { // back to the top of the list, with everything it has open
+        if (records[0] === r) return;
+        const el = recEl(r); const sc = el?.querySelector('.tl-scroll'); const y = sc?.scrollTop || 0;
+        reflow(() => { records = [r, ...records.filter((x) => x !== r)]; if (el) { logEl.prepend(el); if (sc) sc.scrollTop = y; } });
+        if (el) { el.classList.add('is-rising'); clearTimeout(r._rise); r._rise = setTimeout(() => el.classList.remove('is-rising'), window.springD(420)); }
+      }
+      function flight(c, from) { // from where the words are now to their place in the row (same letters, another size)
+        const to = c.getBoundingClientRect(); const b = boxEl.getBoundingClientRect();
+        const src = from ? { x: from.left + 10, y: from.top + from.height / 2, s: 11.5 / 12.5 } : { x: b.left, y: b.top + b.height / 2, s: 15 / 12.5 };
+        return [{ transform: `translate(${(src.x - to.left).toFixed(1)}px, ${(src.y - to.top - to.height / 2).toFixed(1)}px) scale(${src.s.toFixed(3)})` }, { transform: 'translate(0px, 0px) scale(1)' }];
+      }
+      function land(r) { // Round 68: the same command again — nothing flies; its row only takes a small step
+        const el = recEl(r); if (!el || !calmly()) return;
+        window.hbAnimate(el.querySelector('.tl-row > .tl-prompt'), [{ translate: '0px 0px' }, { translate: '4px 0px' }, { translate: '0px 0px' }], T(340));
+      }
+      function addRecAnimated(r, from) {
+        let el = null;
+        reflow((live) => {
+          if (records.includes(r)) dropRec(r, live);
+          el = addRec(r); let n = records.length - MAX_REC;
+          for (const x of [...records].reverse()) if (n > 0 && x.state !== 'run') { dropRec(x, live); n--; } // the oldest finished ones make room
+        });
+        if (!state.dockExpanded || prefersReducedMotion) return el;
+        // the typed words themselves drop into the new row
+        const c = el.querySelector('.tl-cmd'); const wide = isCut(r); const own = from === 'row';
+        if (!wide && !own) el.classList.add('is-fly');
+        if (!own) window.hbAnimate(c, flight(c, from), T(400)).onfinish = () => el.classList.remove('is-fly');
+        const late = own ? 120 : 90; // brought back to the top: the list makes room first, then the row comes in where it stands
+        if (wide || own) window.hbAnimate(c, [{ opacity: 0 }, { opacity: 1 }], { ...T(own ? 220 : 260, true), delay: own ? window.springD(late) : 0, fill: 'backwards' });
+        for (const q of [el.querySelector('.tl-prompt'), el.querySelector('.tl-sum')]) window.hbAnimate(q, [{ opacity: 0 }, { opacity: q.classList.contains('tl-prompt') ? 0.75 : 1 }], { ...T(240, true), delay: window.springD(late), fill: 'backwards' });
+        return el;
+      }
+      function done(r, stopped = false) {
+        r.timers.forEach(clearTimeout); r.timers = [];
+        const quiet = r.job > 0; if (!quiet) busy(-1); else window.TaskActivity?.finish?.(r.job, stopped ? 'stop' : r.goal?.[2] ? 'fail' : 'ok');
+        const got = r.lines.slice(0, r.got);
+        r.sum = stopped ? ['', '已停下'] : r.goal; r.state = r.sum?.[2] ? 'err' : 'ok'; r.job = 0; r.sec = 0;
+        r.lines = stopped ? (got.length ? [...got, '<span class="text-slate-400">^C</span>'] : []) : r.kind === 'task' ? [] : r.feed ? got : r.next;
+        const el = recEl(r);
+        if (el) reflow((live) => {
+          el.classList.remove('is-long'); paintSum(r, live, r.again ? {} : { dx: 8 }); // the same row again: nothing moves, only what is different changes, where it stands
+          records.filter((x) => x !== r && x.open).forEach((x) => fold(x, live));
+          const show = r.lines.length > 0;
+          if (r.open) { if (show) setLines(r, live); else fold(r, live); } else if (records[0] === r && show && !r.hand) unfold(r, live);
+        });
+        face.seen = state.dockExpanded; setFace(r.cmd, r.sum, { quiet: state.dockExpanded }); paintFoot();
+      }
+      function report(cmd, lines) { // a command run in a terminal window: the closed island tells its result too
+        const about = services.terminal.describe(cmd, lines, env()); if (about.kind || !about.sum) return;
+        face.seen = true; setFace(cmd.trim(), about.sum, { quiet: state.dockExpanded }); // its output was right there in the window: no red reminder
+      }
+      function toggleFav(cmd) {
+        if (isFav(cmd)) state.favoriteCommands = state.favoriteCommands.filter((f) => f.cmd !== cmd);
+        else state.favoriteCommands.unshift({ id: `fav_${Date.now()}`, cmd, label: cmd.split(/\s+/)[0] });
+        persistFavoriteCommands(); renderTerminalCommandViews();
+        logEl.querySelectorAll('.tl-rec').forEach((el) => { const r = records.find((x) => String(x.id) === el.dataset.id); if (r) el.querySelector('[data-act="fav"]')?.classList.toggle('is-on', isFav(r.cmd)); });
+      }
+      const recOf = (t) => records.find((x) => String(x.id) === t.closest('.tl-rec')?.dataset.id);
+
+      /* ---------- foot, fused capsules, fused cards ---------- */
+      function paintFoot() {
+        const wins = state.windows.filter((w) => !w.closing); const long = records.some((r) => r.state === 'run' && (r.sec || r.job > 0));
+        const html = wins.length
+          ? wins.slice(0, 5).map((w) => `<button type="button" data-win-focus="${w.id}" class="${w.focused && !w.minimized ? 'is-on' : ''}${w.minimized ? ' is-min' : ''}" title="${w.minimized ? '恢复' : '切到'} ${escapeHtml(w.tty)}" tabindex="-1">${escapeHtml(w.tty)}</button>`).join('') + '<button type="button" id="btnTermCloseAll" class="tl-keys" tabindex="-1">全部关闭</button>'
+          : `<span>Alt+\` 新开窗口</span><span class="tl-keys">${long ? 'Ctrl + C 停下' : 'Tab 补全 · ↑ 上一条'}</span>`;
+        if (html === paintFoot.html) return; paintFoot.html = html;
+        const k = footEl.querySelector('span.tl-keys'); const only = k && !wins.length ? /tl-keys">([^<]*)/.exec(html)[1] : '';
+        if (only) swap(k, only, calmly()); else swap(footEl, html, calmly());
+      }
+      function paintCaps() {
+        const html = face.sum ? sumHtml(face.sum) : face.busy ? '<i class="tl-busy"></i>' : `<span>${escapeHtml(cwd.split('/').pop())}</span>`;
+        const brief = face.busy > 0 && !face.sum && !records.some((x) => x.state === 'run' && x.late); // a quick command: the capsule waits for its answer
+        document.querySelectorAll('[data-tl-cap]').forEach((el) => {
+          if (el._h === html || (brief && el._h)) return; const plain = el._sec && isSec(face.sum); el._h = html; el._sec = isSec(face.sum);
+          if (plain) el.innerHTML = html; else swap(el, html, Boolean(el.offsetParent) && !prefersReducedMotion, { dx: 6 });
+          el.classList.toggle('is-err', Boolean(face.sum?.[2]) && !face.seen);
+        });
+        const r = records[0]; const txt = r ? `${r.cmd}${r.sum && r.state !== 'run' ? ` · ${[r.sum[0], r.sum[1]].filter(Boolean).join(' ')}` : ''}` : cwd;
+        ['midStripTermSummary', 'rightStripTermSummary', 'tlStripTermSummary'].forEach((id) => { const el = $(id); if (el && el.textContent !== txt) el.textContent = txt; });
+        document.querySelectorAll('.tl-mini').forEach((m) => {
+          const key = r ? `${r.id}|${r.state}|${r.late}|${r.got}|${r.sum}` : 'none'; if (m._k === key) return; m._k = key;
+          const same = Boolean(r) && m._id === r.id; const live = Boolean(m.offsetParent) && !prefersReducedMotion; m._id = r?.id;
+          const c = m.querySelector('[data-tl-cmd]'); const t = r ? r.cmd : cwd; if (c.textContent !== t) swap(c, escapeHtml(t), live);
+          const e = m.querySelector('[data-tl-sum]'); const h = r ? sumOf(r) : ''; if (e._h !== h) { e._h = h; swap(e, h, live, { dx: 8 }); } e.classList.toggle('is-err', Boolean(r && errOf(r)));
+          const o = m.querySelector('[data-tl-out]');
+          if (r && r.state === 'run' && !r.got) return; // keep the old text until the answer is here
+          const lines = !r ? ['<span class="text-slate-400">点下面的指令，结果就显示在这里</span>'] : r.lines.length ? linesOf(r) : ['<span class="text-slate-400">没有输出</span>'];
+          if (!same) o.textContent = '';
+          const end = r?.state === 'run' && nearEnd(o); setKids(o, lines, live); if (end) o.scrollTop = 1e6;
+        });
+      }
+
+      /* ---------- pulled out by hand: row → drop → window ---------- */
+      let drop = null; let press = null;
+      const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+      const cardBox = () => { const r = liveShellRects.term; return { x: r.left, y: r.top, w: r.width, h: r.height, r: 24, el: termEl }; };
+      function gapOf(a, c) { const gx = Math.max(c.x - (a.x + a.w), a.x - (c.x + c.w)); const gy = Math.max(c.y - (a.y + a.h), a.y - (c.y + c.h)); return gx > 0 && gy > 0 ? Math.hypot(gx, gy) : Math.max(gx, gy); }
+      function startDrop(r, el, e) {
+        const row = el.querySelector('.tl-row').getBoundingClientRect(); const c = el.querySelector('.tl-cmd').getBoundingClientRect();
+        dropEl.querySelector('.tl-drop-t').textContent = r.cmd;
+        const w = Math.min(260, Math.ceil(widthOf(r.cmd, 12)) + 9 + 9 + 32);
+        dropEl.style.width = `${w}px`; dropEl.className = 'tl-drop on'; dropEl.style.opacity = '1';
+        drop = { r, w, h: 40, x: c.left - 23, y: row.top - 3, vx: 0, vy: 0, tx: 0, ty: 0, k: 0, kv: 0, j: 0, jv: 0, joined: true, back: false, out: false, skin: false };
+        aim(e); el.classList.add('is-lifted'); logEl.classList.add('is-pulling');
+        H.setDragLock(true); H.kickPhysics(); H.wakeIdle();
+      }
+      function aim(e) { if (!drop || drop.back) return; drop.tx = e.clientX - drop.w / 2; drop.ty = e.clientY - 20; }
+      function stepDrop(dt, prof) {
+        const d = drop; if (!d) return false;
+        const om = d.back ? 21 : 58; const n = Math.max(1, Math.ceil(dt / 0.004)); const h = dt / n; const sc = prof.speedScale || 1;
+        if (d.back) { const el = recEl(d.r); if (el) { const q = el.querySelector('.tl-row').getBoundingClientRect(); d.tx = q.left - 9; d.ty = q.top - 3; } }
+        for (let i = 0; i < n; i++) {
+          d.vx += (-om * om * (d.x - d.tx) - 2 * om * d.vx) * h; d.x += d.vx * h;
+          d.vy += (-om * om * (d.y - d.ty) - 2 * om * d.vy) * h; d.y += d.vy * h;
+          if (!d.joined) { const K = prof.rubberStiffness * 1.5; const C = 2 * Math.sqrt(K) * 0.92; d.kv += (-K * d.k - C * d.kv) * h; d.k = Math.max(0, d.k + d.kv * h); }
+          d.jv += (-prof.jellyStiffness * d.j - prof.jellyDamping * d.jv) * h; d.j += d.jv * h;
+        }
+        const card = cardBox(); const gap = gapOf(d, card);
+        if (d.joined) {
+          const want = gap > -34 ? 44 * (1 - 0.32 * smooth(2, 14, gap)) : 0;
+          d.k += (want - d.k) * Math.min(1, dt * 26 * sc);
+          if (gap > 14) { d.joined = false; d.kv = -d.k * 7; d.jv = prof.jellyAmp * Math.sqrt(prof.jellyStiffness) * 1.5; }
+        } else if (gap < -6) { d.joined = true; d.kv = 0; }
+        d.out = gap > 0 && !d.joined;
+        const inside = smooth(-2, -30, gap); // 1 deep in the card, 0 at its edge
+        const j = Math.max(-0.12, Math.min(0.12, d.j)); const calm = !d.joined && d.k < 0.4 && Math.abs(d.j) < 0.006 && Math.abs(d.jv) < 0.12;
+        if (d.joined) d.own = false; else if (calm) d.own = true; // once it stands on its own it keeps its own surface
+        const settled = Boolean(d.own);
+        const skin = gap > -38 && !settled;
+        if (skin) {
+          const w = d.w * (1 - j * 0.5); const hh = d.h * (1 + j * 0.5);
+          liquid.dropPaint({ x: d.x + (d.w - w) / 2, y: d.y + (d.h - hh) / 2, w, h: hh }, card, d.k, smooth(-d.h, 4, gap), d.joined ? smooth(4, 14, gap) : 1);
+        } else if (d.skin) liquid.dropHide();
+        d.skin = skin;
+        dropEl.classList.toggle('morph-island', settled);
+        dropEl.style.setProperty('--in', settled || skin ? inside.toFixed(3) : gap < 0 ? '1' : '0');
+        dropEl.style.transform = `translate3d(${d.x.toFixed(2)}px, ${d.y.toFixed(2)}px, 0)`;
+        if (d.back && Math.hypot(d.x - d.tx, d.y - d.ty) < 1.2) { endDrop(); return false; }
+        return true;
+      }
+      function endDrop() {
+        const d = drop; if (!d) return; drop = null;
+        if (d.out) { dropEl.classList.add('morph-island'); dropEl.style.setProperty('--in', '0'); } // let go before it had settled: its own surface takes over from the canvas
+        liquid.dropHide(); recEl(d.r)?.classList.remove('is-lifted');
+        const a = window.hbAnimate(dropEl, [{ opacity: 1 }, { opacity: 0 }], { ...T(d.out ? 230 : 140, true), fill: 'forwards' });
+        a.onfinish = () => { if (!drop) { dropEl.className = 'tl-drop'; a.cancel(); } };
+      }
+      function letGo(cancel) {
+        logEl.classList.remove('is-pulling'); H.setDragLock(false);
+        const d = drop; if (!d) return;
+        if (cancel || !d.out) { d.back = true; H.kickPhysics(); return; }
+        popOut(d.r, { left: d.x, top: d.y, width: d.w, height: d.h }, { x: d.x + d.w / 2, y: d.y + 20 });
+        endDrop();
+      }
+      function popOut(r, src, at) {
+        reflow((live) => dropRec(r, live));
+        spawnTerminalWindow('', { src, at, adopt: r });
+        if (!records.length || face.want === r.cmd) { face.seen = true; setFace(records[0] ? records[0].cmd : cwd, records[0]?.sum || null, { quiet: true }); }
+      }
+      dockExpandedBodyEl.addEventListener('mousedown', (e) => { if (!e.target.closest('.tl-out')) e.preventDefault(); }); // clicking a row or a chip never takes the keyboard away from the input
+      logEl.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || e.target.closest('button') || drop) return;
+        const r = recOf(e.target); if (!r) return;
+        press = { r, el: e.target.closest('.tl-rec'), x: e.clientX, y: e.clientY, id: e.pointerId };
+        safeSetPointerCapture(logEl, e.pointerId);
+      });
+      logEl.addEventListener('pointermove', (e) => {
+        if (!press) return;
+        if (!drop && !press.moved && press.r.state !== 'run' && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) { press.moved = true; startDrop(press.r, press.el, e); }
+        aim(e);
+      });
+      const release = (e, cancel) => {
+        const p = press; press = null; if (!p) return;
+        if (p.moved) { letGo(cancel); return; }
+        if (cancel || !(p.r.lines.length || isCut(p.r))) return;
+        if (e.target.closest?.('button')) return;
+        if (document.elementFromPoint(e.clientX, e.clientY)?.closest('.tl-out')) return;
+        reflow((live) => { p.r.hand = p.r.open; if (p.r.open) fold(p.r, live); else { records.filter((x) => x.open).forEach((x) => fold(x, live)); unfold(p.r, live); } });
+      };
+      logEl.addEventListener('pointerover', (e) => { // a row that cannot show the whole command tells it on hover
+        const c = e.target.closest?.('.tl-row > .tl-cmd'); if (!c) return; const r = recOf(c);
+        if (r && !r.open && isCut(r)) c.dataset.tip = r.cmd; else delete c.dataset.tip;
+      });
+      logEl.addEventListener('pointerup', (e) => release(e, false));
+      logEl.addEventListener('pointercancel', (e) => release(e, true));
+      logEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const b = e.target.closest('[data-act]'); if (!b) return;
+        const r = recOf(b); if (!r) return;
+        if (b.dataset.act === 'fav') toggleFav(r.cmd);
+        else if (b.dataset.act === 'again') run(r.cmd, 'row');
+        else if (b.dataset.act === 'stop') stop(r);
+        else if (r.state === 'run') land(r);
+        else { const q = b.closest('.tl-rec').getBoundingClientRect(); popOut(r, { left: q.left, top: q.top, width: q.width, height: q.height }); }
+        if (b.dataset.act !== 'out') inputEl.focus({ preventScroll: true });
+      });
+
+      /* ---------- keys ---------- */
+      const recall = (d) => {
+        if (histAt < 0) { if (d > 0) return; draft = inputEl.value; histAt = history.length; }
+        histAt = Math.max(0, histAt + d);
+        if (histAt >= history.length) { histAt = -1; setInput(draft, { roll: -1 }); } else setInput(history[histAt], { roll: d < 0 ? 1 : -1 });
+      };
+      inputEl.addEventListener('keydown', (e) => {
+        if (e.altKey || composing || e.isComposing) return;
+        const atEnd = inputEl.selectionStart === inputEl.value.length && inputEl.selectionEnd === inputEl.value.length;
+        const g = atEnd ? ghostFor(inputEl.value) : '';
+        if (e.key === 'Escape') { if (inputEl.value) { e.stopPropagation(); e.preventDefault(); setInput('', { off: true }); } return; } // empty: Esc closes the island as usual
+        e.stopPropagation();
+        if (e.key === 'Enter') { e.preventDefault(); const v = inputEl.value; if (!v.trim()) return; const known = records.some((r) => r.cmd === v.trim()); run(v); chips.late = known ? 0 : 130; hintLate = known ? 60 : 130; setInput('', { off: known }); chips.late = 0; hintLate = 0; } // a known command: the words fade where they were typed
+        else if (e.key === 'Tab') { e.preventDefault(); if (g) accept(g); }
+        else if (e.key === 'ArrowRight' && g) { e.preventDefault(); accept(g); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); recall(-1); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); recall(1); }
+        else if (e.ctrlKey && e.key.toLowerCase() === 'l') { e.preventDefault(); run('clear'); }
+        else if (e.ctrlKey && e.key.toLowerCase() === 'c' && inputEl.selectionStart === inputEl.selectionEnd) { e.preventDefault(); if (inputEl.value) setInput('', { off: true }); else stop(running()); }
+      });
+      inputEl.addEventListener('input', () => { histAt = -1; syncCaret(); paintChips(); cancelAnimationFrame(boxFrame); boxFrame = requestAnimationFrame(syncCaret); });
+      inputEl.addEventListener('paste', (e) => { // several lines at once: one command after the other, never glued together
+        const t = e.clipboardData?.getData('text') || ''; if (!/[\r\n]/.test(t.trim())) return;
+        e.preventDefault(); const one = t.replace(/\\\r?\n\s*/g, ' ').split(/\r?\n/).map((l) => l.trim()).filter(Boolean).join('; ');
+        inputEl.setRangeText(one, inputEl.selectionStart, inputEl.selectionEnd, 'end'); reveal(inputEl.selectionEnd); histAt = -1; syncCaret(); paintChips();
+      });
+      inputEl.addEventListener('scroll', syncCaret);
+      inputEl.addEventListener('compositionstart', () => { composing = true; syncGhost(-1); });
+      inputEl.addEventListener('compositionend', () => { composing = false; syncCaret(); });
+      document.addEventListener('selectionchange', () => { if (document.activeElement === inputEl) syncCaret(); });
+
+      const headEl = $('termPillContent'); const TIP = headEl.dataset.tip;
+      function onOpen(on) {
+        if (on) delete headEl.dataset.tip; else headEl.dataset.tip = TIP; // open, the row is an input: no hint over the chips
+        if (on) {
+          chips.key = null; paintChips(); paintFoot(); fit(); syncCaret(); caret.p = caret.target; caret.active = false;
+          put(boxEl, 'bv', 'visibility', 'visible'); inputEl.tabIndex = 0; inputEl.focus({ preventScroll: true }); solid(420);
+          face.seen = true;
+        } else {
+          if (drop) { drop.back = true; letGo(true); endDrop(); } press = null; endSweep();
+          inputEl.tabIndex = -1; inputEl.blur(); faceSumEl.classList.remove('is-err'); termEl.classList.remove('has-err');
+        }
+      }
+      function init() {
+        [{ cmd: 'df -h /' }, { cmd: 'git status' }].forEach(({ cmd }) => { // the last things run, as a real history would bring back
+          const lines = services.terminal.executeShellCommand(cmd, env());
+          addRec({ id: ++seq, cmd, lines, sum: services.terminal.describe(cmd, lines, env()).sum, state: 'ok', open: false, got: 0, timers: [] });
+        });
+        measureFace(); wipe.p = wipe.target = faceW(); paintChips(); paintFoot(); paintCaps(); fit();
+        if (!prefersReducedMotion) setTimeout(() => (window.requestIdleCallback || setTimeout)(warm), 1700);
+      }
+      function warm() { // once, while idle: the drop's canvas and its settled surface are drawn unseen, so the first pull has nothing to prepare
+        if (drop || state.dockExpanded) return;
+        const at = { x: 300, y: 300 }; const seen = (v) => { dropEl.style.opacity = v; const c = document.getElementById('dropSkin'); if (c) c.style.opacity = v; };
+        dropEl.querySelector('.tl-drop-t').textContent = 'git status';
+        dropEl.style.width = '140px'; dropEl.className = 'tl-drop on morph-island'; dropEl.style.setProperty('--in', '0'); dropEl.style.transform = `translate3d(${at.x}.4px, ${at.y}.4px, 0)`; dropEl.style.opacity = '0.004';
+        const card = { x: at.x - 120, y: at.y - 200, w: 420, h: 196, r: 24, el: termEl }; let i = 0;
+        const next = () => {
+          if (drop || state.dockExpanded || i >= 5) { seen(''); liquid.dropHide(); if (!drop) { dropEl.className = 'tl-drop'; dropEl.style.opacity = '1'; } return; }
+          liquid.dropPaint({ x: at.x, y: at.y + i * 4, w: 140, h: 40 }, card, 40 - i * 6, 1, i / 5); seen('0.004'); i++; requestAnimationFrame(next);
+        };
+        next();
+      }
+      return {
+        HEAD, init, draw, step, active, run, report, onOpen, paintFoot, paintCaps, fit,
+        refresh() { chips.key = null; paintChips(); },
+        height: cardH, inputEl,
+        state: () => ({ face: face.txt, sum: face.sum, records: records.map((r) => ({ cmd: r.cmd, state: r.state, open: r.open, sum: r.sum })), h: flow.to, drop: drop && { out: drop.out, joined: drop.joined }, caret: +caret.p.toFixed(1), cwd })
+      };
+    })();
 
     function triggerRightElasticBump(impulse = 22) {
       if (prefersReducedMotion) return;
@@ -24844,47 +25526,8 @@ function initTerminalIsland({ H, services, apis }) {
     }
 
     function syncTerminalCountersUI() {
-      const total = state.windows.length;
-      const visibleCount = state.windows.filter((w) => !w.minimized && !w.closing).length;
-      const hasAny = total > 0;
-      termEl.classList.toggle('has-windows', visibleCount > 0);
-      $('midFusionTermDot')?.classList.toggle('is-active', visibleCount > 0);
-      $('rightFusionTermDot')?.classList.toggle('is-active', visibleCount > 0);
-      $('tlFusionTermDot')?.classList.toggle('is-active', visibleCount > 0);
-
-      const meta = $('termPillStatusMeta');
-      if (meta) meta.textContent = hasAny ? `${total} 窗 · pts/${Math.max(0, state.nextTtyNum - 1)}` : 'ready';
-      const winLabel = `${total} 窗`;
-      if ($('midFusionWinCount')) $('midFusionWinCount').textContent = winLabel;
-      if ($('rightFusionWinCount')) $('rightFusionWinCount').textContent = winLabel;
-      if ($('tlFusionWinCount')) $('tlFusionWinCount').textContent = winLabel;
-      if ($('termExpWinCountBadge')) $('termExpWinCountBadge').textContent = `${total} 窗口`;
-      if ($('midExpTermCount')) $('midExpTermCount').textContent = `${visibleCount}/${total} 活跃`;
-      if ($('rightExpTermCount')) $('rightExpTermCount').textContent = `${visibleCount}/${total} 活跃`;
-      if ($('tlExpTermCount')) $('tlExpTermCount').textContent = `${visibleCount}/${total} 活跃`;
-      const termStripText = total > 0 ? `>_ zsh · ${visibleCount}/${total} 活跃窗口` : '>_ zsh · 0 活跃窗口 · Alt+`';
-      if ($('midStripTermSummary')) $('midStripTermSummary').textContent = termStripText;
-      if ($('rightStripTermSummary')) $('rightStripTermSummary').textContent = termStripText;
-      if ($('tlStripTermSummary')) $('tlStripTermSummary').textContent = termStripText;
-      $('btnTermCloseAll')?.classList.toggle('hidden', total === 0);
-
-      if (winListPanelEl) {
-        if (!hasAny) {
-          winListPanelEl.innerHTML = '<span>点击下方指令直接呼出桌面终端执行 · Alt+` 空白终端</span>';
-        } else {
-          winListPanelEl.innerHTML = state.windows.map((w) => {
-            const cls = w.minimized
-              ? 'bg-white/6 border-white/10 text-slate-300'
-              : (w.focused ? 'bg-sky-500/22 border-sky-400/45 text-sky-100' : 'bg-emerald-500/15 border-emerald-400/30 text-emerald-100');
-            return `
-              <div class="inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[10.5px] mono ${cls}">
-                <button type="button" data-win-focus="${w.id}" class="hover:underline cursor-pointer">${escapeHtml(w.tty)} ${w.minimized ? '(已最小化)' : '(桌面)'}</button>
-                <button type="button" data-win-close="${w.id}" class="ml-1 text-slate-400 hover:text-rose-300 cursor-pointer" title="关闭 ${escapeHtml(w.tty)}">×</button>
-              </div>
-            `;
-          }).join('');
-        }
-      }
+      termEl.classList.toggle('has-windows', state.windows.some((w) => !w.minimized && !w.closing));
+      line.paintFoot();
     }
 
     /* ---------------- Multi-Instance Desktop Window Engine ---------------- */
@@ -24918,6 +25561,7 @@ function initTerminalIsland({ H, services, apis }) {
         el.style.transform = `translate3d(${targetRect.x}px, ${targetRect.y}px, 0) scale(1, 1)`;
         el.style.borderRadius = winObj.maximized ? '12px' : '14px';
         el.style.opacity = '1';
+        winObj.src = null;
         if (winObj.nativePty && winObj.needsPostSettleFit) {
           winObj.needsPostSettleFit = false;
           scheduleNativeTermResize(winObj, 30);
@@ -24926,7 +25570,7 @@ function initTerminalIsland({ H, services, apis }) {
       }
 
       // macOS Origin-Anchored Scale + Funnel Convergence anchored directly to #terminalIsland
-      const src = getPillSourceRect();
+      const src = (winObj.animSpring.target === 1 && winObj.src) || getPillSourceRect(); // Round 66: a pulled-out result opens from the drop
       const srcCx = src.left + src.width / 2;
       const srcCy = src.top + src.height / 2;
       const dstCx = targetRect.x + targetRect.w / 2;
@@ -24938,7 +25582,7 @@ function initTerminalIsland({ H, services, apis }) {
 
       const tx = curCx - dstCx;
       const ty = curCy - dstCy;
-      const minScaleX = Math.max(0.06, src.width / targetRect.w);
+      const minScaleX = Math.max(src === winObj.src ? 0.42 : 0.06, src.width / targetRect.w); // from a drop: not smaller, tiny text needs its own (slow to prepare) drawing path
       const minScaleY = Math.max(0.06, src.height / targetRect.h);
       const sx = minScaleX + (1 - minScaleX) * Math.pow(clampedP, 1.24);
       const sy = minScaleY + (1 - minScaleY) * Math.pow(clampedP, 0.94);
@@ -25094,9 +25738,10 @@ function initTerminalIsland({ H, services, apis }) {
         onClose: () => { closeDesktopWindow(w.id); }
       });
       outputLines.forEach(appendHtml);
+      line.report(cmd, outputLines);
     }
 
-    function spawnTerminalWindow(initialCmd = '') {
+    function spawnTerminalWindow(initialCmd = '', { src = null, at = null, adopt = null } = {}) {
       const idx = state.windows.length;
       const offset = (idx % 6) * 28;
       const wW = Math.min(DEFAULT_WIN_W, cachedWinW - 48);
@@ -25196,7 +25841,8 @@ function initTerminalIsland({ H, services, apis }) {
         focused: true,
         closing: false,
         savedRect: null,
-        rect: clampFloatingRect({ x: baseX, y: baseY, w: wW, h: wH }),
+        rect: clampFloatingRect(at ? { x: at.x - wW / 2, y: at.y - 20, w: wW, h: wH } : { x: baseX, y: baseY, w: wW, h: wH }),
+        src,
         animSpring: { p: prefersReducedMotion ? 1 : 0, v: 0, target: 1, active: !prefersReducedMotion, speed: 1.08 },
         history: [],
         histCursor: -1
@@ -25481,6 +26127,11 @@ function initTerminalIsland({ H, services, apis }) {
       windowsLayerEl.appendChild(section);
       state.windows.push(winObj);
       focusDesktopWindow(id);
+      if (adopt && winObj.outputEl) { // the result moves in as it was
+        winObj.history.push(adopt.cmd); winObj.histCursor = 1;
+        winObj.outputEl.innerHTML = [`<span class="text-emerald-400 font-semibold">aether@niri</span><span class="text-slate-500">:</span><span class="text-sky-400 font-semibold">~</span> <span class="text-slate-300">$</span> <span>${escapeHtml(adopt.cmd)}</span>`, ...adopt.lines]
+          .map((l) => `<div class="term-line">${l}</div>`).join('');
+      }
       if (typeof initialCmd === 'string' && initialCmd.trim()) {
         runWindowShellCommand(winObj, initialCmd.trim());
       }
@@ -25493,6 +26144,22 @@ function initTerminalIsland({ H, services, apis }) {
 
     /* ---------------- Unified rAF Physics Stepper & Group Renderer ---------------- */
     let lastLiveBoundsSig = '';
+    // Round 67: the two faces of a fused card are not equally tall — its edge travels between them on the height spring
+    const fitH = { mid: { h: 0, v: 0, to: 0, active: false }, tl: { h: 0, v: 0, to: 0, active: false }, right: { h: 0, v: 0, to: 0, active: false } };
+    function cardH(key, to, open) { // open: how far the card is unfolded; closed, the height just waits at its new value
+      const f = fitH[key];
+      if (open < 0.05 || prefersReducedMotion || !f.h) { f.h = f.to = to; f.v = 0; f.active = false; return to; }
+      if (to !== f.to) { f.to = to; if (Math.abs(f.h - to) > 0.4) { f.active = true; H.kickPhysics(); } else if (!f.active) f.h = to; }
+      return f.h;
+    }
+    function stepCardH(f, dt, prof) {
+      if (!f.active) return false;
+      const K = prof.heightStiffness; const C = 2 * Math.sqrt(K) * prof.heightDampingRatio; const t = Math.min(0.032, dt); const n = Math.max(1, Math.ceil(t / 0.004)); const h = t / n;
+      for (let i = 0; i < n; i++) { f.v += (-K * (f.h - f.to) - C * f.v) * h; f.h += f.v * h; }
+      if (Math.abs(f.h - f.to) < 0.08 && Math.abs(f.v) < 1.5) { f.h = f.to; f.v = 0; f.active = false; }
+      return true;
+    }
+
     function stepRightTerminalGroupPhysics(dt, curSpring, reduced) {
       const dg = dragCtrl?.gesture;
       const lb = H.topology.getLiveBounds();
@@ -25514,6 +26181,8 @@ function initTerminalIsland({ H, services, apis }) {
         rightBumpSpring.active ||
         termRubberY.active ||
         dragPhys.active ||
+        line.active() ||
+        fitH.mid.active || fitH.tl.active || fitH.right.active ||
         Boolean(dg?.active && dg?.moved);
       if (!hadActive) return false;
       lastLiveBoundsSig = lbSig;
@@ -25521,6 +26190,8 @@ function initTerminalIsland({ H, services, apis }) {
       let anyActive = false;
 
       if (H.stepNormalizedSpring(termDockSpring, dt, { closing: termDockSpring.target === 0, clampNegative: true })) anyActive = true;
+      if (line.step(dt, curSpring)) anyActive = true;
+      for (const f of [fitH.mid, fitH.tl, fitH.right]) if (stepCardH(f, dt, curSpring)) anyActive = true;
       const mergeK = FUSION_SPRING_TUNING.mergeStiffnessMul;
       const mergeD = FUSION_SPRING_TUNING.mergeDampingMul;
       if (H.stepNormalizedSpring(midFusionSpring, dt, midFusionSpring.tear ? TEAR_SPRING : { stiffnessMul: midFusionSpring.target === 1 ? mergeK : 1, dampingMul: midFusionSpring.target === 1 ? mergeD : 1 })) anyActive = true;
@@ -25702,8 +26373,7 @@ function initTerminalIsland({ H, services, apis }) {
         const targetPaneW = `${Math.round(expDropW)}px`;
         if (dockExpandedBodyEl.style.width !== targetPaneW) dockExpandedBodyEl.style.width = targetPaneW;
       }
-      const paneMeasuredH = H.getCachedPanelHeight(dockExpandedBodyEl, 176);
-      const expDropH = Math.max(194, 40 + paneMeasuredH);
+      const expDropH = line.height();
       const preferredTermLeft = Math.min(maxTermExpRight - expDropW, pillRightRest - expDropW);
       const expDropLeft = availTermSpan >= 280
         ? Math.max(minTermExpLeft, preferredTermLeft)
@@ -25845,6 +26515,7 @@ function initTerminalIsland({ H, services, apis }) {
       );
       pillContentEl.style.opacity = mergeFade.toFixed(3);
       pillContentEl.style.transform = anyMergeActive > 0 ? `scale(${(0.92 + 0.08 * mergeFade).toFixed(3)})` : 'none';
+      line.draw(dp, dpClamped, pillW, expDropW);
       pillContentEl.style.pointerEvents = (rfpClamped < 0.2 && mfpClamped < 0.2 && tlfpClamped < 0.2) ? 'auto' : 'none';
 
       // Parity with RightDock applyGeometry(): opening content reveal is pure CSS .stagger-item cascade;
@@ -25945,7 +26616,7 @@ function initTerminalIsland({ H, services, apis }) {
       const midOuterR = Math.max(proxyDrawnLeft + proxyDrawnW, termTargetFinalL + clampedTermW);
       const midTargetW = midFusedW + (midExpW - midFusedW) * mfe;
       const midTargetL = midFusedLeftRest + (midExpLeftRest - midFusedLeftRest) * mfeClamped;
-      const midExpTargetH = Math.max(LAYOUT_TOKENS.FUSED_EXPANDED_MIN_H, 44 + H.getCachedPanelHeight(midExpandedBodyEl, 222));
+      const midExpTargetH = cardH('mid', Math.max(LAYOUT_TOKENS.FUSED_EXPANDED_MIN_H, 44 + H.getCachedPanelHeight(midExpandedBodyEl, 222)), mfeClamped);
       const midEnv = computeEnvelopeGrowth({
         isMerging: isMidMerging, fpClamped: mfpClamped, fpOver: mfpOver, feVal: mfe, feClamped: mfeClamped,
         splitDx: dMidSplit, outerLeft: midOuterL, outerW: Math.max(40, midOuterR - midOuterL),
@@ -25979,7 +26650,7 @@ function initTerminalIsland({ H, services, apis }) {
       const tlOuterR = Math.max(termTargetFinalL + clampedTermW, leftDrawnLeft + leftDrawnW);
       const tlTargetW = tlFusedW + (tlExpW - tlFusedW) * tle;
       const tlTargetL = tlFusedLeftRest + (tlExpLeftRest - tlFusedLeftRest) * tleClamped;
-      const tlExpTargetH = Math.max(LAYOUT_TOKENS.FUSED_EXPANDED_MIN_H, 44 + H.getCachedPanelHeight(tlExpandedBodyEl, 222));
+      const tlExpTargetH = cardH('tl', Math.max(LAYOUT_TOKENS.FUSED_EXPANDED_MIN_H, 44 + H.getCachedPanelHeight(tlExpandedBodyEl, 222)), tleClamped);
       const tlEnv = computeEnvelopeGrowth({
         isMerging: isTlMerging, fpClamped: tlfpClamped, fpOver: tlfpOver, feVal: tle, feClamped: tleClamped,
         splitDx: dTlSplit, outerLeft: tlOuterL, outerW: Math.max(40, tlOuterR - tlOuterL),
@@ -26007,7 +26678,7 @@ function initTerminalIsland({ H, services, apis }) {
       const rightOuterL = Math.min(termTargetFinalL, rightDrawnLeft);
       const rightOuterW = Math.max(40, rightAnchorEnd - rightOuterL);
       const rightTargetW = rightFusedW + (rightExpW - rightFusedW) * rfe;
-      const rightExpTargetH = Math.max(LAYOUT_TOKENS.FUSED_EXPANDED_MIN_H, 44 + H.getCachedPanelHeight(rightExpandedBodyEl, 222));
+      const rightExpTargetH = cardH('right', Math.max(LAYOUT_TOKENS.FUSED_EXPANDED_MIN_H, 44 + H.getCachedPanelHeight(rightExpandedBodyEl, 222)), rfeClamped);
       const rEnv = computeEnvelopeGrowth({
         isMerging: isRightMerging, fpClamped: rfpClamped, fpOver: rfpOver, feVal: rfe, feClamped: rfeClamped,
         splitDx: dRightSplit, outerLeft: rightOuterL, outerW: rightOuterW,
@@ -26083,8 +26754,8 @@ function initTerminalIsland({ H, services, apis }) {
         dockExpandedBodyEl.style.pointerEvents = '';
         dockExpandedBodyEl.classList.add('active');
         dockExpandedBodyEl.setAttribute('aria-hidden', 'false');
-        H.refreshPanelHeight(dockExpandedBodyEl, 176);
       }
+      line.onOpen(expanded);
       kickSpring(termDockSpring, expanded ? 1 : 0);
       H.wakeIdle();
     }
@@ -26818,7 +27489,8 @@ function initTerminalIsland({ H, services, apis }) {
     termEl.addEventListener('click', (e) => {
       if (e.target.closest('#termDockExpandedBody') || e.target.closest('#btnTermPanelCollapse') || dragCtrl.isClickBlocked()) return;
       e.stopPropagation();
-      setDockExpanded(!state.dockExpanded);
+      if (state.dockExpanded) { line.inputEl.focus({ preventScroll: true }); return; } // the row is the input now; the button, Esc or a click outside closes
+      setDockExpanded(true);
     });
     termEl.addEventListener('mouseenter', () => { hoveringPill = true; });
     termEl.addEventListener('mouseleave', () => { hoveringPill = false; });
@@ -26827,36 +27499,15 @@ function initTerminalIsland({ H, services, apis }) {
       e.stopPropagation();
       setDockExpanded(false);
     });
-    $('btnTermCloseAll').addEventListener('click', (e) => {
+    $('termFoot').addEventListener('click', (e) => {
       e.stopPropagation();
-      [...state.windows].forEach((w) => closeDesktopWindow(w.id));
-      showToast('已关闭全部桌面终端窗口');
-    });
-    winListPanelEl.addEventListener('click', (e) => {
+      if (e.target.closest('#btnTermCloseAll')) {
+        [...state.windows].forEach((w) => closeDesktopWindow(w.id));
+        showToast('已关闭全部桌面终端窗口');
+        return;
+      }
       const fBtn = e.target.closest('[data-win-focus]');
-      if (fBtn) { e.stopPropagation(); focusDesktopWindow(fBtn.dataset.winFocus); return; }
-      const cBtn = e.target.closest('[data-win-close]');
-      if (cBtn) { e.stopPropagation(); closeDesktopWindow(cBtn.dataset.winClose); }
-    });
-
-    function switchTermTab(nextTab) {
-      if (state.termTab === nextTab) return;
-      const dir = nextTab === 'fav' ? 1 : -1;
-      state.termTab = nextTab;
-      renderTerminalCommandViews();
-      H.refreshPanelHeight(dockExpandedBodyEl, 176);
-      const targetPane = nextTab === 'fav' ? $('termCmdFavPane') : $('termCmdCommonPane');
-      H.triggerSwapAnim(targetPane, dir > 0 ? 'pill-enter-down' : 'pill-enter-up');
-      renderRightTerminalGroup();
-    }
-
-    $('btnTermTabCommon').addEventListener('click', (e) => {
-      e.stopPropagation();
-      switchTermTab('common');
-    });
-    $('btnTermTabFav').addEventListener('click', (e) => {
-      e.stopPropagation();
-      switchTermTab('fav');
+      if (fBtn) focusDesktopWindow(fBtn.dataset.winFocus);
     });
     function persistFavoriteCommands() {
       if (services.bridge?.hasTauriGlobals) {
@@ -26866,42 +27517,12 @@ function initTerminalIsland({ H, services, apis }) {
       }
     }
 
-    $('termFavForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const cmdInput = $('termFavCmdInput');
-      const labelInput = $('termFavLabelInput');
-      const cmd = (cmdInput?.value || '').trim();
-      if (!cmd) { showToast('请先手动输入需要收藏的指令'); return; }
-      const label = (labelInput?.value || '').trim() || cmd.split(/\s+/)[0];
-      state.favoriteCommands.unshift({ id: `fav_${Date.now()}`, cmd, label });
-      if (cmdInput) cmdInput.value = '';
-      if (labelInput) labelInput.value = '';
-      persistFavoriteCommands();
-      renderTerminalCommandViews();
-      H.refreshPanelHeight(dockExpandedBodyEl, 176);
-      renderRightTerminalGroup();
-      showToast(`已手动收藏指令：${cmd}`);
-    });
-
     function handleQuickCommandContainerClick(e) {
-      const delBtn = e.target.closest('[data-del-fav]');
-      if (delBtn) {
-        e.stopPropagation();
-        const fid = delBtn.dataset.delFav;
-        state.favoriteCommands = state.favoriteCommands.filter((f) => f.id !== fid);
-        persistFavoriteCommands();
-        renderTerminalCommandViews();
-        H.refreshPanelHeight(dockExpandedBodyEl, 176);
-        renderRightTerminalGroup();
-        return;
-      }
       const runBtn = e.target.closest('[data-run-cmd]');
-      if (runBtn) {
-        e.stopPropagation();
-        const cmd = runBtn.dataset.runCmd || '';
-        spawnTerminalWindow(cmd);
-      }
+      if (!runBtn) return;
+      e.stopPropagation();
+      line.run(runBtn.dataset.runCmd || '', runBtn.getBoundingClientRect());
+      if (state.dockExpanded) line.inputEl.focus({ preventScroll: true });
     }
     [$('termDockExpandedBody'), $('midExpQuickCmdList'), $('rightExpQuickCmdList'), $('tlExpQuickCmdList')].forEach((el) => {
       el?.addEventListener('click', handleQuickCommandContainerClick);
@@ -27189,7 +27810,7 @@ function initTerminalIsland({ H, services, apis }) {
     function getTerminalHudPosition(winW = H.state.winW) {
       const cx = termRightXSpring.p - termWidthSpring.p / 2;
       return {
-        top: state.dockExpanded ? 290 : 62,
+        top: state.dockExpanded ? Math.round(line.height()) + 28 : 62,
         left: Math.max(150, Math.min(winW - 150, Math.round(cx))),
         transform: 'translateX(-50%)'
       };
@@ -27213,7 +27834,7 @@ function initTerminalIsland({ H, services, apis }) {
       };
 
       const termTargetW = state.dockExpanded ? Math.min(LAYOUT_TOKENS.TERM_EXPANDED_MAX_W, cachedWinW - 24) : 0;
-      const termTargetH = state.dockExpanded ? (44 + H.getCachedPanelHeight(dockExpandedBodyEl, 176)) : 0;
+      const termTargetH = state.dockExpanded ? line.height() : 0;
       const midTargetW = state.midExpanded ? Math.min(LAYOUT_TOKENS.FUSED_EXPANDED_W, cachedWinW - 24) : 0;
       const midTargetH = state.midExpanded ? Math.max(LAYOUT_TOKENS.FUSED_EXPANDED_MIN_H, 44 + H.getCachedPanelHeight(midExpandedBodyEl, 222)) : 0;
       const tlTargetW = state.termLeftExpanded ? Math.min(LAYOUT_TOKENS.FUSED_EXPANDED_W, cachedWinW - 24) : 0;
@@ -27255,8 +27876,6 @@ function initTerminalIsland({ H, services, apis }) {
         if (Array.isArray(saved) && saved.length > 0) {
           state.favoriteCommands = saved;
           renderTerminalCommandViews();
-          H.refreshPanelHeight(dockExpandedBodyEl, 176);
-          renderRightTerminalGroup();
         }
       }).catch((err) => {
         console.warn('[Terminal] term_commands_load failed:', err);
@@ -27317,6 +27936,8 @@ function initTerminalIsland({ H, services, apis }) {
     // Public Extensible Animation, Multi-Window & Multi-Edge Fusion API
     const api = {
       spawnWindow: () => spawnTerminalWindow(),
+      run: (cmd) => line.run(cmd),
+      lineState: () => line.state(),
       minimizeWindow: (id, announce = true) => minimizeDesktopWindow(id, announce),
       closeWindow: (id) => closeDesktopWindow(id),
       getWindows: () => state.windows.map((w) => ({ id: w.id, tty: w.tty, minimized: w.minimized, maximized: w.maximized, focused: w.focused })),
@@ -27384,6 +28005,7 @@ function initTerminalIsland({ H, services, apis }) {
     H.upgradeTooltips?.(termLeftFusedEl);
     H.upgradeTooltips?.(rightFusedEl);
     syncTerminalTopology();
+    line.init();
     renderTerminalCommandViews();
     renderMidFusionControls();
     renderTermLeftFusionCard();
@@ -28187,7 +28809,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       if (!el.isConnected) return;
       const tip = tipOf(el);
       if (!tip) return;
-      label.textContent = tip;
+      label.textContent = tip; label.classList.toggle('is-long', tip.length > 64); // a whole command: it wraps instead of running off the screen
       const k = el.dataset.kbd || '';
       kbd.textContent = k;
       kbd.classList.toggle('hidden', !k);
@@ -29962,6 +30584,169 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         border-color calc(0.2s * var(--spring-dur-scale)) var(--smooth-ease);
     }
   </style>
+  <style id="termLineCss">
+    @property --tl-fa { syntax: '<length>'; inherits: false; initial-value: 0px; }
+    @property --tl-fb { syntax: '<length>'; inherits: false; initial-value: 0px; }
+    /* ===== Round 66: terminal island — the only island you type into. The pill's row is the command line itself:
+       one prompt, one cursor, carried from the closed pill into the open card (positions written by the renderer).
+       Results stay in the island as short rows: command · bold number + light word. One accent, no badges. ===== */
+    #desktopRoot {
+      --tl-text: #f1f5f9; --tl-text-2: rgba(148, 163, 184, 0.92); --tl-fill: rgba(255, 255, 255, 0.07); --tl-fill-2: rgba(255, 255, 255, 0.13);
+      --tl-line: rgba(255, 255, 255, 0.10); --tl-acc: #e0795a; --tl-err: #f0806c;
+      --tl-out: rgba(0, 0, 0, 0.34); --tl-out-text: #e2e8f0; --tl-out-dim: #94a3b8;
+      --tl-c1: #7dd3fc; --tl-c2: #6ee7b7; --tl-c3: #fcd34d; --tl-c4: #fda4af;
+      --tl-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    }
+    #desktopRoot.glass-cream {
+      --tl-text: var(--cr-text); --tl-text-2: var(--cr-text-3); --tl-fill: rgba(92, 70, 40, 0.07); --tl-fill-2: rgba(92, 70, 40, 0.12);
+      --tl-line: var(--cr-line); --tl-acc: #c9714d; --tl-err: #b83c2e;
+      --tl-out: #27221e; --tl-out-text: #ede6da; --tl-out-dim: #b3a898; --tl-c1: #e8a985; --tl-c2: #c3c78e; --tl-c3: #e6c27a; --tl-c4: #ee9a86;
+    }
+    #desktopRoot.glass-clear { --tl-text-2: rgba(248, 250, 252, 0.82); --tl-out: rgba(6, 10, 20, 0.42); --tl-err: #ffb1a4; --tl-fill: rgba(255, 255, 255, 0.12); --tl-fill-2: rgba(255, 255, 255, 0.2); }
+    .tl-prompt { display: inline-flex; flex: none; width: 9px; height: 15px; color: var(--tl-acc); }
+    .tl-chev { width: 9px; height: 15px; }
+    .tl-sum { flex: none; font-size: 11px; color: var(--tl-text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .tl-sum b { font-size: 12.5px; font-weight: 600; color: var(--tl-text); margin-right: 3px; }
+    .tl-sum b:last-child { margin-right: 0; }
+    .tl-sum.is-err, .tl-sum.is-err b { color: var(--tl-err); }
+    .tl-cmd { font-family: var(--tl-mono); font-size: 12.5px; font-variant-ligatures: none; color: var(--tl-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+    /* the line (closed: 40px pill row, open: 54px input row) */
+    #terminalIsland .tl-head { display: block; padding: 0; gap: 0; will-change: auto; }
+    #terminalIsland.expanded .tl-head { height: 54px; cursor: text; }
+    #terminalIsland .tl-head > :is(.tl-prompt, .tl-face, .tl-linebox, .tl-caret) { position: absolute; left: 0; top: 0; }
+    #terminalIsland .tl-head > .tl-prompt { margin-top: -7.5px; transform-origin: 0 50%; transition: color calc(0.25s * var(--spring-dur-scale)) var(--smooth-ease); }
+    #terminalIsland.has-err:not(.expanded) .tl-head > .tl-prompt { color: var(--tl-err); }
+    #terminalIsland .tl-face { height: 18px; margin-top: -9px; line-height: 18px; font-family: var(--tl-mono); font-size: 12px; font-variant-ligatures: none; color: var(--tl-text-2); white-space: pre; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+    #terminalIsland .tl-face-sum { position: absolute; right: 14px; top: 0; height: 38px; line-height: 38px; pointer-events: none; }
+    #terminalIsland .tl-linebox { height: 30px; margin-top: -15px; opacity: 0; visibility: hidden; }
+    #terminalIsland .tl-input, .tl-ghost {
+      position: absolute; inset: 0; width: 100%; height: 30px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; outline: none !important; box-shadow: none;
+      font: 400 15px/30px var(--tl-mono); font-variant-ligatures: none; letter-spacing: 0; color: var(--tl-text); caret-color: transparent; white-space: pre;
+    }
+    #desktopRoot #terminalIsland .tl-input:is(:focus, :focus-visible) { outline: none !important; box-shadow: none !important; border-color: transparent !important; } /* the cursor is the focus mark */
+    #terminalIsland .tl-input::selection { background: color-mix(in srgb, var(--tl-acc) 32%, transparent); }
+    .tl-ghost { overflow: hidden; pointer-events: none; }
+    .tl-ghost i { font-style: normal; visibility: hidden; }
+    /* a longer line fades at the side where it goes on */
+    #terminalIsland .tl-input, .tl-ghost, .tl-scroll { transition: --tl-fa 0.16s linear, --tl-fb 0.16s linear; }
+    #terminalIsland .tl-input:is(.is-l, .is-r), .tl-ghost.is-r { mask-image: linear-gradient(90deg, transparent, #000 var(--tl-fa), #000 calc(100% - var(--tl-fb)), transparent); }
+    #terminalIsland .tl-input.is-l { --tl-fa: 26px; } #terminalIsland .tl-input.is-r, .tl-ghost.is-r { --tl-fb: 26px; }
+    .tl-off { position: absolute; left: 0; top: 0; font-weight: 400; font-style: normal; white-space: pre; color: var(--tl-text-2); }
+    .tl-off.is-ink { color: var(--tl-text); }
+    .tl-off.is-hint { font-size: 13px; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    .tl-ghost.is-hint em { margin-left: 8px; font-size: 13px; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    .tl-ghost em { font-style: normal; color: var(--tl-text-2); opacity: 0.72; }
+    /* the cursor: the island's own mark */
+    #terminalIsland .tl-caret { width: 2px; height: 19px; margin-top: -9.5px; pointer-events: none; z-index: 2; }
+    .tl-caret i { display: block; width: 2px; height: 19px; border-radius: 1px; background: var(--tl-acc); animation: tlBlink 1.35s ease-in-out infinite; }
+    @keyframes tlBlink { 0%, 48% { opacity: 1; } 56%, 94% { opacity: 0.2; } 100% { opacity: 1; } }
+    @keyframes tlBusy { 0%, 100% { transform: scaleY(1); opacity: 1; } 50% { transform: scaleY(0.42); opacity: 0.55; } }
+    .tl-caret.is-solid i { animation: none; }
+    .tl-caret.is-busy i, .tl-busy { animation: tlBusy 0.86s ease-in-out infinite; }
+    .is-shell-hidden .tl-caret i, .idle-dim .tl-caret i, .peeking .tl-caret i { animation-play-state: paused; }
+    .tl-busy { display: inline-block; width: 2px; height: 13px; border-radius: 1px; background: var(--tl-acc); vertical-align: -2px; }
+    #terminalIsland .header-extra { top: 14px; right: 13px; }
+    #desktopRoot #terminalIsland.expanded { border-color: var(--glass-border); }
+    #desktopRoot.glass-cream #terminalIsland.expanded { border-color: var(--cr-line); }
+
+    /* open card */
+    #terminalIsland .tl-stage { top: 54px; }
+    #terminalIsland .tl-pane { padding: 0 12px 11px; }
+    .tl-chips { display: flex; flex-wrap: wrap; gap: 6px; height: 27px; overflow: hidden; }
+    #termChips { display: block; position: relative; overflow: visible; } /* Round 67: every suggestion is placed by its own spring */
+    #termChips > :is(.tl-chip, .tl-none) { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; overflow: hidden; text-overflow: ellipsis; }
+    .tl-full { box-sizing: border-box; position: absolute; left: 0; right: 0; top: 0; max-height: 128px; overflow: auto; scrollbar-width: none; padding: 5px 10px 6px; border-radius: var(--r-sm, 9px); background: var(--tl-fill); color: var(--tl-text);
+      font: 400 11.5px/1.55 var(--tl-mono); font-variant-ligatures: none; white-space: pre-wrap; word-break: break-all; opacity: 0; pointer-events: none; cursor: text; }
+    .tl-full::-webkit-scrollbar { display: none; }
+    .has-full > .tl-full { opacity: 1; pointer-events: auto; }
+    .tl-full > i { position: relative; } .tl-full > i::before { content: ''; position: absolute; left: -0.5px; top: 0.05em; width: 1.5px; height: 1.15em; border-radius: 1px; background: var(--tl-acc); }
+    .tl-chip {
+      flex: none; height: 27px; padding: 0 10px; border: 0; border-radius: var(--r-sm, 9px); background: var(--tl-fill); color: var(--tl-text); cursor: pointer;
+      font: 400 11.5px/27px var(--tl-mono); font-variant-ligatures: none; white-space: nowrap;
+      transition: background calc(0.16s * var(--spring-dur-scale)) var(--smooth-ease);
+    }
+    .tl-chip:hover { background: var(--tl-fill-2); }
+    .tl-chip:active { background: color-mix(in srgb, var(--tl-acc) 20%, transparent); }
+    .tl-none { font-size: 11.5px; line-height: 27px; color: var(--tl-text-2); padding-left: 2px; }
+    .tl-log { position: relative; margin-top: 8px; }
+    .tl-rec { position: relative; }
+    .tl-rec + .tl-rec > .tl-row::before { content: ''; position: absolute; left: 6px; right: 6px; top: 0; height: 1px; background: var(--tl-line); }
+    .tl-rec.is-open + .tl-rec > .tl-row::before { opacity: 0; }
+    .tl-row { position: relative; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px 0 6px; cursor: grab; touch-action: none; }
+    .tl-row .tl-prompt { width: 7px; height: 12px; opacity: 0.75; }
+    .tl-row .tl-chev { width: 7px; height: 12px; }
+    .tl-row .tl-cmd { flex: 1 1 auto; transform-origin: 0 50%; }
+    .tl-rec.is-wide > .tl-row > .tl-sum { min-width: 66px; text-align: right; } /* a long command is not cut anew when the answer comes */
+    .tl-rec.is-fly { z-index: 3; }
+    .tl-rec.is-rising { z-index: 2; }
+    .tl-rec.is-fly .tl-cmd { overflow: visible; }
+    .tl-acts { position: relative; display: flex; gap: 1px; flex: none; margin-left: -82px; }
+    .tl-acts .tl-act { opacity: 0; }
+    .tl-rec:hover .tl-act:not(.tl-stop), .tl-acts:focus-within .tl-act:not(.tl-stop) { opacity: 1; }
+    .tl-acts .tl-stop { position: absolute; right: 0; top: 0; pointer-events: none; }
+    .tl-rec.is-long .tl-act:not(.tl-stop) { opacity: 0; pointer-events: none; }
+    .tl-rec.is-long .tl-stop { opacity: 1; pointer-events: auto; } /* a command that takes its time can always be stopped */
+    .tl-act { width: 24px; height: 24px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--tl-text-2); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: opacity calc(0.16s * var(--spring-dur-scale)) var(--smooth-ease), background calc(0.16s * var(--spring-dur-scale)) var(--smooth-ease), color calc(0.16s * var(--spring-dur-scale)) var(--smooth-ease); }
+    .tl-act:hover { background: var(--tl-fill-2); color: var(--tl-text); }
+    .tl-act svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .tl-rec.is-wide > .tl-row > .tl-cmd { mask-image: linear-gradient(90deg, #000 calc(100% - var(--tl-fb) * 1.24), transparent calc(100% - var(--tl-fb) * 0.92)); transition: --tl-fb calc(0.16s * var(--spring-dur-scale)) linear; }
+    .tl-rec.is-wide.is-long > .tl-row > .tl-cmd { --tl-fb: 30px; }
+    .tl-rec.is-wide:not(.is-long):hover > .tl-row > .tl-cmd { --tl-fb: 82px; }
+    .tl-act.tl-stop svg { fill: currentColor; stroke: none; }
+    .tl-act.is-on { color: var(--tl-acc); }
+    .tl-act.is-on svg { fill: currentColor; }
+    .tl-out {
+      box-sizing: border-box; margin: 0 0 8px; padding: 9px 12px 10px; overflow: hidden; border-radius: 12px; background: var(--tl-out); color: var(--tl-out-text);
+      font: 400 12px/1.6 var(--tl-mono); font-variant-ligatures: none; cursor: grab; touch-action: none; scrollbar-width: none;
+    }
+    .tl-scroll { max-height: 154px; overflow: auto; scrollbar-width: none; overscroll-behavior: contain; }
+    .tl-scroll::-webkit-scrollbar, .tl-out::-webkit-scrollbar { display: none; }
+    .tl-scroll:is(.is-t, .is-b) { mask-image: linear-gradient(180deg, transparent, #000 var(--tl-fa), #000 calc(100% - var(--tl-fb)), transparent); touch-action: pan-y; }
+    .tl-scroll.is-t { --tl-fa: 22px; } .tl-scroll.is-b { --tl-fb: 26px; }
+    .tl-lines > div, .tl-mini-out > div, .tl-whole { white-space: pre-wrap; word-break: break-word; }
+    .tl-lines > .is-old { opacity: 0.4; transition: opacity calc(0.18s * var(--spring-dur-scale)) var(--smooth-ease); }
+    .tl-whole { word-break: break-all; margin-bottom: 7px; padding-bottom: 7px; border-bottom: 1px solid rgba(255, 255, 255, 0.09); color: var(--tl-out-dim); }
+    .tl-out.is-leaving { position: absolute; left: 0; right: 0; top: 34px; pointer-events: none; }
+    .tl-rec.is-lifted > .tl-out { opacity: 0.1; }
+    .tl-rec > .tl-out:not(.is-leaving) { transition: opacity calc(0.16s * var(--spring-dur-scale)) var(--smooth-ease); }
+    .tl-rec.is-lifted > .tl-row { opacity: 0.32; transition: opacity calc(0.16s * var(--spring-dur-scale)) var(--smooth-ease); }
+    #desktopRoot .tl-out.tl-out :is([class~="text-sky-300"], [class~="text-sky-400"]) { color: var(--tl-c1); }
+    #desktopRoot .tl-out.tl-out :is([class~="text-emerald-300"], [class~="text-emerald-400"]) { color: var(--tl-c2); }
+    #desktopRoot .tl-out.tl-out [class~="text-amber-300"] { color: var(--tl-c3); }
+    #desktopRoot .tl-out.tl-out :is([class~="text-rose-300"], [class~="text-rose-400"]) { color: var(--tl-c4); }
+    #desktopRoot .tl-out.tl-out :is([class~="text-slate-400"], [class~="text-slate-500"]) { color: var(--tl-out-dim); }
+    #desktopRoot .tl-out.tl-out :is([class~="text-slate-300"], [class~="text-white"]) { color: var(--tl-out-text); }
+    .skiper-tooltip-label.is-long { display: block; width: max-content; max-width: 420px; max-height: 190px; overflow: hidden; white-space: pre-wrap; word-break: break-all; line-height: 1.55; font-family: var(--tl-mono); font-size: 11px; }
+    .tl-foot { position: relative; display: flex; align-items: center; gap: 6px; height: 24px; margin-top: 6px; padding: 0 6px; font-size: 11px; color: var(--tl-text-2); overflow: hidden; }
+    .tl-foot .tl-keys { margin-left: auto; white-space: nowrap; }
+    .tl-foot button { height: 22px; padding: 0 7px; border: 0; border-radius: 7px; background: none; color: inherit; font-size: 11px; cursor: pointer; white-space: nowrap; transition: background calc(0.16s * var(--spring-dur-scale)) var(--smooth-ease), color calc(0.16s * var(--spring-dur-scale)) var(--smooth-ease); }
+    .tl-foot button:hover { background: var(--tl-fill-2); color: var(--tl-text); }
+    .tl-foot button.is-on { color: var(--tl-text); font-weight: 600; }
+    .tl-foot button.is-min { opacity: 0.7; }
+
+    /* the pulled drop */
+    #termDrop { position: fixed; left: 0; top: 0; z-index: 65; height: 40px; border-radius: 20px; display: none; align-items: center; gap: 9px; padding: 0 16px 0 14px; box-sizing: border-box; pointer-events: none; color: var(--tl-text); font: 400 12px/1 var(--tl-mono); white-space: nowrap; will-change: transform; border: 1px solid transparent; }
+    #termDrop.on { display: flex; }
+    #termDrop::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; background: var(--tl-fill-2); opacity: var(--in, 1); }
+    #termDrop.morph-island::before { content: none; }
+    #termDrop > * { position: relative; }
+    #termDrop .tl-drop-t { overflow: hidden; text-overflow: ellipsis; }
+    #desktopRoot #termDrop { transition: none !important; } /* the canvas hands over to it within one frame */
+    #dropSkin { position: fixed; left: 0; top: 0; z-index: 64; pointer-events: none; visibility: hidden; will-change: transform; }
+    #termLog.is-pulling { cursor: grabbing; } /* the log holds the pointer while pulling, so its cursor is the one shown */
+
+    /* fused capsules and cards */
+    .tl-cap { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .fusion-pill-zone .tl-prompt { width: 7px; height: 12px; }
+    .fusion-pill-zone .tl-chev { width: 7px; height: 12px; }
+    .tl-mini { gap: 9px !important; }
+    .tl-mini-head { display: flex; align-items: center; gap: 8px; height: 22px; }
+    .tl-mini-head .tl-cmd { flex: 1 1 auto; }
+    .tl-mini-out { height: 118px; overflow: auto; margin: 0; cursor: default; }
+    .tl-mini-head { position: relative; }
+    @media (prefers-reduced-motion: reduce) { .tl-caret i, .tl-caret.is-busy i, .tl-busy { animation: none; } }
+  </style>
   <style id="taskIslandCss">
     /* ===== Round 39: task island (实时活动) — a plain .morph-island: shape, border and shadow are the islands' own.
        Geometry / springs / drag / open-close live in the centre renderer; this sheet only styles the content. ===== */
@@ -30092,6 +30877,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></svg>',
         build: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><path d="m8 10 2.6 2.4L8 14.8"/><path d="M13 15h3.5"/></svg>',
         copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.6"/><path d="M15.5 8.5V6.6A2.1 2.1 0 0 0 13.4 4.5H6.6a2.1 2.1 0 0 0-2.1 2.1v6.8a2.1 2.1 0 0 0 2.1 2.1h1.9"/></svg>',
+        cmd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 7 5 5-5 5"/><path d="M13 17.5h5.5"/></svg>',
         rec: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3"/></svg>',
         ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12.5 4 4 8-9"/></svg>',
         err: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6.5v7"/><path d="M12 17.5h.01"/></svg>',
@@ -30116,11 +30902,12 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         ],
         rec: [{ name: '屏幕录制 · 整个屏幕', total: 0, r: [0, 0] }],
       };
+      const timed = (t) => t.kind === 'rec' || t.kind === 'cmd'; // no known length: the ring counts the time
       const pickAt = {};
-      const pick = (kind) => {
+      const pick = (kind, want) => {
         const used = new Set(tasks.filter((t) => t.kind === kind).map((t) => t.name));
         const list = V[kind]; const k = pickAt[kind] = ((pickAt[kind] ?? -1) + 1) % list.length;
-        const v = [...list.slice(k), ...list.slice(0, k)].find((x) => !used.has(x.name));
+        const v = (want && list.find((x) => x.name.startsWith(want) && !used.has(x.name))) || [...list.slice(k), ...list.slice(0, k)].find((x) => !used.has(x.name));
         if (!v) return null;
         return { name: v.name, total: v.total, rate: () => v.r[0] + Math.random() * v.r[1] };
       };
@@ -30128,6 +30915,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         download: { tone: 'var(--la-acc)', word: '下载', label: '下载完成', fail: '网络连接中断（ECONNRESET），已下载部分已保留' },
         build: { tone: 'var(--la-acc)', word: '编译', label: '编译完成', fail: 'error[E0308]: mismatched types · src/dock/spring.rs:42' },
         copy: { tone: 'var(--la-acc)', word: '复制', label: '复制完成', fail: '目标磁盘空间不足（KINGSTON 剩余 212 MB）' },
+        cmd: { tone: 'var(--la-acc)', word: '指令', label: '指令跑完了', fail: '指令没有成功' },
         rec: { tone: 'var(--la-err)', word: '录屏', label: '录屏已保存', fail: '屏幕捕获被系统中断（PipeWire 会话已结束）' },
       };
 
@@ -30154,7 +30942,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       function paintValue(t) {
         let v; let off;
         if (t.failed) { v = '失败'; off = 0; }
-        else if (t.kind === 'rec') { v = fmt(t.elapsed); off = RING * (1 - ((t.elapsed % 60) / 60)); }
+        else if (timed(t)) { v = fmt(t.elapsed); off = RING * (1 - ((t.elapsed % 60) / 60)); }
         else { const p = t.total ? t.done / t.total : 0; v = `${Math.floor(p * 100)}%`; off = RING * (1 - p); }
         const from = shownVal; shownVal = { id: t.id, v };
         faces.forEach((f) => { f.num.textContent = v; f.run.style.strokeDashoffset = off.toFixed(2); });
@@ -30232,6 +31020,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         if (t.failed) return t.reason;
         if (t.finishing) return t === doneWait ? '已完成 · 点一下收起' : '已完成';
         if (t.kind === 'rec') return `录制中 · ${fmt(t.elapsed)}`;
+        if (t.kind === 'cmd') return `运行中 · ${fmt(t.elapsed)}`;
         const left = Math.max(0, (t.total - t.done) / Math.max(0.1, t.cur));
         if (t.kind === 'build') return `第 ${Math.floor(t.done)}/${t.total} 步 · 约 ${Math.ceil(left)} 秒`;
         const done = t.done >= 1000 ? `${(t.done / 1000).toFixed(2)} GB` : `${Math.floor(t.done)} MB`;
@@ -30269,7 +31058,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
             <span class="la-row-name">${t.name}</span>
             <span class="la-row-sub">${subLine(t)}</span>
             ${t.failed ? '<span class="la-acts"><button type="button" class="pri" data-act="retry">重试</button><button type="button" data-act="close">关闭</button></span>'
-              : `<span class="la-bar"><i style="transform:scaleX(${t.kind === 'rec' || t.finishing ? 1 : (t.total ? t.done / t.total : 0).toFixed(4)})"></i></span>`}
+              : `<span class="la-bar"><i style="transform:scaleX(${timed(t) || t.finishing ? 1 : (t.total ? t.done / t.total : 0).toFixed(4)})"></i></span>`}
           </div>`).join('');
       }
       function paintList() {
@@ -30289,7 +31078,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
           if (!t || t.failed) return;
           row.querySelector('.la-row-sub').textContent = subLine(t);
           const bar = row.querySelector('.la-bar i');
-          if (bar && t.kind !== 'rec') bar.style.transform = `scaleX(${(t.done / t.total).toFixed(4)})`;
+          if (bar && !timed(t)) bar.style.transform = `scaleX(${(t.done / t.total).toFixed(4)})`;
         }));
       }
       function refresh(structure = true) {
@@ -30310,7 +31099,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
           let finished = null;
           tasks.forEach((t) => {
             if (t.failed || t.finishing) return;
-            if (t.kind === 'rec') { t.elapsed += dt; return; }
+            if (timed(t)) { t.elapsed += dt; return; }
             t.cur = t.cur * 0.7 + t.rate() * 0.3;
             t.done = Math.min(t.total, t.done + t.cur * dt);
             if (t.done >= t.total && !finished) finished = t;
@@ -30320,15 +31109,15 @@ window.TerminalIslandAPI = apiRegistry.terminal;
           if (!tasks.some((t) => !t.failed && !t.finishing)) { clearInterval(ticker); ticker = 0; }
         }, 250);
       }
-      function add(kind) {
+      function add(kind, want, own) { // own: a command handed over by the terminal island — { name, elapsed, again }
         if (!KINDS[kind]) return null;
         if (kind === 'rec' && tasks.some((t) => t.kind === 'rec')) { // only one screen recording at a time
           window.SysFX?.show({ owner: 'right', kind: 'live-rec', icon: `<span style="color:#e0483e;display:flex">${I.rec}</span>`, title: '已在录制', sub: '同一时间只能录制一个屏幕', tone: 'warn' });
           return null;
         }
         if (tasks.length >= MAX_TASKS) { window.SysFX?.show({ owner: 'right', kind: 'live-cap', icon: I.err, title: '任务已满', sub: `最多同时显示 ${MAX_TASKS} 个实时活动`, tone: 'warn' }); return null; }
-        const made = pick(kind); if (!made) return null; // that kind is already running every variant
-        const t = { id: ++seq, kind, ...made, done: 0, cur: 0, elapsed: 0, failed: false };
+        const made = own ? { name: own.name.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), total: 0, rate: () => 0, again: own.again } : pick(kind, want); if (!made) return null; // that kind is already running every variant
+        const t = { id: ++seq, kind, ...made, done: 0, cur: 0, elapsed: own?.elapsed || 0, failed: false };
         t.cur = t.rate();
         const wasEmpty = (!tasks.length && !doneWait) || closing;
         if (closing) { closing = false; faces.forEach((f) => f.root.classList.remove('is-done')); shownId = null; }
@@ -30344,7 +31133,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
       function pillFor(t) {
         const k = KINDS[t.kind];
         const sub = t.kind === 'rec' ? `~/Videos/录屏 ${new Date().toTimeString().slice(0, 5).replace(':', '-')}.mp4 · ${fmt(t.elapsed)}`
-          : t.kind === 'build' ? 'target/release/linux-dock' : t.kind === 'copy' ? '1.64 GB → /run/media/aether/KINGSTON' : `~/Downloads/${t.name}`;
+          : t.kind === 'build' ? 'target/release/linux-dock' : t.kind === 'cmd' ? `${t.name} · ${fmt(t.elapsed)}` : t.kind === 'copy' ? '1.64 GB → /run/media/aether/KINGSTON' : `~/Downloads/${t.name}`;
         return { label: k.label, sub, icon: `<span style="color:${t.kind === 'rec' ? '#d9503f' : '#c9714d'};display:flex">${I[t.kind]}</span>`, tone: 'ok' };
       }
       const afterClose = (fn) => { if (!CT.isOpen()) { fn(); return; } CT.open(false); setTimeout(fn, reduce() ? 0 : 380); };
@@ -30359,12 +31148,12 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         if (!t || t.finishing || closing) return;
         if (t.failed) { remove(t); return; }
         t.finishing = true;
-        if (t.kind !== 'rec') t.done = t.total;
+        if (!timed(t)) t.done = t.total;
         const p = pillFor(t);
         // "last" = nothing else still running (tasks already in their ✓ hold don't count) — never depends on which face is shown
         if (liveCount() > 0) { // not the last one: the row leaves, the count ticks, a pill as usual
           if (t.id === shownId) {
-            faceSwap(() => { setNum(t.kind === 'rec' ? fmt(t.elapsed) : '100%'); faces.forEach((f) => { f.run.style.strokeDashoffset = '0'; f.root.classList.add('is-done'); }); });
+            faceSwap(() => { setNum(timed(t) ? fmt(t.elapsed) : '100%'); faces.forEach((f) => { f.run.style.strokeDashoffset = '0'; f.root.classList.add('is-done'); }); });
             setTimeout(() => {
               drop(t); pillMsg(p);
               if (!tasks.length) { if (!doneWait) leave(); return; }
@@ -30400,6 +31189,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
         shownId = null; refresh(true);
       }
       function retry(t) {
+        if (t.again) { const go = t.again; remove(t); go(); return; } // the terminal island runs it again
         t.failed = false; t.reason = ''; t.done = t.kind === 'rec' ? 0 : t.done * 0.6; t.elapsed = 0;
         shownId = null; ensureTicker(); refresh(true);
       }
@@ -30443,7 +31233,7 @@ window.TerminalIslandAPI = apiRegistry.terminal;
           if (tasks.length) { refresh(true); CT.show(true); }
         },
         // demo / tests
-        start: add, complete: () => complete(), fail: () => fail(), dismiss: () => dismiss(), isDone: () => Boolean(doneWait),
+        start: add, finish(id, how) { const t = tasks.find((x) => x.id === id); if (!t || t.finishing || (t.failed && how !== 'stop')) return; if (how === 'stop') remove(t); else if (how === 'fail') fail(t); else complete(t); }, complete: () => complete(), fail: () => fail(), dismiss: () => dismiss(), isDone: () => Boolean(doneWait),
         more() { // a believable mix (never a recording, never a duplicate), capped at 6
           const order = ['download', 'build', 'copy'];
           for (let i = 0; i < order.length; i++) {
