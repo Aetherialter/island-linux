@@ -155,7 +155,7 @@
 | 实心圆点：天蓝 / 翠绿 / 靛与灰 | `var(--cr-accent)` / `#6f9a62` / `#a89b8a` | 7128–7130 |
 | 未读角标（岛、抽屉、托盘） | `#b45a39`；勿扰时 `rgba(92,70,40,0.16)`，文字 `var(--cr-text-2)` | 7192–7193 |
 
-例外：终端视口、列表行的应用图标（`.ru-ico`）保持原色。
+例外：终端视口保持原色。图标的颜色见 §5.4（新）。
 
 ### 1.3 清透（`.win-desktop.glass-clear`，729–835）
 
@@ -340,9 +340,9 @@
 
 | 档位 | 变量 | 值 | 套用对象 | 行号 |
 |---|---|---|---|---|
-| xs | `--r-xs` | 6px | `.rounded-md`、`.rounded`、`.skiper-tooltip-kbd`、`.term-pill-kbd`、`.dk-kbd`、`#trafficPeakLabel`、`#importProtoBadge`（快捷键标签、小标签） | 6067、6072 |
-| sm | `--r-sm` | 10px | `.rounded-lg`、`.demo-ctrl-btn`、`.demo-collapse-btn`、`.term-cmd-chip`、`.ev-chip`、`.ev-btn`、`.ru-ico`、`.tray-app-btn`、`#evChipInd`、`#btnSubRefresh`（芯片、小按钮、图标底、Tooltip） | 6067、6073 |
-| md | `--r-md` | 14px | `.rounded-xl`、`.rounded-2xl`、`.list-row`、`.node-row`、`.inbox-card`、`.clip-item`、`.glass-tile`、`.scene-btn`、`.power-btn`、`.qs-tile`、`#ccBatteryCard`、`#powerConfirmBox`、`#todoForm`、`.ev-pv-hero`、`#evPvStage`，以及 8 张融合展开卡 `#fusionExpLeftCard`、`#fusionExpProxyCard`、`#midExpProxyCard`、`#midExpTermCard`、`#tlExpLeftCard`、`#tlExpTermCard`、`#rightExpRightCard`、`#rightExpTermCard`（列表行、卡片、磁贴） | 6067、6074–6075 |
+| xs | `--r-xs` | 6px | `.rounded-md`、`.rounded`、`.skiper-tooltip-kbd`、`.dk-kbd`、`#trafficPeakLabel`、`#importProtoBadge`（快捷键标签、小标签） | 6067、6072 |
+| sm | `--r-sm` | 10px | `.rounded-lg`、`.demo-ctrl-btn`、`.demo-collapse-btn`、`.tray-app-btn`、`#btnSubRefresh`（小按钮、Tooltip）。图标方块按边长的 32% 取圆角，见 §5.4；搜索里的圆角见 Round 10 §2（新） | 6067、6073 |
+| md | `--r-md` | 14px | `.rounded-xl`、`.rounded-2xl`、`.list-row`、`.node-row`、`.inbox-card`、`.clip-item`、`.glass-tile`、`.scene-btn`、`.power-btn`、`.qs-tile`、`#ccBatteryCard`、`#powerConfirmBox`、`#todoForm`、`#evPvStage`，以及 8 张融合展开卡 `#fusionExpLeftCard`、`#fusionExpProxyCard`、`#midExpProxyCard`、`#midExpTermCard`、`#tlExpLeftCard`、`#tlExpTermCard`、`#rightExpRightCard`、`#rightExpTermCard`（列表行、卡片、磁贴） | 6067、6074–6075 |
 | lg | `--r-lg` | 20px | `#demoCard`、`#clipPopover`、`#importConfirm`、`#unifiedHudIsland`、`#evSearch`、`#evPreview`、`.nt-card`（面板、弹层） | 6067、6076 |
 
 岛本体（`.morph-island`）不在阶梯里，圆角由 JS 按 `FUSED_RADIUS` / `EXPANDED_RADIUS` 写入；侧抽屉按屏幕比例取圆角，也不在阶梯里（6065 注释）。
@@ -375,6 +375,116 @@
 | `pillSlideDown` / `pillSlideUp` | 0.28s × dur-scale `spring-ease`，`both` 填充；起点分别为 `translateY(12px)` / `translateY(-12px)`，同为 `scale(0.96) blur(4px)`、`opacity 0` | 胶囊内容切换（`.pill-enter-down` / `.pill-enter-up`） | 2292–2302 |
 
 空闲变暗或边缘隐藏时，脉冲类动画全部 `animation-play-state: paused`（512–521）。
+
+### 5.4 图标：一套画法（新，2026-12-27；`.ic`、`GLYPHS`、`glyph()`）
+
+所有图标一种样子，就是播放键那种：**圆角方块，颜色斜着走，左上角的边亮、右下角略亮，中间一个实心的白色图形，转角都是圆的。** 任务栏、搜索、抽屉、控制中心、托盘、通知、任务岛、音乐都用它。同一个应用、同一类东西，在哪里都是同一个图形、同一种颜色。其他模块只写大小和颜色名，画法以这一节为准。
+
+**方块**
+
+| 项 | 数值 |
+|---|---|
+| 圆角 | 边长的 32%（通知的头像是圆的） |
+| 底色 | 135°，从左上角的 `c1` 到右下角的 `c2` |
+| 边 | 1px，在方块里面：底色照铺，上面盖 135° 的白，0.62 → 36% 处 0.14 → 62% 处 0 → 0.24。奶白的两头是 0.56 和 0.2 |
+| 图形 | 白色，占边以内的 64%（30 的方块里是 17.9）；能点的播放键 56% |
+| 阴影 | 奶白 `0 1px 2px rgba(80,60,30,0.16)`；黑曜石、清透没有。任务栏的重一些（Round 1 §3.1） |
+| 开关 | 关着时是一块灰底；打开时彩色方块在上面 0.2s 淡入，同时从 0.6 倍长到 1（0.38s 弹） |
+| 换颜色 | 两个颜色一起过渡 0.26s |
+| 不要 | 盖在图形上的高光、内阴影、彩色的外光 |
+
+**图形**
+
+| 项 | 数值 |
+|---|---|
+| 画布 | 24 × 24 |
+| 形状 | 能填满就填满，转角是圆的 |
+| 第二层 | 同样的白，淡到 60% 左右：折起的纸角、文件夹的背面、信封的盖 |
+| 只能用线的 | 粗 2.3–3，两头和转角都是圆的。箭头、叉 3，加号 3.1，勾 3.2，随机、循环 2.9 |
+| 关闭、断开 | 原图形淡到 36%，加一条 2.8 粗的斜线（`wifiOff`、`micOff`、`unplug`） |
+| 不带方块时 | 同一个图形，用那里的文字颜色 |
+
+一共 93 个，从当前的 `dock.html` 导出，每个一份白色 SVG：`node scripts/export-glyphs.mjs shell/assets/glyphs`。
+
+| 用在 | 名字 |
+|---|---|
+| 文件 | `folder` 文件夹、`text` 文本、`doc` 文档、`code` 代码、`image` 图片、`archive` 压缩包、`audio` 音频、`video` 视频、`font` 字体、`other` 其他 |
+| 应用 | `firefox` `terminal` `zed` `pen` `cube` `brush` `record` `plane` `mail` `pad` `shield` `gem` `sheet` `bars` `chat` `play` `flame` `wechat` `sync` `calc` `gear`，见下面的应用表 |
+| 网络、设备 | `wifi` `wifiOff` `eth` `globe` `globeOff` `bluetooth` `headset` `speaker` `spk` `sound` `mic` `micOff` `lamp` `usb` `screen` `keyboard` `palette` |
+| 电源、系统 | `battery` `bolt` `leaf` `gauge` `plug` `unplug` `thermo` `moon` `sun` `airplane` `lock` `power` `restart` `refresh` `update` |
+| 操作 | `open` `copy` `check` `x` `plus` `pin` `trash` `search` `enter` `up` `down` `drop` `save` `eject` `shot` `flag` `prev` `next` `stop` `star` |
+| 其他 | `link` 链接、`lines` 文字、`clip` 粘贴板、`clock` 时间、`grid` 应用、`stack` 全部、`window` 窗口、`shellbox` 命令、`info` 说明、`warn` 提醒 |
+
+**按种类的颜色**
+
+| 名字 | 用在 | 奶白 | 黑曜石、清透 |
+|---|---|---|---|
+| `accent` | 播放键、开着的开关、链接、一般提示 | `#e2a385 → #c0643f` | `#5cc8fa → #1a7fc4` |
+| `folder`、`warn` | 文件夹；提醒 | `#eebc62 → #cf9032` | `#ffc861 → #e08e1c` |
+| `text`、`other` | 文本；其他文件 | `#b9ad9b → #8f8270` | `#93a3b8 → #5b6b82` |
+| `doc` | 文档 | `#e2a385 → #c0643f` | `#ff9d7c → #d8573a` |
+| `code` | 代码 | `#8fb0c4 → #5a849f` | `#5cc8fa → #1a7fc4` |
+| `image` | 图片 | `#aebd90 → #7c9160` | `#9ad97a → #4f9c3c` |
+| `archive` | 压缩包 | `#c0a083 → #937557` | `#c9ab8b → #8d6a49` |
+| `audio` | 音频 | `#a3bf9b → #6e9165` | `#4fdba4 → #12936a` |
+| `video` | 视频 | `#bba2c4 → #8a6a94` | `#b79bff → #7446dc` |
+| `font` | 字体 | `#8fbab3 → #5c8b83` | `#4fd6ca → #0f8f87` |
+| `shell` | 命令 | `#7b756c → #474139` | `#5a6273 → #2b303c` |
+| `ok` | 完成 | `#a3bf9b → #6e9165` | `#5fd9a0 → #17915f` |
+| `crit` | 出错 | `#dd8f7e → #b0483a` | `#ff8f7a → #cf3b2b` |
+
+**应用的图形和颜色**（奶白的一列已经调淡：`c1` 混入 20% 的 `#b9a68d`，`c2` 混入 18% 的 `#8f7d66`，oklab）
+
+| 应用 | 图形 | 黑曜石、清透 | 奶白 |
+|---|---|---|---|
+| Firefox | `firefox` | `#ffa64d → #e2465f` | `#f1a75e → #d55560` |
+| Kitty | `terminal` | `#5a6273 → #2b303c` | `#6c6f79 → #3c3d44` |
+| 文件 | `folder` | `#5fb0ff → #2d6bd8` | `#76b0e9 → #4371c5` |
+| VS Code | `code` | `#4aa8f2 → #1b5fae` | `#68a9df → #3767a3` |
+| Obsidian | `gem` | `#a47cf5 → #5d36c4` | `#a787e2 → #634ab6` |
+| Spotify | `audio` | `#4fd98a → #178a4c` | `#71cf8b → #3f8851` |
+| Telegram | `plane` | `#5cc3f5 → #1d86cf` | `#76bee1 → #4086bd` |
+| 设置和它的各页、计算器 | `gear`；各页 `screen` `wifi` `bluetooth` `sound` `battery` `keyboard` `palette`；`calc` | `#b2b1b0 → #6b6a6e` | `#b3afa9 → #716d6d` |
+| 微信 | `wechat` | `#5fd394 → #1f9d5b` | `#7aca93 → #45985d` |
+| Discord | `chat` | `#8f97fb → #4f4fd8` | `#979ce6 → #585cc6` |
+| Steam | `pad` | `#5a86c8 → #1f3f78` | `#6e8ebe → #344c77` |
+| OBS Studio | `record` | `#69707e → #2a2e38` | `#797b82 → #3b3b40` |
+| Syncthing | `sync` | `#58c2e6 → #1f7fae` | `#74bdd5 → #4080a2` |
+| Zed | `zed` | `#7a8699 → #39424f` | `#878d97 → #484c54` |
+| GIMP | `image` | `#b0a89e → #6b635a` | `#b2a89b → #71685c` |
+| Inkscape | `pen` | `#6b7a90 → #2f3a4b` | `#7a8390 → #3f4651` |
+| Blender | `cube` | `#ffb057 → #dd6b1f` | `#f1ae65 → #d07034` |
+| Krita | `brush` | `#f58cc0 → #a04ad0` | `#ea92b6 → #9c58be` |
+| Thunderbird | `mail` | `#6fb0fb → #3f62d6` | `#80afe6 → #4d6ac4` |
+| SPlayer-Next | `audio` | `#ff8a8f → #dd5470` | `#f2918f → #d05e6e` |
+| v2rayN | `shield` | `#3fcf9e → #12857c` | `#68c79b → #3d8478` |
+| LibreOffice Writer | `doc` | `#5bb6ea → #23719f` | `#74b4d8 → #3f7496` |
+| LibreOffice Calc | `sheet` | `#6ccb8f → #2c8450` | `#81c48f → #478354` |
+| btop | `bars` | `#66758a → #2d3848` | `#767f8b → #3e444e` |
+| mpv | `play` | `#a883f2 → #5b35b0` | `#aa8cdf → #6247a5` |
+| Flameshot | `flame` | `#ff8f80 → #cf3f35` | `#f29583 → #c54f3f` |
+
+**表里没有的应用** `[迁移补充建议]`：也放在同样的方块上。图形用系统图标主题里的原图标（彩色），占方块的 62%；方块用图标主色的浅调或深调，这样图标总看得清。
+
+- 取主色：图标缩到 32 × 32，去掉透明的和接近黑、白、灰的点，按色相分成 12 份，取点数最多的一份的平均色。剩下的点不到 15% 时当作没有主色，用 `text` 的灰。
+- 奶白：`c1` = 主色 22% + 白，`c2` = 主色 38% + 白。黑曜石：`c1` = 主色 34% + `#2a2f3a`，`c2` = 主色 22% + `#1c2029`。都在 oklab 里混。
+- 应用表存成 `assets/app-tiles.json`，按 `.desktop` 的文件名找，用户可以自己加一行：图形的名字、两个颜色。
+
+**会变的状态图标**
+
+| 图标 | 画法 |
+|---|---|
+| Wi-Fi | 两道弧 `M2.7 9.4a13.2 13.2 0 0 1 18.6 0`、`M6.8 13.6a7.5 7.5 0 0 1 10.4 0`，粗 2.7；圆点在 12, 17.8，半径 2.1。4 格全亮；3 格外弧 60%；2 格外弧 28%；1 格两道弧都是 28% |
+| 音量 | 实心喇叭 `spk`，加一道弧 `M16.7 9.3a4 4 0 0 1 0 5.4`；音量 45 以上再加 `M19.3 6.6a8 8 0 0 1 0 10.8`，粗 2.4。静音时弧换成小叉 `m17 9.6 4.8 4.8M21.8 9.6 17 14.4` |
+| 电池 | 画布 24 × 16：外框 17.9 × 12，圆角 4，粗 2.1；里面实心条从 4.1, 4.8 起，高 6.4，圆角 1.9，满格宽 12.2，最少 1.6；右边一短竖，粗 2.4，75%。充电时条是 `#34d399`，加闪电；≤ 20% `#d99a3a`，≤ 5% `#c4553f` |
+
+**原生写法** `[迁移补充建议]`
+
+- 只有一个控件 `components/IconTile.qml`，所有模块都用它。属性：`glyph`（图形名）或 `source`（系统图标）、`tone`（上表的名字）或 `c1` `c2`、`size`、`on`。
+- 方块的斜渐变用 `QtQuick.Shapes` 的 `LinearGradient`，从 (0, 0) 到 (边长, 边长)；`Rectangle` 自带的渐变只有横竖。边用 1px 的描边形状再画一遍，填同方向的白色渐变。
+- 图形、颜色、大小、材质都相同的只画一次，存成图共用；颜色变了才重画。任务栏会放大到 1.72 倍，图形按"显示大小 × 屏幕缩放 × 1.72"取图。
+- 读 SVG 要装 `qt6-svg-plugins`（`02-goals` §4.1）。
+- `gem`、`cube` 的淡色块带同色描边：先不透明地画成一层，再整层变淡，否则描边压着的一圈会更浓。
 
 ---
 
@@ -524,7 +634,7 @@ closing 时 p < 0 → p = 0 且 v 不为负
 |---|---|
 | −1 … 3（组件内部） | `#paneControl .cc-conn-ico::before`、`#paneControl .cc-tg-ico::before` −1（6875–6876，图标底色垫在图标下面）；`.inbox-card.mail-skin` −1（7279，邮件 / 待办卡展开时单独的卡面）；`.exit-anim-host::after` 0（5803，其子元素 1，5798）；待办退场的 `.is-ghost` 0（7320）；`.qs-tile::before`、`.list-row::before`、`.win-desktop::after`、`.fusion-subtab-slider`、`.custom-wallpaper-layer`、`.cc-batt-gauge`、`.sfx-surface` 0；`.grain-overlay`、`.dock-ambient-mesh`、`.music-ambient-mesh`、`.proxy-ambient-mesh`、`.seg-btn`、`.ltab-btn`、`.ev-chip`、`.ev-row`、`.win-desktop > main/footer` 等 1；`.morph-island::before`、`.fused-group-ghost`、`.exit-ghost`、`#taskIsland .task-body` 2；`.inbox-card-exiting`、`.gh-cell.selected`、`#taskIsland .task-pill` 3 |
 | 5 … 30（岛内层） | `#demoCard` 5（4339）、`.ld-body` 5、`.ev-body` 5、`.ev-pv-stage` 5、`.vinyl-xfade` 5；`.vinyl-shell::after`、`.shared-album-proxy::after` 6；`.dock-body-stage`、`.left-pill-bar`、`.left-expanded-inner`、`.island-inner` 10；`#leftIsland > .la-isl` 11；`.fusion-pill-content`、`.fusion-expanded-body`、`.term-pill-content` 12；`.proxy-mini-status` 14；`.dock-pill-strip`、融合扫光 `::after` 20；`#taskFusedIsland` 22；`#fusedIsland` 24；`.shared-album-proxy` 25；`#rightFusedIsland` 26；`#fusedAlbumProxy` 30 |
-| 38 … 49（桌面浮层） | `.clear-glass-lens` 38；`.morph-island::after`、`.demo-dock-pill`、`.ev-scrim` 40；`.import-confirm` 42；`.left-drawer-hotzone` 43；`#leftDrawer` 44；`#centerPeekStrip`、`#rightPeekStrip`、`.liquid-tap-ripple`、`.drag-tear-hint` 45；`.term-desktop-window`、`#terminalWindowsLayer` 48；`.term-desktop-window.is-focused` 49 |
+| 38 … 49（桌面浮层） | `.clear-glass-lens` 38；`.morph-island::after`、`.demo-dock-pill`、`.ev-scrim` 40；`.import-confirm` 42；`.left-drawer-hotzone` 43；`#leftDrawer` 44；`#centerPeekStrip`、`#rightPeekStrip`、`.drag-tear-hint` 45；`.term-desktop-window`、`#terminalWindowsLayer` 48；`.term-desktop-window.is-focused` 49 |
 | 50 … 62（顶层岛与通知） | `.island-anchor`、`.drop-vortex`、`#liquidSkin`、`.tb-root` 50；`.terminal-island` 51；`#islandAnchor`、`.fused-super-island` 52；`.terminal-island.expanded` 53；`#rightDockAnchor`、`.fused-super-island.expanded` 54；`.clip-popover`、`.right-dock-anchor` 55；`.right-drag-tear-hint`、`.ev-panel` 56；`.tb-tip`、`#clipPopover`、`.nt-deck` 60；`#toast`、`#ntToast` 61；`.hud-island` 62 |
 | 88 … 120（全屏覆盖） | `.desktop-nightlight-veil` 88；`.desktop-brightness-veil` 90；`.skiper-tooltip` 95；`.vanish-canvas` 96（后来去掉，不移植）；`.power-sim-overlay` 120 |
 | 9000+（菜单） | `#trayMenu` 9000（6574）；`#tbMenu` 9001（4639） |
@@ -694,24 +804,7 @@ Timer {
 
 ### 9.4 怎么量
 
-**内存和处理器**：存成 `scripts/shell-cost.sh`，`bash scripts/shell-cost.sh 60` 记一分钟。读的是 PSS（和别的程序共用的部分按份数分摊），比 `top` 里的数字准。2026-12-26 在 Ubuntu 26.04 的 WSL 里用一个会涨内存的假程序试过，内存、处理器、增长都对；显存那一行没有试过。
-
-```bash
-#!/usr/bin/env bash
-# 用法：shell-cost.sh [秒数]   每 5 秒记一次岛程序的内存和处理器，最后给出增长
-pid=$(pgrep -xo "${SHELL_NAME:-quickshell|qs}") || { echo "没有找到岛程序"; exit 1; }
-secs=${1:-60}; hz=$(getconf CLK_TCK)
-pss() { awk '/^Pss:/ {printf "%d", $2/1024}' "/proc/$pid/smaps_rollup"; }
-cpu() { sed 's/.*) //' "/proc/$pid/stat" | awk '{print $12+$13}'; }
-first=$(pss); max=$first; c0=$(cpu); start=$SECONDS
-while (( SECONDS - start < secs )); do
-  sleep 5; m=$(pss) || exit 1; (( m > max )) && max=$m; c1=$(cpu)
-  printf '%4ds  内存 %d MB  处理器 %.1f%%\n' $((SECONDS - start)) "$m" "$(awk -v a="$c0" -v b="$c1" -v h="$hz" 'BEGIN{print (b-a)/h/5*100}')"; c0=$c1
-done
-echo "开始 $first MB，最高 $max MB，现在 $(pss) MB，增长 $(( $(pss) - first )) MB"
-command -v nvidia-smi >/dev/null && nvidia-smi | awk -v p="$pid" '$0 ~ " "p" " {print "显存 " $(NF-1)}'
-exit 0
-```
+**内存和处理器**：`bash scripts/shell-cost.sh 60` 记一分钟，脚本已经在仓库里。它先找正在跑的试验版，再找日常版。读的是 PSS（和别的程序共用的部分按份数分摊），比 `top` 里的数字准。2026-12-26 在 Ubuntu 26.04 的 WSL 里用一个会涨内存的假程序试过，内存、处理器、增长都对；找岛的进程和显存那一行没有试过。
 
 **每次量的步骤**
 
@@ -732,7 +825,7 @@ exit 0
 
 | 模块 | 内存上限（比做之前多） | 空闲内存 | 开关 100 次后增长 | 岛收着时处理器 |
 |---|---|---|---|---|
-| 空壳（只有透明窗口，什么都不画） | 先量，作为底数 | | | |
+| 空壳（Goal 0 做完时，见 `round-00-shell.md`） | 先量，作为底数 | | | |
 | 1 应用任务栏 | 15 MB | | | |
 | 2 中置左岛 | 15 MB | | | |
 | 3 代理岛 | 10 MB | | | |
@@ -771,6 +864,7 @@ exit 0
 | 颗粒层 `.grain-overlay` | 128 × 128 噪点纹理平铺，透明度按材质取 0.025 / 0.018 / 0.012 | 混合模式 `overlay` / `multiply` 需自写着色器（`ShaderEffect`）`[迁移补充建议]` |
 | 阴影（外阴影） | Qt Quick 的 `RectangularShadow`（Qt 6.9 起）每个只画一层外阴影，参数与 CSS `box-shadow` 相近（颜色、偏移、扩散、模糊）。原型的岛阴影是多层的，收起和展开还不同：奶白收起 `0 1px 2px rgba(80,60,30,0.06), 0 8px 24px rgba(80,60,30,0.10), 0 22px 48px rgba(80,60,30,0.08)`（5010–5014）；奶白展开 `0 1px 2px rgba(80,60,30,0.06), 0 14px 34px rgba(80,60,30,0.13), 0 34px 70px rgba(80,60,30,0.10)`（5022–5026）；黑曜石 `0 28px 68px rgba(0,0,0,0.72), 0 8px 22px rgba(0,0,0,0.52)`（§1.1） | `[迁移补充建议]` 每层阴影用一个叠在岛下方、同尺寸同圆角的 `RectangularShadow` 来叠出，模糊值要在实机上对照原型校准；收起 ↔ 展开时各层的偏移、模糊、透明度随开合进度 p 插值，不能只取最大的一层 |
 | 阴影（顶部内高光） | 原型每个材质都有 `inset 0 1px 0`：奶白收起 `rgba(255,255,255,0.85)`、展开 `0.9`；黑曜石 `var(--glass-highlight)` 外加底部 `inset 0 -1px 0 rgba(255,255,255,0.05)` | `[迁移补充建议]` `RectangularShadow` 画不出内阴影：在岛的圆角内侧顶边画一条 1px 的线（放进 Quickshell 的 `ClippingRectangle` 里按圆角裁剪），或写一个 `ShaderEffect`；不能用边框代替，边框会画满四周 |
+| 图标 | `components/IconTile.qml`，画法、颜色、图形见 §5.4 | 图形由 `scripts/export-glyphs.mjs` 从原型导出 |
 | `LAYOUT_TOKENS` | 原样搬到 QML 单例 `Layout.qml`；Qt Quick 的坐标本身就是逻辑像素，缩放由 Qt 处理 | |
 | `SPRING_PROFILES` / `FUSION_SPRING_TUNING` / `HB_FIT` / `RV_SPECS` | 原样搬到 `Motion.qml` 单例；积分函数按 §6.3、§6.5 逐行移植（半隐式欧拉，补间 4ms 子步）；交错显现按 §6.6 移植 | 帧时钟来自 `FrameAnimation`（Qt 6.4 起），用它的 `frameTime`；不要改用 QML 自带的 `SpringAnimation`，公式不同，手感会变 |
 | CSS `transition: Xs × dur-scale` | 统一改用 `hbAnimate` 同款拟合弹簧（`HB_FIT`），`ω = Ω / (X × durScale)`；曲线为 `--smooth-ease` 的过渡取 `smooth` 一组参数，其余取 `motion` 一组 | 随时间推进的过渡不再用贝塞尔曲线 |

@@ -20,8 +20,11 @@ linux-dock-demo/
 ├── dock.html                 # 唯一主原型：自包含单文件（样式、脚本、图标全部内联），浏览器直接打开
 ├── scripts/
 │   ├── check-smooth.mjs      # 静态顺滑度检查（零依赖 Node）
-│   └── probe-layout.mjs      # 无头 Chrome 一键布局探针（零依赖 Node，需本机安装 Chrome）
-└── docs/ubuntu-migration/    # Ubuntu 迁移规格（00 路线图与代码地图、01 全局设计 Token、round-01 … round-11 各模块说明与启动提示词）
+│   ├── probe-layout.mjs      # 无头 Chrome 一键布局探针（零依赖 Node，需本机安装 Chrome）
+│   ├── check-ready.sh        # 在 Ubuntu 上开工前，检查该装、该配的东西齐不齐
+│   ├── export-glyphs.mjs     # 把原型里的 93 个图标图形导出成 SVG，给原生岛用
+│   └── shell-cost.sh         # 量原生岛的内存和处理器
+└── docs/ubuntu-migration/    # Ubuntu 迁移规格（00 路线图与代码地图、01 全局设计 Token、02 挂 goal 跑的 12 个目标、round-00 空壳、round-01 … round-11 各模块说明与启动提示词）
 ```
 
 ```bash
